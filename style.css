@@ -62,3 +62,31 @@ button,input,textarea,select{font-family:inherit}
 .closing{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3)}
 @media(min-width:768px){.list{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.page{padding:32px 16px 56px}}
+
+/* ---------- شريط التنقل + محفوظاتي ---------- */
+.topbar{display:flex;align-items:center;gap:16px;margin:0 0 26px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.3px}
+.tabs{display:flex;gap:4px;margin-inline-start:auto;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
+.tab{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13.5px;font-weight:700;min-height:34px;padding:0 14px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab.selected{background:var(--ink);border-color:var(--ink);color:#fff}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--line);color:var(--ink-2);font-size:12px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.tab.selected .badge{background:rgba(255,255,255,.22);color:#fff}
+.tab.has-saved .badge{background:var(--warm);color:#fff}
+.card.is-saved{border-color:var(--accent)}
+.card-actions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+.card-actions .open{margin-inline-start:0}
+.btn.save{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:10px;font-size:13.5px;font-weight:700;background:#fff;border-color:var(--line-2);color:var(--ink-2)}
+.btn.save:hover{border-color:var(--ink);color:var(--ink)}
+.btn.save.on{background:var(--soft);border-color:var(--accent);color:var(--accent-2)}
+.btn.save .ico{font-size:15px;line-height:1}
+.callout.empty{text-align:center;padding:28px 18px}
+.callout.empty p{margin:0 auto 14px;max-width:52ch}
+#saved-note{margin-bottom:14px}
+@media (max-width:520px){
+  .topbar{flex-wrap:wrap}
+  .tabs{width:100%;margin-inline-start:0;justify-content:space-between}
+  .tab{flex:1;justify-content:center}
+  .card-actions{margin-inline-start:0;width:100%}
+  .card-actions .open{margin-inline-start:auto}
+}
