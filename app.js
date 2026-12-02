@@ -1,11 +1,12 @@
 /* نسخة مستقلة من الواجهة: نفس منطق الفلترة الموجود في src/App.tsx بدون أي مكتبات. */
 const PAGE = 24;
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const SAVED_KEY = 'jobs:saved:v1';
 
 const SOURCE_DETAIL = {
-  greenhouse: 'لوحات 19 شركة',
+  greenhouse: 'لوحات شركات',
   smartrecruiters: 'لوحات شركتين',
-  workable: 'لوحات 4 شركات',
+  workable: 'لوحات شركات',
   ashby: 'لوحات 5 شركات',
   lever: 'لوحات شركتين',
   wwr: 'خلاصة RSS',
@@ -15,13 +16,58 @@ const SOURCE_DETAIL = {
   remotive: 'واجهة API عامة',
   jobicy: 'واجهة API عامة',
   workingnomads: 'واجهة API عامة',
+  adzuna: 'واجهة API بإسناد',
+  jooble: 'واجهة API عامة',
 };
 
 const el = (id) => document.getElementById(id);
 const num = (n) => n.toLocaleString('en-US');
 
 let DATA = null;
-const state = { query: '', region: 'all', country: 'all', spec: 'all', shown: PAGE };
+const state = { query: '', region: 'all', country: 'all', spec: 'all', shown: PAGE, view: 'jobs' };
+
+/* ---------------------------------------------------------- محفوظاتي */
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(SAVED_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter((j) => j && j.url) : [];
+  } catch (err) {
+    console.warn('تعذّر قراءة المحفوظات', err);
+    return [];
+  }
+}
+
+let SAVED = loadSaved();
+let storageOk = true;
+
+function persistSaved() {
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(SAVED));
+  } catch (err) {
+    storageOk = false;
+    console.warn('تعذّر حفظ المحفوظات', err);
+  }
+}
+
+const isSaved = (job) => SAVED.some((j) => j.url === job.url);
+
+function toggleSaved(job) {
+  const i = SAVED.findIndex((j) => j.url === job.url);
+  if (i >= 0) SAVED.splice(i, 1);
+  else SAVED.unshift({ ...job, savedAt: new Date().toISOString() });
+  persistSaved();
+  render();
+}
+
+function removeSaved(url) {
+  SAVED = SAVED.filter((j) => j.url !== url);
+  persistSaved();
+  render();
+}
+
+/* ---------------------------------------------------------- تنسيق */
 
 function fmtDate(iso) {
   if (!iso) return null;
@@ -30,11 +76,22 @@ function fmtDate(iso) {
   const day = d.getUTCDate();
   const month = MONTHS[d.getUTCMonth()];
   const year = d.getUTCFullYear();
-  return year === 2026 ? `${day} ${month}` : `${day} ${month} ${year}`;
+  return year === new Date().getUTCFullYear() ? `${day} ${month}` : `${day} ${month} ${year}`;
+}
+
+function fmtStamp(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('ar-EG', {
+    timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  }).format(d);
+  return parts;
 }
 
 function placeText(job) {
-  const names = job.m.map((cc) => DATA.country[cc]).filter(Boolean);
+  const names = (job.m || []).map((cc) => DATA.country[cc]).filter(Boolean);
   if (!names.length) return job.r ? 'عن بُعد، دول كثيرة' : (job.loc || 'موقع غير محدد');
   if (!job.r) {
     if (names.length === 1) {
@@ -127,10 +184,13 @@ function filtered() {
   });
 }
 
-function jobCard(job) {
+/* ---------------------------------------------------------- الكروت */
+
+function jobCard(job, options = {}) {
   const date = fmtDate(job.posted);
+  const saved = isSaved(job);
   const card = document.createElement('article');
-  card.className = 'card';
+  card.className = 'card' + (saved ? ' is-saved' : '');
 
   const h = document.createElement('h3');
   h.className = 'card-title';
@@ -152,7 +212,7 @@ function jobCard(job) {
   label.className = 'req-label';
   label.textContent = 'المتطلبات';
   reqs.appendChild(label);
-  if (job.reqs.length) {
+  if (job.reqs && job.reqs.length) {
     const ul = document.createElement('ul');
     ul.setAttribute('dir', 'ltr');
     ul.setAttribute('lang', 'en');
@@ -180,15 +240,77 @@ function jobCard(job) {
     d.textContent = `نُشر ${date}`;
     foot.appendChild(d);
   }
+
+  const actions = document.createElement('div');
+  actions.className = 'card-actions';
+
+  if (options.savedView) {
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'btn save on';
+    rm.innerHTML = '<span class="ico" aria-hidden="true">★</span> إزالة';
+    rm.setAttribute('aria-label', `إزالة «${job.t}» من محفوظاتي`);
+    rm.addEventListener('click', () => removeSaved(job.url));
+    actions.appendChild(rm);
+  } else {
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'btn save' + (saved ? ' on' : '');
+    save.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    save.innerHTML = saved
+      ? '<span class="ico" aria-hidden="true">★</span> محفوظ'
+      : '<span class="ico" aria-hidden="true">☆</span> احفظ';
+    save.setAttribute('aria-label', saved ? `إزالة «${job.t}» من محفوظاتي` : `احفظ «${job.t}» في محفوظاتي`);
+    save.addEventListener('click', () => toggleSaved(job));
+    actions.appendChild(save);
+  }
+
   const a = document.createElement('a');
   a.className = 'btn secondary open';
   a.href = job.url;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
   a.textContent = 'افتح الإعلان';
-  foot.appendChild(a);
+  actions.appendChild(a);
+
+  foot.appendChild(actions);
   card.appendChild(foot);
   return card;
+}
+
+function emptySaved() {
+  const c = document.createElement('div');
+  c.className = 'callout empty';
+  c.innerHTML = '<strong>محفوظاتي فاضية</strong><p>اضغط «احفظ» على أي إعلان ويرجع لك هنا. المحفوظات تُخزَّن في هذا المتصفح على هذا الجهاز، فلا تحتاج حساباً ولا تسجيل دخول.</p>';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn secondary';
+  b.textContent = 'روح للوظائف';
+  b.addEventListener('click', () => switchView('jobs'));
+  c.appendChild(b);
+  return c;
+}
+
+/* ---------------------------------------------------------- الرسم */
+
+function renderSavedCount() {
+  el('saved-count').textContent = num(SAVED.length);
+  el('tab-saved').classList.toggle('has-saved', SAVED.length > 0);
+}
+
+function renderSaved() {
+  const list = el('saved-list');
+  list.textContent = '';
+  const note = el('saved-note');
+  if (!SAVED.length) {
+    note.textContent = 'لا يوجد شيء محفوظ بعد.';
+    list.appendChild(emptySaved());
+    return;
+  }
+  note.textContent = storageOk
+    ? `${num(SAVED.length)} إعلان محفوظ على هذا الجهاز. الإعلانات المحفوظة تبقى هنا حتى لو اختفت من قائمة اليوم.`
+    : `${num(SAVED.length)} إعلان محفوظ، لكن المتصفح رفض التخزين الدائم فستضيع المحفوظات عند إغلاق الصفحة.`;
+  for (const job of SAVED) list.appendChild(jobCard(job, { savedView: true }));
 }
 
 function render() {
@@ -234,6 +356,9 @@ function render() {
   more.textContent = `أظهر ${Math.min(PAGE, remaining)} إعلاناً آخر (باقي ${num(remaining)})`;
 
   el('reset').hidden = !(state.region !== 'all' || state.country !== 'all' || state.spec !== 'all' || state.query);
+
+  renderSavedCount();
+  renderSaved();
 }
 
 function renderSources() {
@@ -252,6 +377,25 @@ function renderSources() {
     li.append(name, detail, val);
     ul.appendChild(li);
   }
+
+  const failed = (DATA.sources || []).filter((s) => s && s.ok === false);
+  const note = el('refresh-note');
+  if (failed.length) {
+    note.textContent = `لم يُحدَّث اليوم: ${failed.map((s) => DATA.labels[s.src] || s.src).join('، ')}. نعرض نسختها من آخر تحديث ناجح، وباقي المصادر محدَّثة.`;
+  } else {
+    note.textContent = 'كل المصادر تحدّثت في آخر تشغيل.';
+  }
+}
+
+function switchView(view) {
+  state.view = view;
+  el('view-jobs').hidden = view !== 'jobs';
+  el('view-saved').hidden = view !== 'saved';
+  el('tab-jobs').classList.toggle('selected', view === 'jobs');
+  el('tab-saved').classList.toggle('selected', view === 'saved');
+  el('tab-jobs').setAttribute('aria-selected', view === 'jobs' ? 'true' : 'false');
+  el('tab-saved').setAttribute('aria-selected', view === 'saved' ? 'true' : 'false');
+  if (view === 'saved') window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 el('q').addEventListener('input', (e) => { state.query = e.target.value; state.shown = PAGE; render(); });
@@ -261,14 +405,20 @@ el('reset').addEventListener('click', () => {
   el('q').value = '';
   render();
 });
+el('tab-jobs').addEventListener('click', () => switchView('jobs'));
+el('tab-saved').addEventListener('click', () => switchView('saved'));
 
 fetch('data.json')
   .then((r) => r.json())
   .then((d) => {
     DATA = d;
-    el('closing').textContent = `سُحبت البيانات من المصادر أعلاه في 1 ديسمبر 2026، 22:07 بتوقيت القاهرة. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. بعض الأسواق أعدادها قليلة فعلاً في المصادر المفتوحة، ونعرضها كما هي بدل حشوها. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`;
+    const stamp = fmtStamp(d.generatedAt);
+    el('closing').textContent = stamp
+      ? `آخر تحديث للبيانات: ${stamp} بتوقيت القاهرة. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. بعض الأسواق أعدادها قليلة فعلاً في المصادر المفتوحة، ونعرضها كما هي بدل حشوها. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`
+      : 'الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.';
     renderSources();
     render();
+    switchView('jobs');
   })
   .catch((err) => {
     el('closing').textContent = 'تعذّر تحميل البيانات. شغّل الصفحة من خادم محلي (python3 -m http.server) وليس بفتح الملف مباشرة.';
