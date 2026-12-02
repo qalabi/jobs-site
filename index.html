@@ -10,48 +10,67 @@
 </head>
 <body>
 <main class="page">
+  <nav class="topbar">
+    <span class="brand">وظائف</span>
+    <div class="tabs" role="tablist">
+      <button class="tab selected" id="tab-jobs" type="button" role="tab" aria-selected="true">الوظائف</button>
+      <button class="tab" id="tab-saved" type="button" role="tab" aria-selected="false">
+        محفوظاتي <span class="badge" id="saved-count">0</span>
+      </button>
+    </div>
+  </nav>
+
   <header class="head">
     <h1>وظائف من كل العالم في مكان واحد</h1>
     <p class="fact" id="fact"></p>
-    <p class="intro">إعلانات حقيقية من لوحات الشركات والخلاصات المفتوحة، مرتّبة بالمنطقة والدولة والتخصص، مع المتطلبات ورابط مباشر إلى الإعلان الأصلي.</p>
+    <p class="intro">إعلانات حقيقية من لوحات الشركات والخلاصات المفتوحة، مرتّبة بالمنطقة والدولة والتخصص، مع المتطلبات ورابط مباشر إلى الإعلان الأصلي. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي» في أي وقت.</p>
   </header>
 
-  <section class="block">
-    <h2 class="block-label">تصفية</h2>
-    <label class="search">
-      <span>ابحث في العنوان أو الشركة</span>
-      <input id="q" type="search" placeholder="مثال: engineer، Careem، Dubai" autocomplete="off" />
-    </label>
-    <div class="filter">
-      <span class="filter-label">المنطقة</span>
-      <div class="chips" id="region-chips"></div>
-    </div>
-    <div class="filter" id="country-block" hidden>
-      <span class="filter-label">الدولة</span>
-      <div class="chips" id="country-chips"></div>
-    </div>
-    <div class="filter">
-      <span class="filter-label">التخصص</span>
-      <div class="chips" id="spec-chips"></div>
-    </div>
-  </section>
+  <div id="view-jobs">
+    <section class="block">
+      <h2 class="block-label">تصفية</h2>
+      <label class="search">
+        <span>ابحث في العنوان أو الشركة</span>
+        <input id="q" type="search" placeholder="مثال: engineer، Careem، Dubai" autocomplete="off" />
+      </label>
+      <div class="filter">
+        <span class="filter-label">المنطقة</span>
+        <div class="chips" id="region-chips"></div>
+      </div>
+      <div class="filter" id="country-block" hidden>
+        <span class="filter-label">الدولة</span>
+        <div class="chips" id="country-chips"></div>
+      </div>
+      <div class="filter">
+        <span class="filter-label">التخصص</span>
+        <div class="chips" id="spec-chips"></div>
+      </div>
+    </section>
 
-  <section class="block">
-    <h2 class="block-label">النتائج</h2>
-    <p class="count" id="count"></p>
-    <div class="list" id="list"></div>
-    <div class="actions">
-      <button class="btn secondary" id="more" hidden></button>
-      <button class="btn ghost" id="reset" hidden>إعادة ضبط التصفية</button>
-    </div>
+    <section class="block">
+      <h2 class="block-label">النتائج</h2>
+      <p class="count" id="count"></p>
+      <div class="list" id="list"></div>
+      <div class="actions">
+        <button class="btn secondary" id="more" hidden></button>
+        <button class="btn ghost" id="reset" hidden>إعادة ضبط التصفية</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="block" id="view-saved" hidden>
+    <h2 class="block-label">محفوظاتي</h2>
+    <p class="count" id="saved-note"></p>
+    <div class="list" id="saved-list"></div>
   </section>
 
   <section class="block">
     <h2 class="block-label">من أين تأتي الإعلانات</h2>
     <ul class="sources" id="sources"></ul>
-    <div class="callout warn">
-      <strong>مصادر لم تُستخدم في هذه النسخة</strong>
-      <p>Adzuna وJooble يحتاجان مفتاح API يُطلب بحساب المستخدم، فلم يُضافا. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع.</p>
+    <p class="count" id="refresh-note"></p>
+    <div class="callout">
+      <strong>عن المصادر</strong>
+      <p>لوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل، وتُحذف الإعلانات الأقدم من 150 يوماً. بقية المصادر — ومنها Adzuna وJooble — تُسحب من جديد كل يوم. الإعلانات تأتي من Adzuna وتُعرض بإسناد إليها، ومن Jooble عبر واجهته العامة. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.</p>
     </div>
   </section>
 
