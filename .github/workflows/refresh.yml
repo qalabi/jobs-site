@@ -1,0 +1,58 @@
+name: تحديث بيانات الوظائف
+
+# كل يوم الساعة 01:00 بتوقيت UTC = 03:00 صباحاً بتوقيت القاهرة (04:00 في الصيف).
+# جيت‌هاب قد يؤخر التشغيل عدة دقائق عند الزحام.
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: refresh-jobs
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: سحب المستودع
+        uses: actions/checkout@v4
+
+      - name: تجهيز Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: بناء data.json
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
+        run: node scripts/refresh.mjs
+
+      - name: حفظ التغييرات
+        run: |
+          if git diff --quiet -- data.json; then
+            echo "لا تغيير في البيانات اليوم"
+            exit 0
+          fi
+          git config user.name "jobs-refresh-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "تحديث بيانات الوظائف $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: بلاغ عند الفشل
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "فشل تحديث بيانات الوظائف $(date -u +%Y-%m-%d)" \
+            --body "التشغيل فشل، ولم يُحفظ أي تغيير. الموقع يعرض بيانات آخر تحديث ناجح. راجع السجل: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            || true
