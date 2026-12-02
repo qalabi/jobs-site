@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>وظائف من كل العالم في مكان واحد</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <h1>وظائف من كل العالم في مكان واحد</h1>
+    <p class="fact" id="fact"></p>
+    <p class="intro">إعلانات حقيقية من لوحات الشركات والخلاصات المفتوحة، مرتّبة بالمنطقة والدولة والتخصص، مع المتطلبات ورابط مباشر إلى الإعلان الأصلي.</p>
+  </header>
+
+  <section class="block">
+    <h2 class="block-label">تصفية</h2>
+    <label class="search">
+      <span>ابحث في العنوان أو الشركة</span>
+      <input id="q" type="search" placeholder="مثال: engineer، Careem، Dubai" autocomplete="off" />
+    </label>
+    <div class="filter">
+      <span class="filter-label">المنطقة</span>
+      <div class="chips" id="region-chips"></div>
+    </div>
+    <div class="filter" id="country-block" hidden>
+      <span class="filter-label">الدولة</span>
+      <div class="chips" id="country-chips"></div>
+    </div>
+    <div class="filter">
+      <span class="filter-label">التخصص</span>
+      <div class="chips" id="spec-chips"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="block-label">النتائج</h2>
+    <p class="count" id="count"></p>
+    <div class="list" id="list"></div>
+    <div class="actions">
+      <button class="btn secondary" id="more" hidden></button>
+      <button class="btn ghost" id="reset" hidden>إعادة ضبط التصفية</button>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="block-label">من أين تأتي الإعلانات</h2>
+    <ul class="sources" id="sources"></ul>
+    <div class="callout warn">
+      <strong>مصادر لم تُستخدم في هذه النسخة</strong>
+      <p>Adzuna وJooble يحتاجان مفتاح API يُطلب بحساب المستخدم، فلم يُضافا. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع.</p>
+    </div>
+  </section>
+
+  <footer class="closing" id="closing"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
