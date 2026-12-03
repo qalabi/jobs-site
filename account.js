@@ -42,6 +42,9 @@ const A = {
     no_apps: 'لا يوجد تقديم مسجّل بعد. افتح أي إعلان واضغط «سجّلت تقديمي».',
     st_applied: 'قدّمت', st_interview: 'مقابلة', st_rejected: 'رفض', st_offer: 'عرض عمل',
     apply_open: 'قدّم على الإعلان', prep: 'جهّز طلبي', applied_btn: 'سجّلت تقديمي', applied_done: 'مسجّل في تقديماتي',
+    tone_label: 'نبرة الرسالة', tone_formal: 'رسمية', tone_friendly: 'ودّية', tone_direct: 'مباشرة',
+    tone_src: 'الرسالة تُبنى من بيانات ملفك فقط، ولا نضيف خبرة لم تكتبها.',
+    m_words: 'كلمات مشتركة مع سيرتك', k_empty: 'لا شيء هنا',
     prep_title: 'جهّز طلبك', prep_lead: 'انسخ النص ده في رسالة التقديم، ونزّل سيرتك وارفعها في موقع الشركة. نحن لا نرسل شيئاً عنك.',
     copy: 'انسخ النص', copied: 'تم النسخ', cv_ready: 'سيرتك', cv_none: 'ما فيه سيرة مرفوعة. ارفعها من «ملفي» عشان تنزلها من هنا.',
     cover_hi: (n) => `تحية طيبة${n ? ' ' + n : ''}،`,
@@ -97,6 +100,9 @@ const A = {
     no_apps: 'Nothing recorded yet. Open any listing and tap "I applied".',
     st_applied: 'Applied', st_interview: 'Interview', st_rejected: 'Rejected', st_offer: 'Offer',
     apply_open: 'Apply on the listing', prep: 'Prepare my application', applied_btn: 'I applied', applied_done: 'Recorded',
+    tone_label: 'Letter tone', tone_formal: 'Formal', tone_friendly: 'Friendly', tone_direct: 'Direct',
+    tone_src: 'The letter is built only from your profile fields. We add no experience you did not write.',
+    m_words: 'Words shared with your CV', k_empty: 'Nothing here',
     prep_title: 'Prepare your application', prep_lead: 'Copy this into the application message, download your CV and upload it on the company site. We send nothing for you.',
     copy: 'Copy the text', copied: 'Copied', cv_ready: 'Your CV', cv_none: 'No CV uploaded. Add one under "My profile" to download it here.',
     cover_hi: (n) => `Hello${n ? ' ' + n : ''},`,
@@ -518,28 +524,42 @@ function appsPanel() {
   const wrap = h('div');
   wrap.appendChild(h('p', 'note', atr('apps_lead')));
   if (!myApps.length) { wrap.appendChild(h('p', 'rev-none', atr('no_apps'))); return wrap; }
-  for (const a of myApps) {
-    const row = h('div', 'app-row');
-    const t = h('span', 't', a.title || '—'); row.appendChild(t);
-    if (a.company) row.appendChild(h('span', '', a.company));
-    const sel = h('select');
-    for (const [v, label] of STATUSES()) { const o = h('option', '', label); o.value = v; if (a.status === v) o.selected = true; sel.appendChild(o); }
-    sel.addEventListener('change', async () => {
-      const { error } = await client().from('applications').update({ status: sel.value, updated_at: new Date().toISOString() }).eq('id', a.id);
-      if (error) return toast(atr('err_network'));
-      a.status = sel.value; toast(atr('saved_ok'));
-    });
-    row.appendChild(sel);
-    if (a.url) { const l = h('a', '', atr('apply_open')); l.href = a.url; l.target = '_blank'; l.rel = 'noopener noreferrer'; row.appendChild(l); }
-    const rm = h('button', 'btn ghost', atr('del')); rm.type = 'button';
-    rm.addEventListener('click', async () => {
-      const { error } = await client().from('applications').delete().eq('id', a.id);
-      if (error) return toast(atr('err_network'));
-      myApps = myApps.filter((x) => x.id !== a.id); renderAccount();
-    });
-    row.appendChild(rm);
-    wrap.appendChild(row);
+  const board = h('div', 'kanban');
+  for (const [v, label] of STATUSES()) {
+    const col = h('div', 'kcol');
+    const head = h('div', 'kcol-head');
+    head.appendChild(h('span', 'kcol-name', label));
+    const items = myApps.filter((a) => (a.status || 'applied') === v);
+    head.appendChild(h('span', 'kcount', String(items.length)));
+    col.appendChild(head);
+    if (!items.length) col.appendChild(h('p', 'kempty', atr('k_empty')));
+    for (const a of items) {
+      const card = h('div', 'kcard');
+      card.appendChild(h('div', 'kt', a.title || '—'));
+      if (a.company) card.appendChild(h('div', 'kc', a.company));
+      const acts = h('div', 'kacts');
+      const sel = h('select');
+      for (const [sv, slabel] of STATUSES()) { const o = h('option', '', slabel); o.value = sv; if ((a.status || 'applied') === sv) o.selected = true; sel.appendChild(o); }
+      sel.addEventListener('change', async () => {
+        const { error } = await client().from('applications').update({ status: sel.value, updated_at: new Date().toISOString() }).eq('id', a.id);
+        if (error) { toast(atr('err_network')); return; }
+        a.status = sel.value; toast(atr('saved_ok')); renderAccount();
+      });
+      acts.appendChild(sel);
+      if (a.url) { const l = h('a', '', atr('apply_open')); l.href = a.url; l.target = '_blank'; l.rel = 'noopener noreferrer'; acts.appendChild(l); }
+      const rm = h('button', 'btn ghost', atr('del')); rm.type = 'button';
+      rm.addEventListener('click', async () => {
+        const { error } = await client().from('applications').delete().eq('id', a.id);
+        if (error) return toast(atr('err_network'));
+        myApps = myApps.filter((x) => x.id !== a.id); renderAccount();
+      });
+      acts.appendChild(rm);
+      card.appendChild(acts);
+      col.appendChild(card);
+    }
+    board.appendChild(col);
   }
+  wrap.appendChild(board);
   return wrap;
 }
 
@@ -557,12 +577,70 @@ async function recordApplied(job, btn) {
   toast(atr('applied_done'));
 }
 
-function coverNote(job) {
+function coverTone(job, tone) {
   const p = profile || {};
-  const first = (p.full_name || '').split(' ')[0];
-  const t = (window.JOBS && window.JOBS.titleOf) ? window.JOBS.titleOf(job) : job.t;
-  return [atr('cover_hi', first), atr('cover_body', t, job.c || ''), (p.advantages || '').trim(), atr('cover_close')].filter(Boolean).join('\n\n');
+  const en = lang() === 'en';
+  const name = (p.full_name || '').trim();
+  const head = (p.headline || '').trim();
+  const yrs = (p.years || '').trim();
+  const sk = (p.skills || []).filter(Boolean).slice(0, 4);
+  const adv = (p.advantages || '').trim();
+  const rawTitle = (window.JOBS && window.JOBS.titleOf) ? window.JOBS.titleOf(job) : (job.t || '');
+  const title = (rawTitle === 'إعلان بدون عنوان' || rawTitle === 'Listing without a title') ? '' : rawTitle;
+  const comp = (job.c || '').trim();
+  const skTxt = sk.join(en ? ', ' : '، ');
+  const out = [];
+  const push = (x) => { if (x) out.push(x); };
+  const cap = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
+
+  if (en) {
+    const about = [head ? `I work as ${head}` : '', yrs ? `${yrs} years of experience` : ''].filter(Boolean).join(', ');
+    if (tone === 'friendly') {
+      push(`Hi ${comp ? comp + ' team' : 'there'},`);
+      push(`I saw your posting` + (title ? ` for the ${title} role` : '') + ` and wanted to apply.` + (about ? ` ${cap(about)}.` : ''));
+      if (skTxt) push(`What I use most: ${skTxt}.`);
+      push(adv);
+      push('My CV is attached. Thanks for taking a look.');
+    } else if (tone === 'direct') {
+      push(`To ${comp || 'the hiring team'}: I am applying` + (title ? ` for the ${title} role` : ' for the advertised role') + '.');
+      if (about) push(cap(about) + '.');
+      if (skTxt) push(`Core skills: ${skTxt}.`);
+      push(adv);
+      push('CV attached.');
+    } else {
+      push(`Dear ${comp ? comp + ' hiring team' : 'Hiring Manager'},`);
+      push(`I am writing to apply for ${title ? 'the ' + title + ' position' : 'the advertised position'}.` + (about ? ` ${cap(about)}.` : ''));
+      if (skTxt) push(`My main skills are ${skTxt}.`);
+      push(adv);
+      push('My CV is attached for your review. Thank you for your time.');
+    }
+  } else {
+    const about = [head ? `تخصصي ${head}` : '', yrs ? `لدي ${yrs} سنوات خبرة` : ''].filter(Boolean).join('، ');
+    if (tone === 'friendly') {
+      push(`مرحباً ${comp ? 'فريق ' + comp : 'فريق التوظيف'}،`);
+      push(`رأيت إعلانكم` + (title ? ` لوظيفة ${title}` : '') + ` وأرغب في التقدّم.` + (about ? ` ${about}.` : ''));
+      if (skTxt) push(`أكثر ما أستخدمه في عملي: ${skTxt}.`);
+      push(adv);
+      push('سيرتي الذاتية مرفقة. شكراً لوقتكم.');
+    } else if (tone === 'direct') {
+      push(`إلى ${comp || 'فريق التوظيف'}: أتقدّم` + (title ? ` لوظيفة ${title}` : ' للوظيفة المعلنة') + '.');
+      if (about) push(about + '.');
+      if (skTxt) push(`المهارات الأساسية: ${skTxt}.`);
+      push(adv);
+      push('السيرة الذاتية مرفقة.');
+    } else {
+      push(`السيد/ة المسؤول عن التوظيف${comp ? ' في ' + comp : ''}،`);
+      push(`تحية طيبة،\nأتقدّم للوظيفة` + (title ? `: ${title}` : ' المعلنة') + '.' + (about ? ` ${about}.` : ''));
+      if (skTxt) push(`أهم مهاراتي: ${skTxt}.`);
+      push(adv);
+      push('سيرتي الذاتية مرفقة. شكراً لوقتكم.');
+    }
+  }
+  push(name);
+  return out.join('\n\n');
 }
+
+function coverNote(job, tone) { return coverTone(job, tone || 'formal'); }
 
 /* ---------------------------------------------------------- المطابقة */
 function tokens(s) { return String(s || '').toLowerCase().split(/[^\p{L}\p{N}+#.]+/u).filter((w) => w.length > 2); }
@@ -573,20 +651,23 @@ function scoreFor(job) {
   const has = pr.role || (pr.countries || []).length || pr.seniority || pr.type || pr.minSalary || pr.remote || (p.skills || []).length;
   if (!session || !has) return null;
   const parts = [];
+  const matched = [];
   const add = (pts, label) => { if (pts > 0) parts.push({ pts: Math.round(pts), label }); return pts; };
   let total = 0;
 
   const roleT = tokens(pr.role);
   const jobT = tokens(`${job.t} ${job.specAr || ''} ${window.JOBS ? window.JOBS.specLabel(job.specAr) : ''}`);
   if (roleT.length) {
-    const hit = roleT.filter((w) => jobT.includes(w)).length;
-    total += add(Math.min(35, (hit / roleT.length) * 35), atr('m_title'));
+    const hitW = roleT.filter((w) => jobT.includes(w));
+    hitW.slice(0, 3).forEach((w) => matched.push(w));
+    total += add(Math.min(35, (hitW.length / roleT.length) * 35), atr('m_title'));
   }
   const sk = (p.skills || []).map((s) => s.toLowerCase()).filter(Boolean);
   if (sk.length) {
     const hay = `${job.t} ${job.snip || ''} ${(job.reqs || []).join(' ')}`.toLowerCase();
-    const hit = sk.filter((s) => hay.includes(s)).length;
-    total += add(Math.min(30, (hit / sk.length) * 30), atr('m_skills'));
+    const hitW = sk.filter((s) => hay.includes(s));
+    hitW.slice(0, 5).forEach((w) => { if (!matched.includes(w)) matched.push(w); });
+    total += add(Math.min(30, (hitW.length / sk.length) * 30), atr('m_skills'));
   }
   const prefC = (pr.countries || []).map((x) => x.trim().toLowerCase()).filter(Boolean);
   if (prefC.length) {
@@ -611,7 +692,7 @@ function scoreFor(job) {
     const age = (Date.now() - new Date(job.posted).getTime()) / 86400000;
     total += add(age <= 14 ? 5 : 0, atr('m_recent'));
   }
-  return { total: Math.max(0, Math.min(100, Math.round(total))), parts };
+  return { total: Math.max(0, Math.min(100, Math.round(total))), parts, matched };
 }
 
 /* ---------------------------------------------------------- نافذة الإعلان */
@@ -666,6 +747,7 @@ function openJob(job) {
     const d4 = h('details', 'why');
     d4.appendChild(h('summary', '', atr('why_title')));
     d4.appendChild(h('p', '', sc.parts.map((x) => `${x.label} (+${x.pts})`).join(' · ')));
+    if (sc.matched && sc.matched.length) d4.appendChild(h('p', 'note', `${atr('m_words')}: ${sc.matched.join(' · ')}`));
     sheet.appendChild(d4);
   }
 
@@ -732,9 +814,29 @@ function drawPrep(host, job) {
   const card = h('div', 'auth-card'); card.style.maxWidth = 'none'; card.style.marginTop = '10px';
   card.appendChild(h('h2', '', atr('prep_title')));
   card.appendChild(h('p', 'lead', atr('prep_lead')));
-  const ta = h('textarea'); ta.value = coverNote(job); ta.dir = 'auto'; ta.style.width = '100%'; ta.style.minHeight = '150px';
+
+  let tone = 'formal';
+  const ta = h('textarea'); ta.value = coverTone(job, tone); ta.dir = 'auto'; ta.style.width = '100%'; ta.style.minHeight = '150px';
   ta.style.padding = '10px 12px'; ta.style.border = '1px solid var(--line-2)'; ta.style.borderRadius = '10px'; ta.style.fontSize = '15px'; ta.style.lineHeight = '1.7';
+
+  const toneWrap = h('div');
+  toneWrap.appendChild(h('span', 'filter-label', atr('tone_label')));
+  const chips = h('div', 'chips');
+  const TONES = [['formal', 'tone_formal'], ['friendly', 'tone_friendly'], ['direct', 'tone_direct']];
+  const btns = TONES.map(([v, k]) => {
+    const b = h('button', 'btn chip' + (v === tone ? ' selected' : ''), atr(k)); b.type = 'button';
+    b.addEventListener('click', () => {
+      tone = v; ta.value = coverTone(job, v);
+      btns.forEach((x) => x.classList.toggle('selected', x === b));
+    });
+    chips.appendChild(b); return b;
+  });
+  toneWrap.appendChild(chips);
+  card.appendChild(toneWrap);
+
   card.appendChild(ta);
+  card.appendChild(h('p', 'note', atr('tone_src')));
+
   const cp = h('button', 'btn line', atr('copy')); cp.type = 'button';
   cp.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(ta.value); cp.textContent = atr('copied'); }
