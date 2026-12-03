@@ -15,7 +15,7 @@
 <link rel="preload" href="brand/fonts/plex-lat-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="app">
 <main class="page">
   <nav class="topbar">
     <span class="brand"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span data-i18n="brand">وظائف</span></span>
@@ -37,7 +37,10 @@
   <header class="head">
     <h1 data-i18n="h1">وظائف من كل العالم، في مكان واحد</h1>
     <p class="fact" id="fact"></p>
-    <p class="intro" data-i18n="intro">إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
+    <details class="head-more">
+      <summary data-i18n="how_it_works">كيف يعمل الموقع؟</summary>
+      <p class="intro" data-i18n="intro">إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
+    </details>
   </header>
 
   <section class="block" id="view-picker" hidden>
@@ -51,96 +54,111 @@
   </section>
 
   <div id="view-jobs" hidden>
-    <section class="block">
-      <h2 class="block-label" data-i18n="filter_title">بحث وتصفية</h2>
-      <div class="searchrow">
-        <label class="search">
-          <span data-i18n="q_label">الوظيفة أو الشركة</span>
-          <input id="q" type="search" data-i18n-ph="q_ph" placeholder="مثال: engineer، nurse، مبيعات" autocomplete="off" />
-        </label>
-        <label class="search">
-          <span data-i18n="loc_label">المدينة أو الموقع</span>
-          <input id="loc" type="search" data-i18n-ph="loc_ph" placeholder="مثال: Berlin، Toronto" autocomplete="off" />
-        </label>
-      </div>
-      <div class="filter">
-        <span class="filter-label" data-i18n="remote_label">العمل عن بُعد</span>
-        <div class="chips" id="remote-chips"></div>
-      </div>
-      <div class="filter">
-        <span class="filter-label" data-i18n="level_label">مستوى الخبرة</span>
-        <div class="chips" id="level-chips"></div>
-        <p class="filter-note" data-i18n="level_note">المستوى مقروء من عنوان الإعلان نفسه: تدريب، مبتدئ، خبير. وما لا يقوله العنوان لا نخمّنه.</p>
-      </div>
-      <div class="filter">
-        <span class="filter-label" data-i18n="type_label">نوع العقد</span>
-        <div class="chips" id="type-chips"></div>
-      </div>
-      <div class="filter">
-        <span class="filter-label" data-i18n="spec_label">التخصص</span>
-        <div class="chips" id="spec-chips"></div>
-      </div>
-      <div class="filter" id="match-filter" hidden>
-        <span class="filter-label" data-i18n="match_label">مطابقة ملفك</span>
-        <div class="chips" id="match-chips"></div>
-      </div>
-    </section>
+    <div class="kpis" id="kpis"></div>
 
-    <section class="block" id="sec-dollar" hidden>
-      <div class="sec-head">
-        <h2 class="block-label" data-i18n="dollar_title">وظائف عن بُعد بالدولار</h2>
-        <button class="btn ghost chip" id="dollar-all" type="button"></button>
-      </div>
-      <p class="count" id="dollar-note"></p>
-      <div class="list" id="dollar-list"></div>
-    </section>
+    <div class="shell">
+      <aside class="rail" id="rail">
+        <div class="rail-head">
+          <span class="rail-title" data-i18n="filter_title">تصفية</span>
+          <button class="btn ghost chip rail-close" id="rail-close" type="button" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="rail-body">
+          <label class="search">
+            <span data-i18n="q_label">الوظيفة أو الشركة</span>
+            <input id="q" type="search" data-i18n-ph="q_ph" placeholder="مثال: engineer، nurse، مبيعات" autocomplete="off" />
+          </label>
+          <label class="search">
+            <span data-i18n="loc_label">المدينة أو الموقع</span>
+            <input id="loc" type="search" data-i18n-ph="loc_ph" placeholder="مثال: Berlin، Toronto" autocomplete="off" />
+          </label>
+          <div class="filter">
+            <span class="filter-label" data-i18n="remote_label">العمل عن بُعد</span>
+            <div class="chips" id="remote-chips"></div>
+          </div>
+          <div class="filter">
+            <span class="filter-label" data-i18n="level_label">مستوى الخبرة</span>
+            <div class="chips" id="level-chips"></div>
+            <p class="filter-note" data-i18n="level_note">المستوى مقروء من عنوان الإعلان نفسه: تدريب، مبتدئ، خبير. وما لا يقوله العنوان لا نخمّنه.</p>
+          </div>
+          <div class="filter">
+            <span class="filter-label" data-i18n="type_label">نوع العقد</span>
+            <div class="chips" id="type-chips"></div>
+          </div>
+          <div class="filter">
+            <span class="filter-label" data-i18n="spec_label">التخصص</span>
+            <div class="chips" id="spec-chips"></div>
+          </div>
+          <div class="filter" id="match-filter" hidden>
+            <span class="filter-label" data-i18n="match_label">مطابقة ملفك</span>
+            <div class="chips" id="match-chips"></div>
+          </div>
+          <button class="btn ghost chip rail-reset" id="reset" hidden data-i18n="reset">إعادة ضبط التصفية</button>
+        </div>
+      </aside>
 
-    <section class="block" id="sec-visa" hidden>
-      <div class="sec-head">
-        <h2 class="block-label" data-i18n="visa_title">وظائف تذكر رعاية التأشيرة</h2>
-        <button class="btn ghost chip" id="visa-all" type="button"></button>
-      </div>
-      <p class="count" id="visa-note"></p>
-      <div class="list" id="visa-list"></div>
-    </section>
+      <div class="feed">
+        <section class="block" id="sec-results">
+          <div class="feed-head">
+            <div>
+              <h2 class="block-label" data-i18n="results">النتائج</h2>
+              <p class="count" id="count"></p>
+            </div>
+            <button class="btn chip rail-toggle" id="rail-toggle" type="button" data-i18n="filter_btn">تصفية</button>
+          </div>
+          <div class="chips" id="special-bar" hidden></div>
+          <p class="callout warn" id="coverage-note" hidden></p>
+          <p class="filter-note" id="remote-line" hidden></p>
+          <div class="list" id="list"></div>
+          <div class="actions">
+            <button class="btn secondary" id="more" hidden></button>
+          </div>
+        </section>
 
-    <section class="block">
-      <h2 class="block-label" data-i18n="results">النتائج</h2>
-      <div class="chips" id="special-bar" hidden></div>
-      <p class="count" id="count"></p>
-      <p class="callout warn" id="coverage-note" hidden></p>
-      <div class="list" id="list"></div>
-      <div class="actions">
-        <button class="btn secondary" id="more" hidden></button>
-        <button class="btn ghost" id="reset" hidden data-i18n="reset">إعادة ضبط التصفية</button>
-      </div>
-    </section>
+        <section class="block" id="sec-dollar" hidden>
+          <div class="sec-head">
+            <h2 class="block-label" data-i18n="dollar_title">وظائف عن بُعد بالدولار</h2>
+            <button class="btn ghost chip" id="dollar-all" type="button"></button>
+          </div>
+          <p class="count" id="dollar-note"></p>
+          <div class="list" id="dollar-list"></div>
+        </section>
 
-    <section class="block" id="alerts">
-      <div class="sec-head">
-        <h2 class="block-label" data-i18n="alerts_title">تنبيهاتي (في هذا المتصفح)</h2>
-        <span class="count" id="alerts-new" hidden></span>
+        <section class="block" id="sec-visa" hidden>
+          <div class="sec-head">
+            <h2 class="block-label" data-i18n="visa_title">وظائف تذكر رعاية التأشيرة</h2>
+            <button class="btn ghost chip" id="visa-all" type="button"></button>
+          </div>
+          <p class="count" id="visa-note"></p>
+          <div class="list" id="visa-list"></div>
+        </section>
+
+        <section class="block" id="alerts">
+          <div class="sec-head">
+            <h2 class="block-label" data-i18n="alerts_title">تنبيهاتي (في هذا المتصفح)</h2>
+            <span class="count" id="alerts-new" hidden></span>
+          </div>
+          <p class="filter-note" data-i18n="alerts_note">التنبيهات محفوظة في هذا المتصفح فقط: نقارنها بالإعلانات عند كل زيارة ونخبرك بالجديد. لا بريد، ولا رسائل، ولا نطلب رقمك.</p>
+          <p class="callout warn" id="alerts-warn" hidden></p>
+          <div class="alert-form">
+            <label class="search">
+              <span data-i18n="alert_q">كلمة في الوظيفة</span>
+              <input id="alert-q" type="search" data-i18n-ph="alert_q_ph" placeholder="مثال: accountant، nurse" autocomplete="off" />
+            </label>
+            <label class="search">
+              <span data-i18n="alert_country">الدولة</span>
+              <select id="alert-country"></select>
+            </label>
+            <label class="search">
+              <span data-i18n="alert_spec">التخصص</span>
+              <select id="alert-spec"></select>
+            </label>
+            <label class="check"><input id="alert-remote" type="checkbox" /><span data-i18n="alert_remote">عن بُعد فقط</span></label>
+            <button class="btn accent" id="alert-add" type="button" data-i18n="alert_add">أضف تنبيهاً</button>
+          </div>
+          <div class="alert-list" id="alert-list"></div>
+        </section>
       </div>
-      <p class="filter-note" data-i18n="alerts_note">التنبيهات محفوظة في هذا المتصفح فقط: نقارنها بالإعلانات عند كل زيارة ونخبرك بالجديد. لا بريد، ولا رسائل، ولا نطلب رقمك.</p>
-      <p class="callout warn" id="alerts-warn" hidden></p>
-      <div class="alert-form">
-        <label class="search">
-          <span data-i18n="alert_q">كلمة في الوظيفة</span>
-          <input id="alert-q" type="search" data-i18n-ph="alert_q_ph" placeholder="مثال: accountant، nurse" autocomplete="off" />
-        </label>
-        <label class="search">
-          <span data-i18n="alert_country">الدولة</span>
-          <select id="alert-country"></select>
-        </label>
-        <label class="search">
-          <span data-i18n="alert_spec">التخصص</span>
-          <select id="alert-spec"></select>
-        </label>
-        <label class="check"><input id="alert-remote" type="checkbox" /><span data-i18n="alert_remote">عن بُعد فقط</span></label>
-        <button class="btn accent" id="alert-add" type="button" data-i18n="alert_add">أضف تنبيهاً</button>
-      </div>
-      <div class="alert-list" id="alert-list"></div>
-    </section>
+    </div>
   </div>
 
   <section class="block" id="view-saved" hidden>
