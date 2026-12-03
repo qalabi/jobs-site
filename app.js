@@ -21,7 +21,7 @@ const I18N = {
     flag_text: 'راجع الإعلان قبل ما تقدم',
     flag_body: (r) => `لاحظنا في هذا الإعلان: ${r}. قد يكون طبيعياً، لكن راجعه بنفسك قبل أن ترسل أي بيانات.`,
     susp_company: 'الشركة غير مذكورة', susp_loc: 'لا يوجد موقع محدد', susp_mail: 'وسيلة تواصل على بريد مجاني', susp_title: 'العنوان محشوّ بكلمات لا علاقة لها بالوظيفة',
-    details: 'التفاصيل', match_chip: (n) => `تطابق ${n}%`,
+    details: 'التفاصيل', more_text: 'المزيد', less_text: 'أقل', match_chip: (n) => `تطابق ${n}%`,
     match_why: (w) => `كلمات من سيرتك: ${w}`,
     match_why_parts: (w) => `عوامل أخرى: ${w}`,
     tools_btn: 'أدوات مجانية',
@@ -497,7 +497,17 @@ function cleanSnip(text) {
 
 /* عنوان بلا حروف ولا أرقام (مثل «,») ليس عنواناً: نقول ذلك بدل عرض رمز غريب. */
 const hasWord = (t) => /[\p{L}\p{N}]/u.test(String(t || ''));
-const titleOf = (job) => (hasWord(job.t) ? job.t : tr('no_title'));
+/* لا نعرض إعلاناً بعنوان «بدون عنوان»: إن لم يكن في الإعلان عنوان مقروء نبنيه من الشركة
+   والتخصص، ثم من أول سطر في الوصف، ثم من نطاق الرابط. */
+function titleOf(job) {
+  if (hasWord(job.t)) return job.t;
+  const company = hasWord(job.c) ? job.c : '';
+  const spec = job.specAr ? specLabel(job.specAr) : '';
+  if (company) return spec ? `${company} — ${spec}` : company;
+  const line = cleanSnip(job.snip || '').split(/[.!?·|]/)[0].trim();
+  if (hasWord(line)) return line.slice(0, 90);
+  return hostOf(job.url) || (job.src || '');
+}
 
 /* ---------------------------------------------------------- شعار الشركة */
 
@@ -550,6 +560,23 @@ function numNode(text, tag) {
 }
 
 /* ---------------------------------------------------------- الكروت */
+
+/* يقلّم نص المتطلبات أو الوصف، ويظهر زر «المزيد» فقط إذا كان النص مقصوصاً فعلاً. */
+function clampBlock(card, block, isLong, anchor) {
+  if (!block || !isLong) return;
+  block.classList.add('clamp');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn ghost chip clamp-more';
+  btn.textContent = tr('more_text');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.addEventListener('click', () => {
+    const open = block.classList.toggle('open');
+    btn.textContent = open ? tr('less_text') : tr('more_text');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  card.insertBefore(btn, anchor || null);
+}
 
 function jobCard(job, options = {}) {
   const date = fmtDate(job.posted);
@@ -636,6 +663,7 @@ function jobCard(job, options = {}) {
   row(tr('f_loc'), placeText(job));
   card.appendChild(dl);
 
+  let clampTarget = null;
   if (job.reqs && job.reqs.length) {
     const reqs = document.createElement('div');
     reqs.className = 'reqs';
@@ -653,6 +681,7 @@ function jobCard(job, options = {}) {
     }
     reqs.appendChild(ul);
     card.appendChild(reqs);
+    clampTarget = { block: reqs, long: (job.reqs || []).length > 4 || (job.reqs || []).join(' ').length > 260 };
   } else if (job.snip) {
     const p = document.createElement('p');
     p.className = 'snip';
@@ -663,6 +692,7 @@ function jobCard(job, options = {}) {
     body.textContent = cleanSnip(job.snip);
     p.append(lab, body);
     card.appendChild(p);
+    clampTarget = { block: p, long: (job.snip || '').length > 260 };
   }
 
   const foot = document.createElement('div');
@@ -735,6 +765,7 @@ function jobCard(job, options = {}) {
 
   foot.appendChild(actions);
   card.appendChild(foot);
+  if (clampTarget) clampBlock(card, clampTarget.block, clampTarget.long, foot);
   return card;
 }
 
