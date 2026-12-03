@@ -308,6 +308,7 @@ async function fromRemoteOk() {
       description: j.description || '',
       tags: (j.tags || []).join(' '),
       remote: true,
+      logo: j.company_logo || j.logo || '',
     }));
 }
 
@@ -365,6 +366,7 @@ async function fromHimalayas() {
         description: j.description || j.excerpt || '',
         tags: (j.categories || []).join(' '),
         remote: true,
+        logo: j.companyLogo || '',
       });
     }
     offset += rows.length;
@@ -384,6 +386,7 @@ async function fromRemotive() {
     description: j.description || '',
     tags: (j.tags || []).join(' '),
     remote: true,
+    logo: j.company_logo || '',
   }));
 }
 
@@ -398,6 +401,7 @@ async function fromJobicy() {
     description: j.jobDescription || j.jobExcerpt || '',
     tags: [].concat(j.jobIndustry || [], j.jobLevel || []).join(' '),
     remote: true,
+    logo: j.companyLogo || '',
   }));
 }
 
@@ -698,6 +702,7 @@ function normalize(raw, src) {
     dl: deadlineFromText(desc),
     dur: durationFromText(desc),
     snip: reqs.length ? '' : clean(desc).slice(0, 280),
+    lg: /^https:\/\/[^\s"'<>]{5,300}$/.test(raw.logo || '') ? raw.logo : '',
     url: raw.url,
     src,
     posted: raw.date,
