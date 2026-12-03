@@ -26,21 +26,21 @@ const CITIES = [
 
 const PROVIDERS = [
   { id: 'p1', trade: 'plumber', city: 'cairo', area: { ar: 'المعادي', en: 'Maadi' }, price: 120, site: '',
-    services: { ar: ['تسليك مواسير', 'تركيب سخانات'], en: ['Pipe unblocking', 'Water heater fitting'] } },
+    services: { ar: ['تسليك مواسير', 'تركيب سخانات'], en: ['Pipe unblocking', 'Water heater fitting'] }, avail: { ar: 'من السبت إلى الخميس، 9 صباحاً – 7 مساءً', en: 'Sat–Thu, 9am–7pm' } },
   { id: 'p2', trade: 'electrician', city: 'giza', area: { ar: 'الدقي', en: 'Dokki' }, price: 150, site: '',
-    services: { ar: ['تركيب إضاءة', 'صيانة لوحات كهرباء'], en: ['Lighting installation', 'Fuse board repair'] } },
+    services: { ar: ['تركيب إضاءة', 'صيانة لوحات كهرباء'], en: ['Lighting installation', 'Fuse board repair'] }, avail: { ar: 'من السبت إلى الخميس، 10 صباحاً – 8 مساءً', en: 'Sat–Thu, 10am–8pm' } },
   { id: 'p3', trade: 'cleaner', city: 'cairo', area: { ar: 'مدينة نصر', en: 'Nasr City' }, price: 80, site: '',
-    services: { ar: ['تنظيف شقق', 'تنظيف بعد النقل'], en: ['Flat cleaning', 'Move-out cleaning'] } },
+    services: { ar: ['تنظيف شقق', 'تنظيف بعد النقل'], en: ['Flat cleaning', 'Move-out cleaning'] }, avail: { ar: 'يومياً ما عدا الجمعة، 8 صباحاً – 5 مساءً', en: 'Daily except Friday, 8am–5pm' } },
   { id: 'p4', trade: 'housekeeper', city: 'alex', area: { ar: 'سيدي جابر', en: 'Sidi Gaber' }, price: 100, site: '',
-    services: { ar: ['مساعدة منزلية', 'إعداد طعام'], en: ['Household help', 'Meal preparation'] } },
+    services: { ar: ['مساعدة منزلية', 'إعداد طعام'], en: ['Household help', 'Meal preparation'] }, avail: { ar: 'من الأحد إلى الخميس، 9 صباحاً – 4 مساءً', en: 'Sun–Thu, 9am–4pm' } },
   { id: 'p5', trade: 'carpenter', city: 'mansoura', area: { ar: 'المنصورة', en: 'Mansoura' }, price: 140, site: '',
-    services: { ar: ['تركيب مطابخ', 'إصلاح أثاث'], en: ['Kitchen fitting', 'Furniture repair'] } },
+    services: { ar: ['تركيب مطابخ', 'إصلاح أثاث'], en: ['Kitchen fitting', 'Furniture repair'] }, avail: { ar: 'من السبت إلى الخميس، 9 صباحاً – 6 مساءً', en: 'Sat–Thu, 9am–6pm' } },
   { id: 'p6', trade: 'painter', city: 'tanta', area: { ar: 'طنطا', en: 'Tanta' }, price: 110, site: '',
-    services: { ar: ['دهان شقق', 'معالجة رطوبة'], en: ['Flat painting', 'Damp treatment'] } },
+    services: { ar: ['دهان شقق', 'معالجة رطوبة'], en: ['Flat painting', 'Damp treatment'] }, avail: { ar: 'من السبت إلى الخميس، 8 صباحاً – 6 مساءً', en: 'Sat–Thu, 8am–6pm' } },
   { id: 'p7', trade: 'ac', city: 'cairo', area: { ar: 'شبرا', en: 'Shubra' }, price: 200, site: 'example.com',
-    services: { ar: ['صيانة تكييفات', 'تنظيف وحدات'], en: ['AC servicing', 'Unit cleaning'] } },
+    services: { ar: ['صيانة تكييفات', 'تنظيف وحدات'], en: ['AC servicing', 'Unit cleaning'] }, avail: { ar: 'من السبت إلى الخميس، 9 صباحاً – 7 مساءً', en: 'Sat–Thu, 9am–7pm' } },
   { id: 'p8', trade: 'mover', city: 'assiut', area: { ar: 'أسيوط', en: 'Assiut' }, price: 130, site: '',
-    services: { ar: ['نقل أثاث', 'فك وتركيب'], en: ['Furniture moving', 'Dismantle and refit'] } }
+    services: { ar: ['نقل أثاث', 'فك وتركيب'], en: ['Furniture moving', 'Dismantle and refit'] }, avail: { ar: 'يومياً، 7 صباحاً – 6 مساءً', en: 'Daily, 7am–6pm' } }
 ];
 
 const P = {
@@ -76,6 +76,17 @@ const P = {
     no_site: 'لا يوجد',
     profile_note: 'هذا ملف مثال لعرض شكل الصفحة. لا يمثل شخصاً حقيقياً، ولا يُستخدم للتواصل.',
     profile_cta: 'اعرض خدمتك أنت',
+    about_service: 'عن الخدمة',
+    intro_line: (trade, area, city, services, price) => `${trade} يعمل في ${area}، ${city}. الخدمات المعلنة: ${services}. الأجر المعلن ${price} جنيه للساعة.`,
+    svc_title: 'الخدمات والسعر',
+    svc_note: 'السعر المعلن أجر ساعة، وكل خدمة تُحسب عليه. التفاصيل بينك وبين صاحب الخدمة.',
+    avail_title: 'أوقات العمل',
+    avail_unknown: 'أوقات العمل غير مذكورة في هذا الملف.',
+    price_label: 'أجر الساعة',
+    next_title: 'الخطوة التالية', browse_more: 'تصفح بقية الحرفيين',
+    contact_note: 'في الملفات الحقيقية يظهر هنا رقم صاحب الخدمة وزر للاتصال به. هذا ملف مثال، والرقم المعروض مثال.',
+    no_pay: 'لا يوجد دفع على هذه الصفحة: الاتفاق بينك وبين صاحب الخدمة مباشرة.',
+    f_avail: 'أوقات العمل (اختياري)',
     register_title: 'سجّل خدمتك',
     register_lead: 'اكتب بياناتك وخدماتك وسعرك، ونراجع الطلب قبل النشر. النشر مجاني في الفترة الحالية، ولا نطلب دفعاً على الصفحة.',
     f_name: 'اسمك',
@@ -292,6 +303,9 @@ function registerBlock() {
   grid3.append(field(pt('f_price'), price), field(pt('f_site'), site));
   form.appendChild(grid3);
 
+  const avail = mk('input'); avail.name = 'avail'; avail.dir = 'auto';
+  form.appendChild(field(pt('f_avail'), avail));
+
   const note = mk('textarea'); note.name = 'note'; note.rows = 2; note.dir = 'auto';
   form.appendChild(field(pt('f_note'), note));
 
@@ -318,6 +332,7 @@ function registerBlock() {
       [pt('f_services'), services.value.trim()],
       [pt('f_price'), price.value.trim()],
       [pt('f_site'), site.value.trim()],
+      [pt('f_avail'), avail.value.trim()],
       [pt('f_note'), note.value.trim()]
     ].filter(([, v]) => v);
     if (!name.value.trim() || !contact.value.trim() || !trade.value.trim() || !city.value.trim()) {
@@ -397,15 +412,33 @@ function renderProfile(root, id) {
   hero.append(main, side);
   root.appendChild(hero);
 
-  const factsSec = mk('section', 'block');
-  factsSec.appendChild(mk('h2', 'block-label', pt('details_title')));
+  const svcNames = (p.services[LANG] || p.services.ar).join(LANG === 'en' ? ', ' : '، ');
+  const body = mk('section', 'block prov-body');
+  const mainCol = mk('div', 'prov-body-main');
+
+  mainCol.appendChild(mk('h2', 'block-label', pt('about_service')));
+  mainCol.appendChild(mk('p', 'prov-intro', pt('intro_line', nameOf(tradeOf(p.trade)), nameOf(p.area), nameOf(cityOf(p.city)), svcNames, money(p.price))));
+
+  mainCol.appendChild(mk('h2', 'block-label', pt('svc_title')));
+  const svcList = mk('ul', 'prov-svc');
+  for (const sv of (p.services[LANG] || p.services.ar)) {
+    const li = mk('li');
+    li.appendChild(mk('span', 'svc-name', sv));
+    li.appendChild(mk('span', 'svc-price', `${money(p.price)} ${pt('per_hour')}`));
+    svcList.appendChild(li);
+  }
+  mainCol.appendChild(svcList);
+  mainCol.appendChild(mk('p', 'prov-small', pt('svc_note')));
+
+  mainCol.appendChild(mk('h2', 'block-label', pt('avail_title')));
+  mainCol.appendChild(mk('p', 'prov-avail', p.avail ? nameOf(p.avail) : pt('avail_unknown')));
+
+  mainCol.appendChild(mk('h2', 'block-label', pt('details_title')));
   const facts = mk('div', 'prov-facts');
   const fact = (k, v) => {
     const d = mk('div', 'pfact');
     d.appendChild(mk('span', 'pfact-k', k));
-    const val = mk('span', 'pfact-v');
-    if (v && typeof v === 'object' && v.nodeType) val.appendChild(v); else val.textContent = v;
-    d.appendChild(val);
+    d.appendChild(mk('span', 'pfact-v', v));
     facts.appendChild(d);
   };
   fact(pt('name_label'), pt('name_sample'));
@@ -414,15 +447,21 @@ function renderProfile(root, id) {
   fact(pt('price'), `${money(p.price)} ${pt('per_hour')}`);
   fact(pt('site'), p.site || pt('no_site'));
   fact(pt('contact'), pt('contact_sample'));
-  factsSec.appendChild(facts);
-  root.appendChild(factsSec);
+  mainCol.appendChild(facts);
 
-  const svcSec = mk('section', 'block');
-  svcSec.appendChild(mk('h2', 'block-label', pt('services')));
-  const chips = mk('div', 'chips prov-chips');
-  for (const sv of (p.services[LANG] || p.services.ar)) chips.appendChild(mk('span', 'chip', sv));
-  svcSec.appendChild(chips);
-  root.appendChild(svcSec);
+  const sideCol = mk('aside', 'prov-side');
+  const ctaCard = mk('div', 'prov-cta-card');
+  ctaCard.appendChild(mk('span', 'pfact-k', pt('contact')));
+  ctaCard.appendChild(mk('strong', 'prov-contact-num', pt('contact_sample')));
+  ctaCard.appendChild(mk('p', 'prov-small', pt('contact_note')));
+  ctaCard.appendChild(mk('span', 'pfact-k', pt('next_title')));
+  const browse = mk('a', 'btn line', pt('browse_more'));
+  browse.href = 'providers.html';
+  ctaCard.appendChild(browse);
+  sideCol.appendChild(ctaCard);
+
+  body.append(mainCol, sideCol);
+  root.appendChild(body);
 
   const actions = mk('div', 'prov-actions');
   const back = mk('a', 'btn ghost', pt('back_dir'));
