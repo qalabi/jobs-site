@@ -234,6 +234,41 @@ function coverageNote(list) {
   }
 }
 
+/* ---------------------------------------------------------- شعار الشركة */
+
+function hueOf(name) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.codePointAt(0)) % 360;
+  return h;
+}
+
+/* المونوغرام يظهر أولاً دائماً. الصورة (إن وفّر المصدر شعاراً حقيقياً) تُحمَّل كسولاً فوقه
+   بمقاس ثابت، وإن فشلت تُزال فيبقى المونوغرام. لا نخمّن أي شعار. */
+function logoTile(job) {
+  const name = (job.c || '').trim();
+  const tile = document.createElement('span');
+  tile.className = 'logo';
+  tile.setAttribute('aria-hidden', 'true');
+  const hue = hueOf(name.toLowerCase() || job.t);
+  tile.style.background = `hsl(${hue} 55% 92%)`;
+  tile.style.color = `hsl(${hue} 55% 28%)`;
+  const initial = [...(name.replace(/^[^\p{L}\p{N}]+/u, '') || '?')][0].toUpperCase();
+  tile.textContent = initial;
+  if (job.lg && /^https:\/\//.test(job.lg)) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.width = 44;
+    img.height = 44;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => img.remove());
+    img.src = job.lg;
+    tile.appendChild(img);
+  }
+  return tile;
+}
+
 /* ---------------------------------------------------------- الكروت */
 
 function jobCard(job, options = {}) {
@@ -242,11 +277,14 @@ function jobCard(job, options = {}) {
   const card = document.createElement('article');
   card.className = 'card' + (saved ? ' is-saved' : '');
 
+  const top = document.createElement('div');
+  top.className = 'card-top';
+  top.appendChild(logoTile(job));
+  const topText = document.createElement('div');
+  topText.className = 'card-top-text';
   const h = document.createElement('h3');
   h.className = 'card-title';
   h.textContent = job.t;
-  card.appendChild(h);
-
   const meta = document.createElement('p');
   meta.className = 'card-meta';
   const emp = document.createElement('span');
@@ -254,7 +292,9 @@ function jobCard(job, options = {}) {
   emp.textContent = job.c || 'شركة غير مذكورة';
   meta.appendChild(emp);
   meta.append(' · ', job.specAr);
-  card.appendChild(meta);
+  topText.append(meta, h);
+  top.appendChild(topText);
+  card.appendChild(top);
 
   const dl = document.createElement('dl');
   dl.className = 'fields';
