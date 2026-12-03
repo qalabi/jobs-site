@@ -91,7 +91,7 @@
     if (!D) return [];
     const q = (a.q || '').toLowerCase();
     return D.jobs.filter((j) =>
-      (!a.country || (j.m || []).includes(a.country)) &&
+      (!a.country || J().jobCountry(j) === a.country) &&
       (!a.spec || j.specAr === a.spec) &&
       (!a.remote || j.r) &&
       (!q || `${j.t} ${j.c}`.toLowerCase().includes(q)));
@@ -179,7 +179,11 @@
     if (!D || !cs || !ss || cs.dataset.ready) return;
     cs.appendChild(new Option(t('alert_any'), ''));
     const cc = new Map();
-    for (const j of D.jobs) for (const c of (j.m || [])) cc.set(c, (cc.get(c) || 0) + 1);
+    for (const j of D.jobs) {
+      if (j.r) continue;
+      const c = J().jobCountry(j);
+      if (c) cc.set(c, (cc.get(c) || 0) + 1);
+    }
     const countries = [...cc.entries()].sort((a, b) => b[1] - a[1]);
     for (const [code, n] of countries) cs.appendChild(new Option(`${(D.country || {})[code] || J().countryName(code)} (${n})`, code));
     ss.appendChild(new Option(t('alert_any_spec'), ''));
@@ -196,6 +200,27 @@
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.addEventListener('click', onClick);
     host.appendChild(b);
+  }
+
+  function renderKpis() {
+    const host = el('kpis');
+    const D = J() && J().DATA;
+    if (!host || !D) return;
+    const countries = new Set();
+    for (const j of D.jobs) { if (j.r) continue; const c = J().jobCountry(j); if (c) countries.add(c); }
+    const tiles = [
+      [num(D.stats.total), J().tr('kpi_jobs')],
+      [num(countries.size), J().tr('kpi_countries')],
+      [num(Object.keys(D.stats.bySource || {}).length), J().tr('kpi_sources')],
+      [num(J().remoteCount()), J().tr('kpi_remote')],
+    ];
+    host.textContent = '';
+    for (const [v, label] of tiles) {
+      const box = mk('div', 'kpi');
+      box.appendChild(mk('b', '', v));
+      box.appendChild(mk('span', '', label));
+      host.appendChild(box);
+    }
   }
 
   function renderFilters() {
@@ -254,7 +279,11 @@
     const D = J() && J().DATA;
     if (!cHost || !sHost || !D || cHost.dataset.ready) return;
     const counts = new Map();
-    for (const j of D.jobs) for (const c of (j.m || [])) counts.set(c, (counts.get(c) || 0) + 1);
+    for (const j of D.jobs) {
+      if (j.r) continue;
+      const c = J().jobCountry(j);
+      if (c) counts.set(c, (counts.get(c) || 0) + 1);
+    }
     const countries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 16);
     for (const [cc, n] of countries) {
       const a = mk('a', 'btn chip', `${(D.country || {})[cc] || J().countryName(cc)} (${n})`);
@@ -289,9 +318,26 @@
     toastTimer = setTimeout(() => { node.hidden = true; }, 4200);
   }
 
+  function renderRemoteLine() {
+    const node = el('remote-line');
+    if (!node) return;
+    const s = J().state;
+    const n = J().remoteCount();
+    if (s.remote || s.country === 'all' || !n) { node.hidden = true; node.textContent = ''; return; }
+    node.hidden = false;
+    node.textContent = '';
+    node.appendChild(mk('span', '', J().tr('remote_line', n) + ' '));
+    const b = mk('button', 'btn ghost chip', J().tr('remote_line_btn'));
+    b.type = 'button';
+    b.addEventListener('click', () => { s.remote = true; s.shown = 24; J().render(); });
+    node.appendChild(b);
+  }
+
   function afterRender() {
     if (!J() || !J().DATA) return;
+    renderKpis();
     renderFilters();
+    renderRemoteLine();
     renderSpecialBar();
     renderSpecial('dollar', 'dollar-list', 'dollar-note', 'dollar-all');
     renderSpecial('visa', 'visa-list', 'visa-note', 'visa-all');
@@ -301,6 +347,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const rail = el('rail');
+    const rt = el('rail-toggle');
+    const rc = el('rail-close');
+    if (rt && rail) rt.addEventListener('click', () => rail.classList.toggle('open'));
+    if (rc && rail) rc.addEventListener('click', () => rail.classList.remove('open'));
     const add = el('alert-add');
     if (add) add.addEventListener('click', () => {
       const q = (el('alert-q') || {}).value || '';
