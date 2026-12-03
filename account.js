@@ -44,7 +44,7 @@ const A = {
     apply_open: 'قدّم على الإعلان', prep: 'جهّز طلبي', applied_btn: 'سجّلت تقديمي', applied_done: 'مسجّل في تقديماتي',
     tone_label: 'نبرة الرسالة', tone_formal: 'رسمية', tone_friendly: 'ودّية', tone_direct: 'مباشرة',
     tone_src: 'الرسالة تُبنى من بيانات ملفك فقط، ولا نضيف خبرة لم تكتبها.',
-    m_words: 'كلمات مشتركة مع سيرتك', k_empty: 'لا شيء هنا',
+    m_words: 'كلمات مشتركة مع سيرتك', k_empty: 'لا شيء هنا', aff_mark: 'رابط شريك',
     prep_title: 'جهّز طلبك', prep_lead: 'انسخ النص ده في رسالة التقديم، ونزّل سيرتك وارفعها في موقع الشركة. نحن لا نرسل شيئاً عنك.',
     copy: 'انسخ النص', copied: 'تم النسخ', cv_ready: 'سيرتك', cv_none: 'ما فيه سيرة مرفوعة. ارفعها من «ملفي» عشان تنزلها من هنا.',
     cover_hi: (n) => `تحية طيبة${n ? ' ' + n : ''}،`,
@@ -102,7 +102,7 @@ const A = {
     apply_open: 'Apply on the listing', prep: 'Prepare my application', applied_btn: 'I applied', applied_done: 'Recorded',
     tone_label: 'Letter tone', tone_formal: 'Formal', tone_friendly: 'Friendly', tone_direct: 'Direct',
     tone_src: 'The letter is built only from your profile fields. We add no experience you did not write.',
-    m_words: 'Words shared with your CV', k_empty: 'Nothing here',
+    m_words: 'Words shared with your CV', k_empty: 'Nothing here', aff_mark: 'Partner link',
     prep_title: 'Prepare your application', prep_lead: 'Copy this into the application message, download your CV and upload it on the company site. We send nothing for you.',
     copy: 'Copy the text', copied: 'Copied', cv_ready: 'Your CV', cv_none: 'No CV uploaded. Add one under "My profile" to download it here.',
     cover_hi: (n) => `Hello${n ? ' ' + n : ''},`,
@@ -715,6 +715,7 @@ function openJob(job) {
   sheet.appendChild(h('p', 'sheet-company', `${job.c || atr('no_company')} · ${window.JOBS ? window.JOBS.placeText(job) : ''}`));
 
   const marks = h('div', 'marks');
+  const affJ = (window.MONETIZE_API && window.MONETIZE_API.affiliateFor) ? window.MONETIZE_API.affiliateFor(job) : null;
   if (window.JOBS && window.JOBS.badgeOk(job)) { const b = h('span', 'mark trust', window.JOBS.tr('badge_label')); marks.appendChild(b); }
   const feed = window.JOBS ? window.JOBS.isFeed(job) : true;
   const ats = window.JOBS && window.JOBS.isAts ? window.JOBS.isAts(job) : false;
@@ -724,6 +725,7 @@ function openJob(job) {
   if (sus.length) marks.appendChild(h('span', 'mark flag', window.JOBS.tr('flag_text')));
   const sc = scoreFor(job);
   if (sc && sc.total >= 45) marks.appendChild(h('span', 'mark match', window.JOBS.tr('match_chip', sc.total)));
+  if (affJ) marks.appendChild(h('span', 'mark', atr('aff_mark')));
   sheet.appendChild(marks);
 
   if (window.JOBS && window.JOBS.badgeOk(job)) {
@@ -771,7 +773,7 @@ function openJob(job) {
   sheet.appendChild(fields);
 
   const acts = h('div', 'sheet-actions');
-  const apply = h('a', 'btn accent', atr('apply_open')); apply.href = job.url; apply.target = '_blank'; apply.rel = 'noopener noreferrer';
+  const apply = h('a', 'btn accent', atr('apply_open')); apply.href = affJ ? affJ.url : job.url; apply.target = '_blank'; apply.rel = 'noopener noreferrer';
   acts.appendChild(apply);
   const prep = h('button', 'btn line', atr('prep')); prep.type = 'button';
   acts.appendChild(prep);
