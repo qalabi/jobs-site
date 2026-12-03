@@ -252,8 +252,13 @@ function logoTile(job) {
   const hue = hueOf(name.toLowerCase() || job.t);
   tile.style.background = `hsl(${hue} 55% 92%)`;
   tile.style.color = `hsl(${hue} 55% 28%)`;
-  const initial = [...(name.replace(/^[^\p{L}\p{N}]+/u, '') || '?')][0].toUpperCase();
-  tile.textContent = initial;
+  const m = name.match(/[\p{L}\p{N}]/u);
+  if (m) {
+    tile.textContent = m[0].toUpperCase();
+  } else {
+    tile.classList.add('neutral');
+    tile.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M3 21h18M8 8h2M8 12h2M8 16h2"/></svg>';
+  }
   if (job.lg && /^https:\/\//.test(job.lg)) {
     const img = document.createElement('img');
     img.alt = '';
