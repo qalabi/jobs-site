@@ -90,3 +90,17 @@ button,input,textarea,select{font-family:inherit}
   .card-actions{margin-inline-start:0;width:100%}
   .card-actions .open{margin-inline-start:auto}
 }
+
+/* ---------- اختيار الدولة والحقول ---------- */
+.searchrow{display:grid;gap:0 14px}
+@media(min-width:640px){.searchrow{grid-template-columns:1fr 1fr}}
+#country-btn{margin-inline-start:auto}
+.topbar .tabs{margin-inline-start:0}
+.fields{display:grid;gap:2px;margin:0;font-size:14px}
+.fields div{display:flex;gap:8px}
+.fields dt{color:var(--ink-3);min-width:6.5em}
+.fields dd{margin:0;color:var(--ink);unicode-bidi:plaintext}
+.fields .src-note{color:var(--ink-3);font-size:12px}
+.snip{margin:0;font-size:14px;color:var(--ink-2);unicode-bidi:plaintext}
+.attrib{font-size:12px}
+.callout.warn{margin:0 0 14px}

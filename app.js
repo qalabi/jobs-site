@@ -1,7 +1,9 @@
-/* نسخة مستقلة من الواجهة: نفس منطق الفلترة الموجود في src/App.tsx بدون أي مكتبات. */
+/* واجهة مستقلة بدون مكتبات: اختيار دولة، بحث بالكلمة والموقع، نوع العقد والتخصص، ومحفوظاتي. */
 const PAGE = 24;
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const SAVED_KEY = 'jobs:saved:v1';
+const COUNTRY_KEY = 'jobs:country:v1';
+const CT_AR = { fulltime: 'دوام كامل', parttime: 'دوام جزئي', contract: 'عقد', temporary: 'مؤقت', internship: 'تدريب' };
 
 const SOURCE_DETAIL = {
   greenhouse: 'لوحات شركات',
@@ -16,15 +18,22 @@ const SOURCE_DETAIL = {
   remotive: 'واجهة API عامة',
   jobicy: 'واجهة API عامة',
   workingnomads: 'واجهة API عامة',
-  adzuna: 'واجهة API بإسناد',
-  jooble: 'واجهة API عامة',
+  adzuna: 'واجهة API بإسناد، 19 سوقاً',
+  jooble: 'واجهة API عامة، مفتاح لكل دولة',
 };
 
 const el = (id) => document.getElementById(id);
 const num = (n) => n.toLocaleString('en-US');
 
 let DATA = null;
-const state = { query: '', region: 'all', country: 'all', spec: 'all', shown: PAGE, view: 'jobs' };
+const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs' };
+
+function loadCountry() {
+  try { return localStorage.getItem(COUNTRY_KEY); } catch { return null; }
+}
+function saveCountry(v) {
+  try { localStorage.setItem(COUNTRY_KEY, v); } catch { /* التخزين غير متاح */ }
+}
 
 /* ---------------------------------------------------------- محفوظاتي */
 
@@ -83,8 +92,8 @@ function fmtStamp(iso) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  const parts = new Intl.DateTimeFormat('ar-EG', {
-    timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric',
+  const parts = new Intl.DateTimeFormat('ar', {
+    day: 'numeric', month: 'long', year: 'numeric',
     hour: '2-digit', minute: '2-digit', hour12: true,
   }).format(d);
   return parts;
@@ -107,43 +116,28 @@ function placeText(job) {
   return `عن بُعد — متاح من ${names.length} دول`;
 }
 
-const regionCount = (key) => {
-  if (key === 'all') return DATA.jobs.length;
-  if (key === 'remote') return DATA.jobs.filter((j) => !j.m.length).length;
-  const region = DATA.regions.find((r) => r.key === key);
-  if (!region) return 0;
-  const set = new Set(region.ccs);
-  return DATA.jobs.filter((j) => j.m.some((cc) => set.has(cc))).length;
-};
+const inCountry = (job) => state.country === 'all' || job.m.includes(state.country);
+const scoped = () => DATA.jobs.filter(inCountry);
 
-function regionChips() {
-  return [
-    { key: 'all', label: 'كل المناطق', count: DATA.jobs.length },
-    ...DATA.regions.map((r) => ({ key: r.key, label: r.ar, count: regionCount(r.key) })),
-    { key: 'remote', label: 'عن بُعد، دول كثيرة', count: regionCount('remote') },
-  ];
-}
-
-function countryChips(regionKey) {
-  const region = DATA.regions.find((r) => r.key === regionKey);
-  if (!region) return [];
+const specChips = (list) => {
   const counts = new Map();
-  for (const j of DATA.jobs) for (const cc of j.m) if (region.ccs.includes(cc)) counts.set(cc, (counts.get(cc) || 0) + 1);
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([cc, n]) => ({ key: cc, label: DATA.country[cc] || cc, count: n }));
-}
-
-const specChips = () => {
-  const counts = new Map();
-  for (const j of DATA.jobs) counts.set(j.specAr, (counts.get(j.specAr) || 0) + 1);
+  for (const j of list) counts.set(j.specAr, (counts.get(j.specAr) || 0) + 1);
   return [
-    { key: 'all', label: 'كل التخصصات', count: DATA.jobs.length },
+    { key: 'all', label: 'كل التخصصات', count: list.length },
     ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ key: name, label: name, count: n })),
   ];
 };
 
-const openState = { region: false, country: false, spec: false };
+const typeChips = (list) => {
+  const counts = new Map();
+  for (const j of list) if (j.ct) counts.set(j.ct, (counts.get(j.ct) || 0) + 1);
+  return [
+    { key: 'all', label: 'كل الأنواع', count: list.length },
+    ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ key: k, label: CT_AR[k] || k, count: n })),
+  ];
+};
+
+const openState = { spec: false, type: false };
 
 function renderChips(host, items, value, initial, onPick, which) {
   const open = openState[which];
@@ -172,16 +166,72 @@ function renderChips(host, items, value, initial, onPick, which) {
 
 function filtered() {
   const q = state.query.trim().toLowerCase();
-  const regionDef = DATA.regions.find((r) => r.key === state.region);
-  const regionSet = regionDef ? new Set(regionDef.ccs) : null;
-  return DATA.jobs.filter((job) => {
-    if (state.region === 'remote') { if (job.m.length) return false; }
-    else if (regionSet) { if (!job.m.some((cc) => regionSet.has(cc))) return false; }
-    if (state.country !== 'all' && !job.m.includes(state.country)) return false;
+  const l = state.loc.trim().toLowerCase();
+  return scoped().filter((job) => {
+    if (state.ct !== 'all' && job.ct !== state.ct) return false;
     if (state.spec !== 'all' && job.specAr !== state.spec) return false;
+    if (l && !`${job.loc} ${placeText(job)}`.toLowerCase().includes(l)) return false;
     if (!q) return true;
-    return `${job.t} ${job.c} ${job.loc} ${job.specAr} ${job.m.map((cc) => DATA.country[cc] || '').join(' ')}`.toLowerCase().includes(q);
+    return `${job.t} ${job.c} ${job.specAr}`.toLowerCase().includes(q);
   });
+}
+
+/* ---------------------------------------------------------- اختيار الدولة */
+
+const countryName = (cc) => (cc === 'all' ? 'كل العالم' : (DATA.country[cc] || cc));
+
+function countryCounts() {
+  const counts = new Map();
+  for (const j of DATA.jobs) for (const cc of j.m) counts.set(cc, (counts.get(cc) || 0) + 1);
+  return counts;
+}
+
+function renderPicker() {
+  const host = el('country-grid');
+  host.textContent = '';
+  const q = el('country-q').value.trim().toLowerCase();
+  const counts = countryCounts();
+  const items = Object.keys(DATA.country)
+    .map((cc) => ({ cc, name: DATA.country[cc], n: counts.get(cc) || 0 }))
+    .filter((i) => !q || i.name.toLowerCase().includes(q) || i.cc.toLowerCase().includes(q) || (EN_NAMES[i.cc] || '').toLowerCase().includes(q))
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'ar'));
+  const all = [{ cc: 'all', name: 'كل العالم', n: DATA.jobs.length }, ...items];
+  for (const item of all) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn chip' + (item.n === 0 ? ' ghost' : '');
+    b.textContent = `${item.name} (${num(item.n)})`;
+    b.addEventListener('click', () => chooseCountry(item.cc));
+    host.appendChild(b);
+  }
+}
+
+const EN_NAMES = new Proxy({}, { get: (_, cc) => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(String(cc)); } catch { return ''; } } });
+
+function chooseCountry(cc) {
+  state.country = cc;
+  saveCountry(cc);
+  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE;
+  el('q').value = ''; el('loc').value = '';
+  switchView('jobs');
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+function coverageNote(list) {
+  const note = el('coverage-note');
+  if (state.country === 'all') { note.hidden = true; return; }
+  const name = countryName(state.country);
+  const direct = list.some((j) => j.src === 'adzuna' || j.src === 'jooble');
+  if (!list.length) {
+    note.textContent = `لا يوجد لدينا مصدر ولا مفتاح يغطي ${name} حالياً، فالقائمة فارغة لغياب التغطية وليس لغياب الوظائف هناك. جرّب «كل العالم».`;
+    note.hidden = false;
+  } else if (!direct) {
+    note.textContent = `لا توجد تغطية مباشرة (Adzuna أو Jooble) لـ ${name} بعد، والنتائج وظائف عن بُعد وإعلانات الشركات المتاحة منها فقط.`;
+    note.hidden = false;
+  } else {
+    note.hidden = true;
+  }
 }
 
 /* ---------------------------------------------------------- الكروت */
@@ -203,16 +253,34 @@ function jobCard(job, options = {}) {
   emp.className = 'employer';
   emp.textContent = job.c || 'شركة غير مذكورة';
   meta.appendChild(emp);
-  meta.append(' · ', placeText(job), ' · ', job.specAr);
+  meta.append(' · ', job.specAr);
   card.appendChild(meta);
 
-  const reqs = document.createElement('div');
-  reqs.className = 'reqs';
-  const label = document.createElement('span');
-  label.className = 'req-label';
-  label.textContent = 'المتطلبات';
-  reqs.appendChild(label);
+  const dl = document.createElement('dl');
+  dl.className = 'fields';
+  const row = (k, v, note) => {
+    if (!v) return;
+    const d = document.createElement('div');
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    if (note) { const n = document.createElement('span'); n.className = 'src-note'; n.textContent = ` (${note})`; dd.appendChild(n); }
+    d.append(dt, dd); dl.appendChild(d);
+  };
+  row('نوع الوظيفة', CT_AR[job.ct]);
+  row('مدة العقد', job.dur, 'من الوصف');
+  row('آخر موعد للتقديم', job.dl, 'من الوصف');
+  row('الراتب', job.sal, job.salq ? 'من الوصف' : '');
+  row('ساعات العمل', job.hrs, 'من الوصف');
+  row('الموقع', placeText(job));
+  card.appendChild(dl);
+
   if (job.reqs && job.reqs.length) {
+    const reqs = document.createElement('div');
+    reqs.className = 'reqs';
+    const label = document.createElement('span');
+    label.className = 'req-label';
+    label.textContent = 'المتطلبات';
+    reqs.appendChild(label);
     const ul = document.createElement('ul');
     ul.setAttribute('dir', 'ltr');
     ul.setAttribute('lang', 'en');
@@ -222,19 +290,29 @@ function jobCard(job, options = {}) {
       ul.appendChild(li);
     }
     reqs.appendChild(ul);
-  } else {
+    card.appendChild(reqs);
+  } else if (job.snip) {
     const p = document.createElement('p');
-    p.className = 'req-empty';
-    p.textContent = 'لم تُذكر في ملخص الإعلان. التفاصيل في الرابط.';
-    reqs.appendChild(p);
+    p.className = 'snip';
+    p.dir = 'auto';
+    p.textContent = `من الوصف: «${job.snip}»`;
+    card.appendChild(p);
   }
-  card.appendChild(reqs);
 
   const foot = document.createElement('div');
   foot.className = 'card-foot';
   const src = document.createElement('span');
   src.textContent = `المصدر: ${DATA.labels[job.src] || job.src}`;
   foot.appendChild(src);
+  if (job.src === 'adzuna') {
+    const at = document.createElement('a');
+    at.className = 'attrib';
+    at.href = 'https://www.adzuna.com';
+    at.target = '_blank';
+    at.rel = 'noopener noreferrer';
+    at.textContent = 'Jobs by Adzuna';
+    foot.appendChild(at);
+  }
   if (date) {
     const d = document.createElement('span');
     d.textContent = `نُشر ${date}`;
@@ -315,47 +393,37 @@ function renderSaved() {
 
 function render() {
   el('fact').textContent = `${num(DATA.stats.total)} إعلان من ${Object.keys(DATA.stats.bySource).length} مصدراً مفتوحاً`;
+  const btn = el('country-btn');
+  btn.hidden = state.country === null;
+  if (state.country !== null) btn.textContent = `الدولة: ${countryName(state.country)} · تغيير`;
 
-  renderChips(el('region-chips'), regionChips(), state.region, 6, (v) => {
-    state.region = v; state.country = 'all'; state.shown = PAGE; openState.country = false; render();
-  }, 'region');
+  if (state.country !== null) {
+    const base = scoped();
+    renderChips(el('type-chips'), typeChips(base), state.ct, 6, (v) => { state.ct = v; state.shown = PAGE; render(); }, 'type');
+    renderChips(el('spec-chips'), specChips(base), state.spec, 4, (v) => { state.spec = v; state.shown = PAGE; render(); }, 'spec');
 
-  const countries = countryChips(state.region);
-  const countryBlock = el('country-block');
-  if (countries.length > 1) {
-    countryBlock.hidden = false;
-    renderChips(el('country-chips'), [{ key: 'all', label: 'كل دول المنطقة', count: regionCount(state.region) }, ...countries],
-      state.country, 9, (v) => { state.country = v; state.shown = PAGE; render(); }, 'country');
-  } else {
-    countryBlock.hidden = true;
+    const all = filtered();
+    el('count').textContent = all.length === base.length
+      ? `الإعلانات في ${countryName(state.country)}: ${num(all.length)}`
+      : `تطابق ${num(all.length)} من ${num(base.length)} إعلاناً في ${countryName(state.country)}`;
+    coverageNote(base);
+
+    const list = el('list');
+    list.textContent = '';
+    if (!all.length && base.length) {
+      const c = document.createElement('div');
+      c.className = 'callout';
+      c.innerHTML = '<strong>لا نتائج</strong><p>لا يوجد إعلان يطابق هذه التصفية. جرّب كلمة أو موقعاً آخر، أو أعد ضبط التصفية.</p>';
+      list.appendChild(c);
+    } else {
+      for (const job of all.slice(0, state.shown)) list.appendChild(jobCard(job));
+    }
+    const remaining = all.length - Math.min(state.shown, all.length);
+    const more = el('more');
+    more.hidden = remaining <= 0;
+    more.textContent = `أظهر ${Math.min(PAGE, remaining)} إعلاناً آخر (باقي ${num(remaining)})`;
+    el('reset').hidden = !(state.ct !== 'all' || state.spec !== 'all' || state.query || state.loc);
   }
-
-  renderChips(el('spec-chips'), specChips(), state.spec, 4, (v) => {
-    state.spec = v; state.shown = PAGE; render();
-  }, 'spec');
-
-  const all = filtered();
-  el('count').textContent = all.length === DATA.jobs.length
-    ? `كل الإعلانات: ${num(all.length)}`
-    : `تطابق ${num(all.length)} من ${num(DATA.jobs.length)} إعلاناً`;
-
-  const list = el('list');
-  list.textContent = '';
-  if (!all.length) {
-    const c = document.createElement('div');
-    c.className = 'callout';
-    c.innerHTML = '<strong>لا نتائج</strong><p>لا يوجد إعلان يطابق هذه التصفية في البيانات المسحوبة. جرّب منطقة أو تخصصاً آخر، أو أعد ضبط التصفية.</p>';
-    list.appendChild(c);
-  } else {
-    for (const job of all.slice(0, state.shown)) list.appendChild(jobCard(job));
-  }
-
-  const remaining = all.length - Math.min(state.shown, all.length);
-  const more = el('more');
-  more.hidden = remaining <= 0;
-  more.textContent = `أظهر ${Math.min(PAGE, remaining)} إعلاناً آخر (باقي ${num(remaining)})`;
-
-  el('reset').hidden = !(state.region !== 'all' || state.country !== 'all' || state.spec !== 'all' || state.query);
 
   renderSavedCount();
   renderSaved();
@@ -389,22 +457,28 @@ function renderSources() {
 
 function switchView(view) {
   state.view = view;
-  el('view-jobs').hidden = view !== 'jobs';
+  const picking = view === 'jobs' && state.country === null;
+  el('view-picker').hidden = !picking;
+  el('view-jobs').hidden = view !== 'jobs' || picking;
   el('view-saved').hidden = view !== 'saved';
   el('tab-jobs').classList.toggle('selected', view === 'jobs');
   el('tab-saved').classList.toggle('selected', view === 'saved');
   el('tab-jobs').setAttribute('aria-selected', view === 'jobs' ? 'true' : 'false');
   el('tab-saved').setAttribute('aria-selected', view === 'saved' ? 'true' : 'false');
+  if (picking) renderPicker();
   if (view === 'saved') window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 el('q').addEventListener('input', (e) => { state.query = e.target.value; state.shown = PAGE; render(); });
+el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.shown = PAGE; render(); });
+el('country-q').addEventListener('input', renderPicker);
 el('more').addEventListener('click', () => { state.shown += PAGE; render(); });
 el('reset').addEventListener('click', () => {
-  state.query = ''; state.region = 'all'; state.country = 'all'; state.spec = 'all'; state.shown = PAGE;
-  el('q').value = '';
+  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE;
+  el('q').value = ''; el('loc').value = '';
   render();
 });
+el('country-btn').addEventListener('click', () => { state.country = null; switchView('jobs'); render(); });
 el('tab-jobs').addEventListener('click', () => switchView('jobs'));
 el('tab-saved').addEventListener('click', () => switchView('saved'));
 
@@ -414,9 +488,11 @@ fetch('data.json')
     DATA = d;
     const stamp = fmtStamp(d.generatedAt);
     el('closing').textContent = stamp
-      ? `آخر تحديث للبيانات: ${stamp} بتوقيت القاهرة. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. بعض الأسواق أعدادها قليلة فعلاً في المصادر المفتوحة، ونعرضها كما هي بدل حشوها. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`
+      ? `آخر تحديث للبيانات: ${stamp} بتوقيت جهازك. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. الدول التي لا يغطيها مصدر مباشر نقول ذلك صراحة بدل عرض قائمة فارغة. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`
       : 'الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.';
     renderSources();
+    const remembered = loadCountry();
+    state.country = remembered && (remembered === 'all' || DATA.country[remembered]) ? remembered : null;
     render();
     switchView('jobs');
   })
