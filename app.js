@@ -46,6 +46,11 @@ const I18N = {
     remote_many: 'عن بُعد، دول كثيرة', loc_unknown: 'موقع غير محدد', and_n_other: (a, n) => `${a} و${n} دول أخرى`,
     and2: (a, b) => `${a} و${b}`, remote_from: (x) => `عن بُعد — متاح من ${x}`, remote_from_n: (n) => `عن بُعد — متاح من ${n} دول`,
     sep: '، ', no_company: 'شركة غير مذكورة',
+    fresh_mark: 'جديد', sal_unstated: 'غير معلن', salary_label: 'الراتب', fresh_label: 'تاريخ النشر',
+    salary_all: 'أي راتب', salary_stated: 'راتب مذكور', salary_none: 'راتب غير معلن',
+    fresh_all: 'أي تاريخ', fresh_only: 'خلال 7 أيام',
+    scope_title: 'النطاق', scope_country: (c, n) => `في ${c} (${n})`, scope_remote: (n) => `عن بُعد (${n})`, scope_all: (n) => `كل العالم (${n})`,
+    level_fix_title: 'المستوى حسب عنوان الإعلان', level_fix_note: 'إن كان العنوان لا يعكس المستوى، صحّحه هنا. التصحيح يبقى في هذا المتصفح.', level_fix_none: 'غير محدد', level_fix_saved: 'حُفظ التصحيح',
     f_type: 'نوع الوظيفة', f_dur: 'مدة العقد', f_dl: 'آخر موعد للتقديم', f_sal: 'الراتب', f_hrs: 'ساعات العمل', f_loc: 'الموقع',
     from_desc: 'من الوصف', reqs: 'المتطلبات', from_desc_quote: (s) => `من الوصف: ${s}`,
     source: (s) => `المصدر: ${s}`, posted: (d) => `نُشر ${d}`,
@@ -112,6 +117,11 @@ const I18N = {
     remote_many: 'Remote, many countries', loc_unknown: 'Location not specified', and_n_other: (a, n) => `${a} and ${n} other countries`,
     and2: (a, b) => `${a} and ${b}`, remote_from: (x) => `Remote, available from ${x}`, remote_from_n: (n) => `Remote, available from ${n} countries`,
     sep: ', ', no_company: 'Company not stated',
+    fresh_mark: 'New', sal_unstated: 'Not stated', salary_label: 'Salary', fresh_label: 'Posted',
+    salary_all: 'Any salary', salary_stated: 'Salary stated', salary_none: 'No salary stated',
+    fresh_all: 'Any date', fresh_only: 'Last 7 days',
+    scope_title: 'Scope', scope_country: (c, n) => `In ${c} (${n})`, scope_remote: (n) => `Remote (${n})`, scope_all: (n) => `Worldwide (${n})`,
+    level_fix_title: 'Level read from the title', level_fix_note: 'If the title does not reflect the level, correct it here. The correction stays in this browser.', level_fix_none: 'Not stated', level_fix_saved: 'Correction saved',
     f_type: 'Job type', f_dur: 'Contract length', f_dl: 'Application deadline', f_sal: 'Salary', f_hrs: 'Working hours', f_loc: 'Location',
     from_desc: 'from the description', reqs: 'Requirements', from_desc_quote: (s) => `From the description: ${s}`,
     source: (s) => `Source: ${s}`, posted: (d) => `Posted ${d}`,
@@ -213,7 +223,7 @@ const el = (id) => document.getElementById(id);
 const num = (n) => n.toLocaleString('en-US');
 
 let DATA = null;
-const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs', match: false, remote: false, level: '', special: '' };
+const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs', match: false, remote: false, level: '', special: '', salary: '', fresh: false };
 
 function loadCountry() {
   try { return localStorage.getItem(COUNTRY_KEY); } catch { return null; }
@@ -411,6 +421,29 @@ function renderChips(host, items, value, initial, onPick, which) {
   }
 }
 
+/* دمج الإعلانات المكررة: نفس العنوان ونفس الشركة ونفس الموقع = إعلان واحد.
+   لا ندمج عنواناً وشركة فقط، لأن ذلك يخلط وظائف مختلفة في مدن مختلفة. */
+function dedupeJobs(list) {
+  const seen = new Set();
+  const out = [];
+  const norm = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  for (const j of list) {
+    const key = `${norm(j.t)}|${norm(j.c)}|${norm(j.loc)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(j);
+  }
+  return out;
+}
+/* الراتب: مذكور في الإعلان أو غير معلن. لا نقدّر رقماً من عندنا. */
+const salState = (job) => (job.salq && job.sal ? 'stated' : 'none');
+const isFresh = (job) => {
+  if (!job.posted) return false;
+  const t = Date.parse(job.posted);
+  if (Number.isNaN(t)) return false;
+  return (Date.now() - t) / 86400000 <= 7;
+};
+
 /* مستوى الخبرة مقروء من عنوان الإعلان نفسه، لا تخميناً. */
 const LEVEL_RE = {
   intern: /(^|[^\p{L}])(intern|internship|trainee|متدرب|تدريب)([^\p{L}]|$)/iu,
@@ -418,6 +451,8 @@ const LEVEL_RE = {
   senior: /(^|[^\p{L}])(senior|sr\.?|lead|principal|head|chief|director|manager|خبير|مدير|أول)([^\p{L}]|$)/iu,
 };
 function levelOf(job) {
+  const ov = (window.LEVEL_OVERRIDE || {})[job.url];
+  if (ov) return ov === 'none' ? '' : ov;
   const t = job.t || '';
   if (LEVEL_RE.intern.test(t)) return 'intern';
   if (LEVEL_RE.junior.test(t)) return 'junior';
@@ -445,6 +480,9 @@ function filtered() {
     if (state.level && levelOf(job) !== state.level) return false;
     if (state.special === 'dollar' && !isDollar(job)) return false;
     if (state.special === 'visa' && !isVisa(job)) return false;
+    if (state.salary === 'stated' && salState(job) !== 'stated') return false;
+    if (state.salary === 'none' && salState(job) === 'stated') return false;
+    if (state.fresh && !isFresh(job)) return false;
     if (l && !`${job.loc} ${placeText(job)}`.toLowerCase().includes(l)) return false;
     if (!q) return true;
     return `${job.t} ${job.c} ${job.specAr}`.toLowerCase().includes(q);
@@ -665,6 +703,12 @@ function jobCard(job, options = {}) {
   sm.className = 'mark ' + ((isFeed(job) || ats) ? 'feed' : 'direct');
   sm.textContent = isFeed(job) ? tr('src_mark_feed') : (ats ? tr('src_mark_ats') : tr('src_mark_direct'));
   marks.appendChild(sm);
+  if (isFresh(job)) {
+    const fr = document.createElement('span');
+    fr.className = 'mark fresh';
+    fr.textContent = tr('fresh_mark');
+    marks.appendChild(fr);
+  }
   const sus = suspicion(job);
   if (sus.length) {
     const f = document.createElement('span');
@@ -707,7 +751,8 @@ function jobCard(job, options = {}) {
   row(tr('f_type'), CT[LANG][job.ct]);
   row(tr('f_dur'), localizeDerived('dur', job.dur), fd);
   row(tr('f_dl'), fmtDate(job.dl) ? new Intl.DateTimeFormat(LOCALE(), { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(job.dl)) : '', fd);
-  row(tr('f_sal'), localizeDerived('sal', job.sal), job.salq ? fd : '');
+  if (salState(job) === 'stated') row(tr('f_sal'), localizeDerived('sal', job.sal), job.salq ? fd : '');
+  else row(tr('f_sal'), tr('sal_unstated'));
   row(tr('f_hrs'), localizeDerived('hrs', job.hrs), fd);
   row(tr('f_loc'), placeText(job));
   card.appendChild(dl);
@@ -958,7 +1003,7 @@ el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.s
 el('country-q').addEventListener('input', renderPicker);
 el('more').addEventListener('click', () => { state.shown += PAGE; render(); });
 el('reset').addEventListener('click', () => {
-  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE; state.match = false; state.remote = false; state.level = ''; state.special = '';
+  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE; state.match = false; state.remote = false; state.level = ''; state.special = ''; state.salary = ''; state.fresh = false;
   el('q').value = ''; el('loc').value = '';
   render();
 });
@@ -1026,6 +1071,10 @@ applyStatic();
 fetch('data.json')
   .then((r) => r.json())
   .then((d) => {
+    const before = (d.jobs || []).length;
+    d.jobs = dedupeJobs(d.jobs || []);
+    d.dupRemoved = before - d.jobs.length;
+    if (d.stats) d.stats.total = d.jobs.length;
     DATA = d;
     renderClosing();
     renderSources();
@@ -1052,5 +1101,5 @@ fetch('data.json')
   });
 
 /* تكشف الواجهة ما يحتاجه ملف الحساب، دون تغيير أي سلوك قائم. */
-window.JOBS = { get DATA() { return DATA; }, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
+window.JOBS = { get DATA() { return DATA; }, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
   countryName, fmtDate, specLabel, get LANG() { return LANG; }, tr, suspicion, isFeed, badgeOk, badgeHost, hostOf };
