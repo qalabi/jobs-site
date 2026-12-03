@@ -467,16 +467,16 @@ async function fromAdzuna() {
 // Jooble: مفتاح واحد لكل نطاق. مفتاح jooble.org يعطي الفهرس العالمي (معظمه أمريكا)،
 // ولكل دولة نطاقها ومفتاحها المستقل، لذلك لا تُسحب هنا إلا الأسواق التي يغطيها هذا المفتاح.
 const JOOBLE_QUERIES = [
-  { keywords: 'remote', location: 'Egypt' },
-  { keywords: 'remote', location: 'Saudi Arabia' },
+  { keywords: 'remote', location: 'United States' },
+  { keywords: 'remote', location: 'United Kingdom' },
+  { keywords: 'remote', location: 'Germany' },
+  { keywords: 'remote', location: 'Canada' },
   { keywords: 'remote', location: 'United Arab Emirates' },
-  { keywords: 'remote', location: 'Qatar' },
-  { keywords: 'remote', location: 'Kuwait' },
-  { keywords: 'remote', location: 'Jordan' },
-  { keywords: 'remote', location: 'Morocco' },
-  { keywords: 'developer', location: 'Egypt' },
-  { keywords: 'accountant', location: 'Egypt' },
-  { keywords: 'sales', location: 'Saudi Arabia' },
+  { keywords: 'remote', location: 'Saudi Arabia' },
+  { keywords: 'remote', location: 'Singapore' },
+  { keywords: 'developer', location: 'United Kingdom' },
+  { keywords: 'accountant', location: 'Canada' },
+  { keywords: 'sales', location: 'Australia' },
 ];
 
 async function fromJooble() {
