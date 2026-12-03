@@ -201,3 +201,8 @@ details.why p{margin:6px 0 0;line-height:1.65}
 .toast[hidden]{display:none}
 
 .sheet-wrap[hidden]{display:none}
+
+/* ---------- اختيار الدولة: مجموعات ---------- */
+.group-label{flex-basis:100%;margin:10px 0 2px;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--accent-2)}
+.group-label:first-of-type{margin-top:2px}
+#view-picker .pick-lead{margin:0 0 14px;font-size:14px;color:var(--ink-2)}
