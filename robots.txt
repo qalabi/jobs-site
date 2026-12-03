@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alam-alden.github.io/jobs-site/sitemap.xml
+Sitemap: https://qalabi.github.io/jobs-site/sitemap.xml
