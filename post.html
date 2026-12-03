@@ -37,9 +37,9 @@
   </nav>
   <div class="post-wrap">
     <h1>انشر وظيفة على الموقع</h1>
-    <p class="lead">إعلانك بيظهر في نتائج البحث وصفحة الوظيفة ٣٠ يوم. بنراجع الإعلان يدوياً قبل النشر خلال ٢٤ ساعة، ولو مش اتشر المبلغ بيرجع.</p>
+    <p class="lead">ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.</p>
 
-    <div class="tiers">
+    <div class="tiers" hidden>
       <div class="tier sel" data-tier="عادي|9"><b>إعلان عادي</b><div class="pr">$9</div><small>٣٠ يوم · صفحة وظيفة كاملة · رابط للتقديم</small></div>
       <div class="tier" data-tier="مميز|19"><b>إعلان مميز</b><div class="pr">$19</div><small>٣٠ يوم · أعلى النتائج · علامة مميز</small></div>
     </div>
@@ -63,13 +63,7 @@
       <p class="note">بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.</p>
     </form>
 
-    <div class="pay" id="payPanel">
-      <b>وصلنا الإعلان</b>
-      <p id="payText" style="margin:8px 0 12px"></p>
-      <a class="btn" id="payLink" href="https://www.paypal.me/AlamAlden795/9USD" target="_blank" rel="noopener" style="background:#3f4ec0;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none;display:inline-block">ادفع عبر PayPal</a>
-      <p class="note" style="margin-top:10px">بعد الدفع بنراجع الإعلان وننشره خلال ٢٤ ساعة، ونبعت لك الرابط.</p>
-    </div>
-  </div>
+    
 </main>
 <script>
 const W3F_KEY = "5540ae43-bff3-4137-b36d-840a585f30c6";
@@ -93,11 +87,7 @@ document.getElementById("jobForm").addEventListener("submit", async e=>{
     "الباقة":`${tier.name} ($${tier.price})`};
   try{ await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)}); }catch(err){}
   btn.disabled=false; btn.textContent="ابعت الإعلان";
-  document.getElementById("payLink").href=`https://www.paypal.me/AlamAlden795/${tier.price}USD`;
-  document.getElementById("payText").textContent=`الإعلان ${tier.name}: $${tier.price} لمدة ٣٠ يوم.`;
-  document.getElementById("payPanel").classList.add("on");
-  document.getElementById("payPanel").scrollIntoView({behavior:"smooth",block:"center"});
-});
+  });
 </script>
 </body>
 </html>
