@@ -1,9 +1,128 @@
-/* واجهة مستقلة بدون مكتبات: اختيار دولة، بحث بالكلمة والموقع، نوع العقد والتخصص، ومحفوظاتي. */
+/* واجهة مستقلة بدون مكتبات: اختيار دولة، بحث بالكلمة والموقع، نوع العقد والتخصص، ومحفوظاتي.
+   اللغة: عربي (افتراضي، RTL) وإنجليزي (LTR)، يُحفظ اختيار الزائر. تُترجم الواجهة فقط؛
+   عناوين الوظائف ووصفها تبقى بلغة صاحب الإعلان. */
+const LANG_KEY = 'jobs:lang:v1';
+
+const I18N = {
+  ar: {
+    title: 'وظائف من كل العالم في مكان واحد', brand: 'وظائف', tab_jobs: 'الوظائف', tab_saved: 'محفوظاتي',
+    h1: 'وظائف من كل العالم في مكان واحد',
+    intro: 'إعلانات حقيقية من Adzuna وJooble ولوحات الشركات والخلاصات المفتوحة، لأي دولة تختارها. كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
+    pick_title: 'اختر الدولة', pick_search: 'ابحث عن دولة', pick_ph: 'مثال: Germany، البرازيل، Japan',
+    filter_title: 'بحث وتصفية', q_label: 'الوظيفة أو الشركة', q_ph: 'مثال: engineer، nurse، مبيعات',
+    loc_label: 'المدينة أو الموقع', loc_ph: 'مثال: Berlin، Toronto', type_label: 'نوع العقد', spec_label: 'التخصص',
+    results: 'النتائج', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
+    about_body: 'لوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل، وتُحذف الإعلانات الأقدم من 150 يوماً. بقية المصادر — ومنها Adzuna وJooble — تُسحب من جديد كل يوم. إعلانات Adzuna تُعرض بإسناد إليها (<a href="https://www.adzuna.com" rel="noopener" target="_blank">Jobs by Adzuna</a>)، وإعلانات Jooble عبر واجهته العامة. مفاتيح الواجهتين محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.',
+    lang_btn: 'EN', all_world: 'كل العالم', all_specs: 'كل التخصصات', all_types: 'كل الأنواع',
+    less: 'أقل', more_n: (n) => `المزيد (${n})`,
+    remote_many: 'عن بُعد، دول كثيرة', loc_unknown: 'موقع غير محدد', and_n_other: (a, n) => `${a} و${n} دول أخرى`,
+    and2: (a, b) => `${a} و${b}`, remote_from: (x) => `عن بُعد — متاح من ${x}`, remote_from_n: (n) => `عن بُعد — متاح من ${n} دول`,
+    sep: '، ', no_company: 'شركة غير مذكورة',
+    f_type: 'نوع الوظيفة', f_dur: 'مدة العقد', f_dl: 'آخر موعد للتقديم', f_sal: 'الراتب', f_hrs: 'ساعات العمل', f_loc: 'الموقع',
+    from_desc: 'من الوصف', reqs: 'المتطلبات', from_desc_quote: (s) => `من الوصف: «${s}»`,
+    source: (s) => `المصدر: ${s}`, posted: (d) => `نُشر ${d}`,
+    remove: 'إزالة', saved_on: 'محفوظ', save: 'احفظ',
+    aria_remove: (t) => `إزالة «${t}» من محفوظاتي`, aria_save: (t) => `احفظ «${t}» في محفوظاتي`,
+    open_job: 'افتح الإعلان',
+    empty_saved: '<strong>محفوظاتي فاضية</strong><p>اضغط «احفظ» على أي إعلان ويرجع لك هنا. المحفوظات تُخزَّن في هذا المتصفح على هذا الجهاز، فلا تحتاج حساباً ولا تسجيل دخول.</p>',
+    go_jobs: 'روح للوظائف', none_saved: 'لا يوجد شيء محفوظ بعد.',
+    saved_note: (n) => `${n} إعلان محفوظ على هذا الجهاز. الإعلانات المحفوظة تبقى هنا حتى لو اختفت من قائمة اليوم.`,
+    saved_note_bad: (n) => `${n} إعلان محفوظ، لكن المتصفح رفض التخزين الدائم فستضيع المحفوظات عند إغلاق الصفحة.`,
+    fact: (n, s) => `${n} إعلان من ${s} مصدراً مفتوحاً`, country_btn: (c) => `الدولة: ${c} · تغيير`,
+    count_all: (c, n) => `الإعلانات في ${c}: ${n}`, count_part: (n, t, c) => `تطابق ${n} من ${t} إعلاناً في ${c}`,
+    no_results: '<strong>لا نتائج</strong><p>لا يوجد إعلان يطابق هذه التصفية. جرّب كلمة أو موقعاً آخر، أو أعد ضبط التصفية.</p>',
+    show_more: (a, r) => `أظهر ${a} إعلاناً آخر (باقي ${r})`,
+    src_unknown: 'مصدر مفتوح',
+    refresh_failed: (l) => `لم يُحدَّث اليوم: ${l}. نعرض نسختها من آخر تحديث ناجح، وباقي المصادر محدَّثة.`,
+    refresh_ok: 'كل المصادر تحدّثت في آخر تشغيل.',
+    nocov_none: (c) => `لا يوجد لدينا مصدر ولا مفتاح يغطي ${c} حالياً، فالقائمة فارغة لغياب التغطية وليس لغياب الوظائف هناك. جرّب «كل العالم».`,
+    nocov_remote: (c) => `لا توجد تغطية مباشرة (Adzuna أو Jooble) لـ ${c} بعد، والنتائج وظائف عن بُعد وإعلانات الشركات المتاحة منها فقط.`,
+    closing: (s) => `آخر تحديث للبيانات: ${s} بتوقيت جهازك. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. الدول التي لا يغطيها مصدر مباشر نقول ذلك صراحة بدل عرض قائمة فارغة. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`,
+    closing_short: 'الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.',
+    load_fail: 'تعذّر تحميل البيانات. شغّل الصفحة من خادم محلي (python3 -m http.server) وليس بفتح الملف مباشرة.',
+  },
+  en: {
+    title: 'Jobs from around the world, in one place', brand: 'Jobs', tab_jobs: 'Jobs', tab_saved: 'Saved',
+    h1: 'Jobs from around the world, in one place',
+    intro: 'Real listings from Adzuna, Jooble, company job boards and open feeds, for any country you pick. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
+    pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Germany, Brazil, Japan',
+    filter_title: 'Search and filter', q_label: 'Job title or company', q_ph: 'e.g. engineer, nurse, sales',
+    loc_label: 'City or location', loc_ph: 'e.g. Berlin, Toronto', type_label: 'Contract type', spec_label: 'Category',
+    results: 'Results', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
+    about_body: 'Company job boards (Greenhouse, SmartRecruiters, Ashby, Lever, Workable) are carried over from the last full scan, and listings older than 150 days are dropped. All other sources, including Adzuna and Jooble, are fetched fresh every day. Adzuna listings are shown with attribution (<a href="https://www.adzuna.com" rel="noopener" target="_blank">Jobs by Adzuna</a>), and Jooble listings come through its public API. The API keys are kept as secrets in the daily refresh job and never reach your browser. We do not use LinkedIn or Indeed and do not bypass any site\'s terms. This page does not submit any application: every link takes you to the original listing.',
+    lang_btn: 'عربي', all_world: 'Worldwide', all_specs: 'All categories', all_types: 'All types',
+    less: 'Less', more_n: (n) => `More (${n})`,
+    remote_many: 'Remote, many countries', loc_unknown: 'Location not specified', and_n_other: (a, n) => `${a} and ${n} other countries`,
+    and2: (a, b) => `${a} and ${b}`, remote_from: (x) => `Remote, available from ${x}`, remote_from_n: (n) => `Remote, available from ${n} countries`,
+    sep: ', ', no_company: 'Company not stated',
+    f_type: 'Job type', f_dur: 'Contract length', f_dl: 'Application deadline', f_sal: 'Salary', f_hrs: 'Working hours', f_loc: 'Location',
+    from_desc: 'from the description', reqs: 'Requirements', from_desc_quote: (s) => `From the description: "${s}"`,
+    source: (s) => `Source: ${s}`, posted: (d) => `Posted ${d}`,
+    remove: 'Remove', saved_on: 'Saved', save: 'Save',
+    aria_remove: (t) => `Remove "${t}" from saved`, aria_save: (t) => `Save "${t}"`,
+    open_job: 'Open listing',
+    empty_saved: '<strong>Nothing saved yet</strong><p>Tap "Save" on any listing and it shows up here. Saved jobs are stored in this browser on this device, so you need no account or sign-in.</p>',
+    go_jobs: 'Go to jobs', none_saved: 'Nothing saved yet.',
+    saved_note: (n) => `${n} saved on this device. Saved listings stay here even after they drop off today's list.`,
+    saved_note_bad: (n) => `${n} saved, but the browser refused permanent storage, so they will be lost when you close the page.`,
+    fact: (n, s) => `${n} listings from ${s} open sources`, country_btn: (c) => `Country: ${c} · Change`,
+    count_all: (c, n) => `Listings in ${c}: ${n}`, count_part: (n, t, c) => `${n} of ${t} listings match in ${c}`,
+    no_results: '<strong>No results</strong><p>No listing matches these filters. Try another keyword or location, or reset the filters.</p>',
+    show_more: (a, r) => `Show ${a} more (${r} left)`,
+    src_unknown: 'Open source',
+    refresh_failed: (l) => `Not refreshed today: ${l}. We show their copy from the last successful refresh; the other sources are up to date.`,
+    refresh_ok: 'All sources were updated in the last run.',
+    nocov_none: (c) => `No source or key covers ${c} right now, so this list is empty because of missing coverage, not because there are no jobs there. Try "Worldwide".`,
+    nocov_remote: (c) => `There is no direct coverage (Adzuna or Jooble) for ${c} yet. Results are only remote jobs and company-board listings available from there.`,
+    closing: (s) => `Data last updated: ${s} (your device time). Counts are as returned at fetch time; some listings may close or change afterwards. Where no source covers a country we say so instead of showing an empty list. This page does not submit any application: every link opens the original listing in a new tab.`,
+    closing_short: 'This page does not submit any application: every link opens the original listing in a new tab.',
+    load_fail: 'Could not load the data. Run the page from a local server (python3 -m http.server), not by opening the file directly.',
+  },
+};
+
+const SPEC_EN = {
+  'هندسة البرمجيات': 'Software engineering', 'تخصصات أخرى': 'Other fields', 'المبيعات وتطوير الأعمال': 'Sales and business development',
+  'البيانات والذكاء الاصطناعي': 'Data and AI', 'العمليات والإدارة': 'Operations and management', 'التسويق والمحتوى': 'Marketing and content',
+  'المالية والمحاسبة': 'Finance and accounting', 'دعم العملاء': 'Customer support', 'إدارة المنتج': 'Product management',
+  'الموارد البشرية والتوظيف': 'HR and recruiting', 'الأمن السيبراني': 'Cybersecurity', 'القانون والامتثال': 'Legal and compliance', 'التصميم': 'Design',
+};
+const CT = {
+  ar: { fulltime: 'دوام كامل', parttime: 'دوام جزئي', contract: 'عقد', temporary: 'مؤقت', internship: 'تدريب' },
+  en: { fulltime: 'Full-time', parttime: 'Part-time', contract: 'Contract', temporary: 'Temporary', internship: 'Internship' },
+};
+const SOURCE_DETAIL_EN = {
+  greenhouse: 'Company boards', smartrecruiters: 'Two company boards', workable: 'Company boards', ashby: 'Five company boards', lever: 'Two company boards',
+  wwr: 'RSS feed', remoteok: 'Public API', arbeitnow: 'Public API', himalayas: 'Public API', remotive: 'Public API', jobicy: 'Public API',
+  workingnomads: 'Public API', adzuna: 'API with attribution, 19 markets', jooble: 'Public API, one key per country',
+};
+
+let LANG = 'ar';
+try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') LANG = v; } catch { /* التخزين غير متاح */ }
+const tr = (key, ...args) => {
+  const v = (I18N[LANG] || I18N.ar)[key];
+  return typeof v === 'function' ? v(...args) : v;
+};
+const specLabel = (ar) => (LANG === 'en' ? (SPEC_EN[ar] || ar) : ar);
+
+/* قيم مشتقة من الوصف يولّدها السكربت بالعربية؛ تُعرَّب هنا للإنجليزية دون المساس بالبيانات. */
+function localizeDerived(kind, v) {
+  if (!v || LANG === 'ar') return v;
+  if (kind === 'sal') return v.replace(/\s*سنوياً/, ' per year');
+  if (kind === 'hrs') {
+    const m = v.match(/^(\d+) ساعة (أسبوعياً|يومياً|شهرياً)$/);
+    if (m) return `${m[1]} hours per ${m[2] === 'أسبوعياً' ? 'week' : m[2] === 'يومياً' ? 'day' : 'month'}`;
+    return v === 'ورديات' ? 'Shift work' : v;
+  }
+  if (kind === 'dur') {
+    const m = v.match(/^(\d+) (سنة|شهراً)$/);
+    if (m) return `${m[1]} ${m[2] === 'سنة' ? (m[1] === '1' ? 'year' : 'years') : (m[1] === '1' ? 'month' : 'months')}`;
+  }
+  return v;
+}
+
 const PAGE = 24;
-const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const SAVED_KEY = 'jobs:saved:v1';
 const COUNTRY_KEY = 'jobs:country:v1';
-const CT_AR = { fulltime: 'دوام كامل', parttime: 'دوام جزئي', contract: 'عقد', temporary: 'مؤقت', internship: 'تدريب' };
 
 const SOURCE_DETAIL = {
   greenhouse: 'لوحات شركات',
@@ -78,42 +197,40 @@ function removeSaved(url) {
 
 /* ---------------------------------------------------------- تنسيق */
 
+const LOCALE = () => (LANG === 'en' ? 'en-GB' : 'ar');
+
 function fmtDate(iso) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  const day = d.getUTCDate();
-  const month = MONTHS[d.getUTCMonth()];
-  const year = d.getUTCFullYear();
-  return year === new Date().getUTCFullYear() ? `${day} ${month}` : `${day} ${month} ${year}`;
+  const sameYear = d.getUTCFullYear() === new Date().getUTCFullYear();
+  return new Intl.DateTimeFormat(LOCALE(), { timeZone: 'UTC', day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) }).format(d);
 }
 
 function fmtStamp(iso) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  const parts = new Intl.DateTimeFormat('ar', {
-    day: 'numeric', month: 'long', year: 'numeric',
-    hour: '2-digit', minute: '2-digit', hour12: true,
+  return new Intl.DateTimeFormat(LOCALE(), {
+    day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
   }).format(d);
-  return parts;
 }
 
 function placeText(job) {
-  const names = (job.m || []).map((cc) => DATA.country[cc]).filter(Boolean);
-  if (!names.length) return job.r ? 'عن بُعد، دول كثيرة' : (job.loc || 'موقع غير محدد');
+  const names = (job.m || []).map((cc) => countryName(cc)).filter(Boolean);
+  if (!names.length) return job.r ? tr('remote_many') : (job.loc || tr('loc_unknown'));
   if (!job.r) {
     if (names.length === 1) {
       const city = (job.loc || '').split(',')[0].trim();
       const bad = /hybrid|remote|office|onsite|on-site|\d/i.test(city);
-      if (city && city.length <= 26 && !bad && city.toLowerCase() !== names[0]) return `${city}، ${names[0]}`;
+      if (city && city.length <= 26 && !bad && city.toLowerCase() !== names[0].toLowerCase()) return `${city}${tr('sep')}${names[0]}`;
       return names[0];
     }
-    return names.length === 2 ? `${names[0]} و${names[1]}` : `${names[0]} و${names.length - 1} دول أخرى`;
+    return names.length === 2 ? tr('and2', names[0], names[1]) : tr('and_n_other', names[0], names.length - 1);
   }
-  if (names.length === 1) return `عن بُعد — متاح من ${names[0]}`;
-  if (names.length <= 4) return `عن بُعد — متاح من ${names.join('، ')}`;
-  return `عن بُعد — متاح من ${names.length} دول`;
+  if (names.length === 1) return tr('remote_from', names[0]);
+  if (names.length <= 4) return tr('remote_from', names.join(tr('sep')));
+  return tr('remote_from_n', names.length);
 }
 
 const inCountry = (job) => state.country === 'all' || job.m.includes(state.country);
@@ -123,8 +240,8 @@ const specChips = (list) => {
   const counts = new Map();
   for (const j of list) counts.set(j.specAr, (counts.get(j.specAr) || 0) + 1);
   return [
-    { key: 'all', label: 'كل التخصصات', count: list.length },
-    ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ key: name, label: name, count: n })),
+    { key: 'all', label: tr('all_specs'), count: list.length },
+    ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ key: name, label: specLabel(name), count: n })),
   ];
 };
 
@@ -132,8 +249,8 @@ const typeChips = (list) => {
   const counts = new Map();
   for (const j of list) if (j.ct) counts.set(j.ct, (counts.get(j.ct) || 0) + 1);
   return [
-    { key: 'all', label: 'كل الأنواع', count: list.length },
-    ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ key: k, label: CT_AR[k] || k, count: n })),
+    { key: 'all', label: tr('all_types'), count: list.length },
+    ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ key: k, label: CT[LANG][k] || k, count: n })),
   ];
 };
 
@@ -158,7 +275,7 @@ function renderChips(host, items, value, initial, onPick, which) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn ghost chip';
-    b.textContent = open ? 'أقل' : `المزيد (${hidden})`;
+    b.textContent = open ? tr('less') : tr('more_n', hidden);
     b.addEventListener('click', () => { openState[which] = !openState[which]; render(); });
     host.appendChild(b);
   }
@@ -178,7 +295,17 @@ function filtered() {
 
 /* ---------------------------------------------------------- اختيار الدولة */
 
-const countryName = (cc) => (cc === 'all' ? 'كل العالم' : (DATA.country[cc] || cc));
+let regionNames = null;
+function enCountry(cc) {
+  try {
+    regionNames = regionNames || new Intl.DisplayNames(['en'], { type: 'region' });
+    return regionNames.of(cc) || cc;
+  } catch { return cc; }
+}
+const countryName = (cc) => {
+  if (cc === 'all') return tr('all_world');
+  return LANG === 'en' ? enCountry(cc) : (DATA.country[cc] || cc);
+};
 
 function countryCounts() {
   const counts = new Map();
@@ -192,10 +319,10 @@ function renderPicker() {
   const q = el('country-q').value.trim().toLowerCase();
   const counts = countryCounts();
   const items = Object.keys(DATA.country)
-    .map((cc) => ({ cc, name: DATA.country[cc], n: counts.get(cc) || 0 }))
-    .filter((i) => !q || i.name.toLowerCase().includes(q) || i.cc.toLowerCase().includes(q) || (EN_NAMES[i.cc] || '').toLowerCase().includes(q))
-    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'ar'));
-  const all = [{ cc: 'all', name: 'كل العالم', n: DATA.jobs.length }, ...items];
+    .map((cc) => ({ cc, name: countryName(cc), n: counts.get(cc) || 0 }))
+    .filter((i) => !q || i.name.toLowerCase().includes(q) || DATA.country[i.cc].toLowerCase().includes(q) || i.cc.toLowerCase().includes(q) || enCountry(i.cc).toLowerCase().includes(q))
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, LANG));
+  const all = [{ cc: 'all', name: tr('all_world'), n: DATA.jobs.length }, ...items];
   for (const item of all) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -205,8 +332,6 @@ function renderPicker() {
     host.appendChild(b);
   }
 }
-
-const EN_NAMES = new Proxy({}, { get: (_, cc) => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(String(cc)); } catch { return ''; } } });
 
 function chooseCountry(cc) {
   state.country = cc;
@@ -224,10 +349,10 @@ function coverageNote(list) {
   const name = countryName(state.country);
   const direct = list.some((j) => j.src === 'adzuna' || j.src === 'jooble');
   if (!list.length) {
-    note.textContent = `لا يوجد لدينا مصدر ولا مفتاح يغطي ${name} حالياً، فالقائمة فارغة لغياب التغطية وليس لغياب الوظائف هناك. جرّب «كل العالم».`;
+    note.textContent = tr('nocov_none', name);
     note.hidden = false;
   } else if (!direct) {
-    note.textContent = `لا توجد تغطية مباشرة (Adzuna أو Jooble) لـ ${name} بعد، والنتائج وظائف عن بُعد وإعلانات الشركات المتاحة منها فقط.`;
+    note.textContent = tr('nocov_remote', name);
     note.hidden = false;
   } else {
     note.hidden = true;
@@ -294,9 +419,9 @@ function jobCard(job, options = {}) {
   meta.className = 'card-meta';
   const emp = document.createElement('span');
   emp.className = 'employer';
-  emp.textContent = job.c || 'شركة غير مذكورة';
+  emp.textContent = job.c || tr('no_company');
   meta.appendChild(emp);
-  meta.append(' · ', job.specAr);
+  meta.append(' · ', specLabel(job.specAr));
   topText.append(meta, h);
   top.appendChild(topText);
   card.appendChild(top);
@@ -311,12 +436,13 @@ function jobCard(job, options = {}) {
     if (note) { const n = document.createElement('span'); n.className = 'src-note'; n.textContent = ` (${note})`; dd.appendChild(n); }
     d.append(dt, dd); dl.appendChild(d);
   };
-  row('نوع الوظيفة', CT_AR[job.ct]);
-  row('مدة العقد', job.dur, 'من الوصف');
-  row('آخر موعد للتقديم', job.dl, 'من الوصف');
-  row('الراتب', job.sal, job.salq ? 'من الوصف' : '');
-  row('ساعات العمل', job.hrs, 'من الوصف');
-  row('الموقع', placeText(job));
+  const fd = tr('from_desc');
+  row(tr('f_type'), CT[LANG][job.ct]);
+  row(tr('f_dur'), localizeDerived('dur', job.dur), fd);
+  row(tr('f_dl'), fmtDate(job.dl) ? new Intl.DateTimeFormat(LOCALE(), { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(job.dl)) : '', fd);
+  row(tr('f_sal'), localizeDerived('sal', job.sal), job.salq ? fd : '');
+  row(tr('f_hrs'), localizeDerived('hrs', job.hrs), fd);
+  row(tr('f_loc'), placeText(job));
   card.appendChild(dl);
 
   if (job.reqs && job.reqs.length) {
@@ -324,7 +450,7 @@ function jobCard(job, options = {}) {
     reqs.className = 'reqs';
     const label = document.createElement('span');
     label.className = 'req-label';
-    label.textContent = 'المتطلبات';
+    label.textContent = tr('reqs');
     reqs.appendChild(label);
     const ul = document.createElement('ul');
     ul.setAttribute('dir', 'ltr');
@@ -340,14 +466,14 @@ function jobCard(job, options = {}) {
     const p = document.createElement('p');
     p.className = 'snip';
     p.dir = 'auto';
-    p.textContent = `من الوصف: «${job.snip}»`;
+    p.textContent = tr('from_desc_quote', job.snip);
     card.appendChild(p);
   }
 
   const foot = document.createElement('div');
   foot.className = 'card-foot';
   const src = document.createElement('span');
-  src.textContent = `المصدر: ${DATA.labels[job.src] || job.src}`;
+  src.textContent = tr('source', DATA.labels[job.src] || job.src);
   foot.appendChild(src);
   if (job.src === 'adzuna') {
     const at = document.createElement('a');
@@ -360,7 +486,7 @@ function jobCard(job, options = {}) {
   }
   if (date) {
     const d = document.createElement('span');
-    d.textContent = `نُشر ${date}`;
+    d.textContent = tr('posted', date);
     foot.appendChild(d);
   }
 
@@ -371,8 +497,8 @@ function jobCard(job, options = {}) {
     const rm = document.createElement('button');
     rm.type = 'button';
     rm.className = 'btn save on';
-    rm.innerHTML = '<span class="ico" aria-hidden="true">★</span> إزالة';
-    rm.setAttribute('aria-label', `إزالة «${job.t}» من محفوظاتي`);
+    rm.innerHTML = `<span class="ico" aria-hidden="true">★</span> ${tr('remove')}`;
+    rm.setAttribute('aria-label', tr('aria_remove', job.t));
     rm.addEventListener('click', () => removeSaved(job.url));
     actions.appendChild(rm);
   } else {
@@ -381,9 +507,9 @@ function jobCard(job, options = {}) {
     save.className = 'btn save' + (saved ? ' on' : '');
     save.setAttribute('aria-pressed', saved ? 'true' : 'false');
     save.innerHTML = saved
-      ? '<span class="ico" aria-hidden="true">★</span> محفوظ'
-      : '<span class="ico" aria-hidden="true">☆</span> احفظ';
-    save.setAttribute('aria-label', saved ? `إزالة «${job.t}» من محفوظاتي` : `احفظ «${job.t}» في محفوظاتي`);
+      ? `<span class="ico" aria-hidden="true">★</span> ${tr('saved_on')}`
+      : `<span class="ico" aria-hidden="true">☆</span> ${tr('save')}`;
+    save.setAttribute('aria-label', saved ? tr('aria_remove', job.t) : tr('aria_save', job.t));
     save.addEventListener('click', () => toggleSaved(job));
     actions.appendChild(save);
   }
@@ -393,7 +519,7 @@ function jobCard(job, options = {}) {
   a.href = job.url;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
-  a.textContent = 'افتح الإعلان';
+  a.textContent = tr('open_job');
   actions.appendChild(a);
 
   foot.appendChild(actions);
@@ -404,11 +530,11 @@ function jobCard(job, options = {}) {
 function emptySaved() {
   const c = document.createElement('div');
   c.className = 'callout empty';
-  c.innerHTML = '<strong>محفوظاتي فاضية</strong><p>اضغط «احفظ» على أي إعلان ويرجع لك هنا. المحفوظات تُخزَّن في هذا المتصفح على هذا الجهاز، فلا تحتاج حساباً ولا تسجيل دخول.</p>';
+  c.innerHTML = tr('empty_saved');
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'btn secondary';
-  b.textContent = 'روح للوظائف';
+  b.textContent = tr('go_jobs');
   b.addEventListener('click', () => switchView('jobs'));
   c.appendChild(b);
   return c;
@@ -426,21 +552,19 @@ function renderSaved() {
   list.textContent = '';
   const note = el('saved-note');
   if (!SAVED.length) {
-    note.textContent = 'لا يوجد شيء محفوظ بعد.';
+    note.textContent = tr('none_saved');
     list.appendChild(emptySaved());
     return;
   }
-  note.textContent = storageOk
-    ? `${num(SAVED.length)} إعلان محفوظ على هذا الجهاز. الإعلانات المحفوظة تبقى هنا حتى لو اختفت من قائمة اليوم.`
-    : `${num(SAVED.length)} إعلان محفوظ، لكن المتصفح رفض التخزين الدائم فستضيع المحفوظات عند إغلاق الصفحة.`;
+  note.textContent = storageOk ? tr('saved_note', num(SAVED.length)) : tr('saved_note_bad', num(SAVED.length));
   for (const job of SAVED) list.appendChild(jobCard(job, { savedView: true }));
 }
 
 function render() {
-  el('fact').textContent = `${num(DATA.stats.total)} إعلان من ${Object.keys(DATA.stats.bySource).length} مصدراً مفتوحاً`;
+  el('fact').textContent = tr('fact', num(DATA.stats.total), Object.keys(DATA.stats.bySource).length);
   const btn = el('country-btn');
   btn.hidden = state.country === null;
-  if (state.country !== null) btn.textContent = `الدولة: ${countryName(state.country)} · تغيير`;
+  if (state.country !== null) btn.textContent = tr('country_btn', countryName(state.country));
 
   if (state.country !== null) {
     const base = scoped();
@@ -449,8 +573,8 @@ function render() {
 
     const all = filtered();
     el('count').textContent = all.length === base.length
-      ? `الإعلانات في ${countryName(state.country)}: ${num(all.length)}`
-      : `تطابق ${num(all.length)} من ${num(base.length)} إعلاناً في ${countryName(state.country)}`;
+      ? tr('count_all', countryName(state.country), num(all.length))
+      : tr('count_part', num(all.length), num(base.length), countryName(state.country));
     coverageNote(base);
 
     const list = el('list');
@@ -458,7 +582,7 @@ function render() {
     if (!all.length && base.length) {
       const c = document.createElement('div');
       c.className = 'callout';
-      c.innerHTML = '<strong>لا نتائج</strong><p>لا يوجد إعلان يطابق هذه التصفية. جرّب كلمة أو موقعاً آخر، أو أعد ضبط التصفية.</p>';
+      c.innerHTML = tr('no_results');
       list.appendChild(c);
     } else {
       for (const job of all.slice(0, state.shown)) list.appendChild(jobCard(job));
@@ -466,7 +590,7 @@ function render() {
     const remaining = all.length - Math.min(state.shown, all.length);
     const more = el('more');
     more.hidden = remaining <= 0;
-    more.textContent = `أظهر ${Math.min(PAGE, remaining)} إعلاناً آخر (باقي ${num(remaining)})`;
+    more.textContent = tr('show_more', Math.min(PAGE, remaining), num(remaining));
     el('reset').hidden = !(state.ct !== 'all' || state.spec !== 'all' || state.query || state.loc);
   }
 
@@ -483,7 +607,7 @@ function renderSources() {
     name.textContent = DATA.labels[key] || key;
     const detail = document.createElement('span');
     detail.className = 'src-detail';
-    detail.textContent = SOURCE_DETAIL[key] || 'مصدر مفتوح';
+    detail.textContent = (LANG === 'en' ? SOURCE_DETAIL_EN[key] : SOURCE_DETAIL[key]) || tr('src_unknown');
     const val = document.createElement('span');
     val.className = 'src-count';
     val.textContent = num(n);
@@ -494,9 +618,9 @@ function renderSources() {
   const failed = (DATA.sources || []).filter((s) => s && s.ok === false);
   const note = el('refresh-note');
   if (failed.length) {
-    note.textContent = `لم يُحدَّث اليوم: ${failed.map((s) => DATA.labels[s.src] || s.src).join('، ')}. نعرض نسختها من آخر تحديث ناجح، وباقي المصادر محدَّثة.`;
+    note.textContent = tr('refresh_failed', failed.map((x) => DATA.labels[x.src] || x.src).join(tr('sep')));
   } else {
-    note.textContent = 'كل المصادر تحدّثت في آخر تشغيل.';
+    note.textContent = tr('refresh_ok');
   }
 }
 
@@ -527,14 +651,44 @@ el('country-btn').addEventListener('click', () => { state.country = null; switch
 el('tab-jobs').addEventListener('click', () => switchView('jobs'));
 el('tab-saved').addEventListener('click', () => switchView('saved'));
 
+function applyStatic() {
+  const root = document.documentElement;
+  root.lang = LANG;
+  root.dir = LANG === 'en' ? 'ltr' : 'rtl';
+  document.title = tr('title');
+  document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = tr(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((n) => { n.innerHTML = tr(n.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((n) => { n.placeholder = tr(n.dataset.i18nPh); });
+  el('lang-btn').textContent = tr('lang_btn');
+  el('lang-btn').lang = LANG === 'en' ? 'ar' : 'en';
+}
+
+function renderClosing() {
+  if (!DATA) return;
+  const stamp = fmtStamp(DATA.generatedAt);
+  el('closing').textContent = stamp ? tr('closing', stamp) : tr('closing_short');
+}
+
+function setLang(next) {
+  LANG = next;
+  try { localStorage.setItem(LANG_KEY, LANG); } catch { /* التخزين غير متاح */ }
+  applyStatic();
+  if (DATA) {
+    renderClosing();
+    renderSources();
+    render();
+    switchView(state.view);
+  }
+}
+
+el('lang-btn').addEventListener('click', () => setLang(LANG === 'en' ? 'ar' : 'en'));
+applyStatic();
+
 fetch('data.json')
   .then((r) => r.json())
   .then((d) => {
     DATA = d;
-    const stamp = fmtStamp(d.generatedAt);
-    el('closing').textContent = stamp
-      ? `آخر تحديث للبيانات: ${stamp} بتوقيت جهازك. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. الدول التي لا يغطيها مصدر مباشر نقول ذلك صراحة بدل عرض قائمة فارغة. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`
-      : 'الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.';
+    renderClosing();
     renderSources();
     const remembered = loadCountry();
     state.country = remembered && (remembered === 'all' || DATA.country[remembered]) ? remembered : null;
@@ -542,6 +696,6 @@ fetch('data.json')
     switchView('jobs');
   })
   .catch((err) => {
-    el('closing').textContent = 'تعذّر تحميل البيانات. شغّل الصفحة من خادم محلي (python3 -m http.server) وليس بفتح الملف مباشرة.';
+    el('closing').textContent = tr('load_fail');
     console.error(err);
   });

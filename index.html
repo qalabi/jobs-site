@@ -4,86 +4,87 @@
 <meta name="google-site-verification" content="W68-2F5KLw8_Ln-Rf6vooBTkK04TWZPxihgs2ntiTXA" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>وظائف من كل العالم في مكان واحد</title>
+<title data-i18n="title">وظائف من كل العالم في مكان واحد</title>
 <meta name="theme-color" content="#12141a" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 <main class="page">
   <nav class="topbar">
-    <span class="brand">وظائف</span>
+    <span class="brand" data-i18n="brand">وظائف</span>
+    <button class="btn chip" id="lang-btn" type="button" aria-label="Language / اللغة">EN</button>
     <button class="btn chip" id="country-btn" type="button" hidden></button>
     <div class="tabs" role="tablist">
-      <button class="tab selected" id="tab-jobs" type="button" role="tab" aria-selected="true">الوظائف</button>
+      <button class="tab selected" id="tab-jobs" type="button" role="tab" aria-selected="true" data-i18n="tab_jobs">الوظائف</button>
       <button class="tab" id="tab-saved" type="button" role="tab" aria-selected="false">
-        محفوظاتي <span class="badge" id="saved-count">0</span>
+        <span data-i18n="tab_saved">محفوظاتي</span> <span class="badge" id="saved-count">0</span>
       </button>
     </div>
   </nav>
 
   <header class="head">
-    <h1>وظائف من كل العالم في مكان واحد</h1>
+    <h1 data-i18n="h1">وظائف من كل العالم في مكان واحد</h1>
     <p class="fact" id="fact"></p>
-    <p class="intro">إعلانات حقيقية من Adzuna وJooble ولوحات الشركات والخلاصات المفتوحة، لأي دولة تختارها. كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
+    <p class="intro" data-i18n="intro">إعلانات حقيقية من Adzuna وJooble ولوحات الشركات والخلاصات المفتوحة، لأي دولة تختارها. كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
   </header>
 
   <section class="block" id="view-picker" hidden>
-    <h2 class="block-label">اختر الدولة</h2>
+    <h2 class="block-label" data-i18n="pick_title">اختر الدولة</h2>
     <label class="search">
-      <span>ابحث عن دولة</span>
-      <input id="country-q" type="search" placeholder="مثال: Germany، البرازيل، Japan" autocomplete="off" />
+      <span data-i18n="pick_search">ابحث عن دولة</span>
+      <input id="country-q" type="search" data-i18n-ph="pick_ph" placeholder="مثال: Germany، البرازيل، Japan" autocomplete="off" />
     </label>
     <div class="chips" id="country-grid"></div>
   </section>
 
   <div id="view-jobs" hidden>
     <section class="block">
-      <h2 class="block-label">بحث وتصفية</h2>
+      <h2 class="block-label" data-i18n="filter_title">بحث وتصفية</h2>
       <div class="searchrow">
         <label class="search">
-          <span>الوظيفة أو الشركة</span>
-          <input id="q" type="search" placeholder="مثال: engineer، nurse، مبيعات" autocomplete="off" />
+          <span data-i18n="q_label">الوظيفة أو الشركة</span>
+          <input id="q" type="search" data-i18n-ph="q_ph" placeholder="مثال: engineer، nurse، مبيعات" autocomplete="off" />
         </label>
         <label class="search">
-          <span>المدينة أو الموقع</span>
-          <input id="loc" type="search" placeholder="مثال: Berlin، Toronto" autocomplete="off" />
+          <span data-i18n="loc_label">المدينة أو الموقع</span>
+          <input id="loc" type="search" data-i18n-ph="loc_ph" placeholder="مثال: Berlin، Toronto" autocomplete="off" />
         </label>
       </div>
       <div class="filter">
-        <span class="filter-label">نوع العقد</span>
+        <span class="filter-label" data-i18n="type_label">نوع العقد</span>
         <div class="chips" id="type-chips"></div>
       </div>
       <div class="filter">
-        <span class="filter-label">التخصص</span>
+        <span class="filter-label" data-i18n="spec_label">التخصص</span>
         <div class="chips" id="spec-chips"></div>
       </div>
     </section>
 
     <section class="block">
-      <h2 class="block-label">النتائج</h2>
+      <h2 class="block-label" data-i18n="results">النتائج</h2>
       <p class="count" id="count"></p>
       <p class="callout warn" id="coverage-note" hidden></p>
       <div class="list" id="list"></div>
       <div class="actions">
         <button class="btn secondary" id="more" hidden></button>
-        <button class="btn ghost" id="reset" hidden>إعادة ضبط التصفية</button>
+        <button class="btn ghost" id="reset" hidden data-i18n="reset">إعادة ضبط التصفية</button>
       </div>
     </section>
   </div>
 
   <section class="block" id="view-saved" hidden>
-    <h2 class="block-label">محفوظاتي</h2>
+    <h2 class="block-label" data-i18n="tab_saved">محفوظاتي</h2>
     <p class="count" id="saved-note"></p>
     <div class="list" id="saved-list"></div>
   </section>
 
   <section class="block">
-    <h2 class="block-label">من أين تأتي الإعلانات</h2>
+    <h2 class="block-label" data-i18n="src_title">من أين تأتي الإعلانات</h2>
     <ul class="sources" id="sources"></ul>
     <p class="count" id="refresh-note"></p>
     <div class="callout">
-      <strong>عن المصادر</strong>
-      <p>لوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل، وتُحذف الإعلانات الأقدم من 150 يوماً. بقية المصادر — ومنها Adzuna وJooble — تُسحب من جديد كل يوم. إعلانات Adzuna تُعرض بإسناد إليها (<a href="https://www.adzuna.com" rel="noopener" target="_blank">Jobs by Adzuna</a>)، وإعلانات Jooble عبر واجهته العامة. مفاتيح الواجهتين محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.</p>
+      <strong data-i18n="about_src">عن المصادر</strong>
+      <p data-i18n-html="about_body">لوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل، وتُحذف الإعلانات الأقدم من 150 يوماً. بقية المصادر — ومنها Adzuna وJooble — تُسحب من جديد كل يوم. إعلانات Adzuna تُعرض بإسناد إليها (<a href="https://www.adzuna.com" rel="noopener" target="_blank">Jobs by Adzuna</a>)، وإعلانات Jooble عبر واجهته العامة. مفاتيح الواجهتين محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.</p>
     </div>
   </section>
 
