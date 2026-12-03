@@ -4,7 +4,7 @@
 <meta name="google-site-verification" content="W68-2F5KLw8_Ln-Rf6vooBTkK04TWZPxihgs2ntiTXA" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title data-i18n="title">وظائف في الدول العربية في مكان واحد</title>
+<title data-i18n="title">وظائف من كل العالم في مكان واحد</title>
 <meta name="theme-color" content="#12141a" />
 <link rel="icon" href="brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
@@ -22,6 +22,7 @@
     <button class="btn chip" id="lang-btn" type="button" aria-label="Language / اللغة">EN</button>
     <button class="btn chip" id="country-btn" type="button" hidden></button>
     <button class="btn chip" id="account-btn" type="button" aria-label="Account / الحساب"><span id="account-btn-label">الحساب</span></button>
+    <button class="btn chip" id="seekers-btn" type="button" data-i18n="seekers_btn">للباحثين عن شغل</button>
     <div class="tabs" role="tablist">
       <button class="tab selected" id="tab-jobs" type="button" role="tab" aria-selected="true" data-i18n="tab_jobs">الوظائف</button>
       <button class="tab" id="tab-saved" type="button" role="tab" aria-selected="false">
@@ -31,14 +32,14 @@
   </nav>
 
   <header class="head">
-    <h1 data-i18n="h1">وظائف في الدول العربية، في مكان واحد</h1>
+    <h1 data-i18n="h1">وظائف من كل العالم، في مكان واحد</h1>
     <p class="fact" id="fact"></p>
-    <p class="intro" data-i18n="intro">إعلانات حقيقية من Jooble ولوحات الشركات والخلاصات المفتوحة، في مصر والخليج والمشرق وشمال أفريقيا. كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
+    <p class="intro" data-i18n="intro">إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
   </header>
 
   <section class="block" id="view-picker" hidden>
     <h2 class="block-label" data-i18n="pick_title">اختر الدولة</h2>
-    <p class="pick-lead" data-i18n="pick_lead">مصر أولاً، ثم الخليج والمشرق وشمال أفريقيا.</p>
+    <p class="pick-lead" data-i18n="pick_lead">مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم. تظهر فقط الدول التي فيها إعلانات.</p>
     <label class="search">
       <span data-i18n="pick_search">ابحث عن دولة</span>
       <input id="country-q" type="search" data-i18n-ph="pick_ph" placeholder="مثال: Germany، البرازيل، Japan" autocomplete="off" />
@@ -66,6 +67,10 @@
       <div class="filter">
         <span class="filter-label" data-i18n="spec_label">التخصص</span>
         <div class="chips" id="spec-chips"></div>
+      </div>
+      <div class="filter" id="match-filter" hidden>
+        <span class="filter-label" data-i18n="match_label">مطابقة ملفك</span>
+        <div class="chips" id="match-chips"></div>
       </div>
     </section>
 
@@ -95,7 +100,7 @@
     <p class="count" id="refresh-note"></p>
     <div class="callout">
       <strong data-i18n="about_src">عن المصادر</strong>
-      <p data-i18n-html="about_body">الموقع للدول العربية: مصر والخليج والمشرق وشمال أفريقيا. المصادر: Jooble عبر واجهته العامة لكل دولة، ولوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) التي تُنقل من آخر مسح كامل وتُحذف الإعلانات الأقدم من 150 يوماً، والخلاصات المفتوحة للعمل عن بُعد. الإعلانات التي لا تخص أي دولة عربية تُستبعد من الملف. مفاتيح الواجهات محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.</p>
+      <p data-i18n-html="about_body">الموقع يعرض إعلانات من مصادر مفتوحة وواجهات عامة ولوحات شركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل وتُحذف الإعلانات الأقدم من 150 يوماً، مع خلاصات العمل عن بُعد. قائمة الدول تُبنى من البيانات نفسها: تظهر الدولة إذا كان فيها إعلان واحد على الأقل، فلا قوائم فارغة. مفاتيح الواجهات محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.</p>
     </div>
   </section>
 
