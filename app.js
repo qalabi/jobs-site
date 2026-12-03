@@ -25,6 +25,7 @@ const I18N = {
     match_why: (w) => `كلمات من سيرتك: ${w}`,
     match_why_parts: (w) => `عوامل أخرى: ${w}`,
     tools_btn: 'أدوات مجانية',
+    svc_link: 'خدماتنا', promote_link: 'روّج إعلانك', prov_nav: 'دليل الخدمات', post_btn: 'انشر وظيفة', aff_mark: 'رابط شريك', aff_note: 'هذا الرابط عبر شريك، ولا يغيّر شيئاً في الإعلان.',
     lang_btn: 'EN', seekers_btn: 'للباحثين عن شغل', match_label: 'مطابقة ملفك',
     match_filter: (n) => `وظائف تناسبك (${n})`,
     match_none: '<strong>لا شيء يطابق ملفك الآن</strong><p>ما فيه إعلان في هذه الدولة يطابق وظيفتك أو تخصصك في الوقت الحالي. جرّب دولة أخرى، أو أطفئ «وظائف تناسبك» لتشوف كل الإعلانات.</p>',
@@ -76,6 +77,7 @@ const I18N = {
     match_why: (w) => `Words from your CV: ${w}`,
     match_why_parts: (w) => `Other factors: ${w}`,
     tools_btn: 'Free tools',
+    svc_link: 'Our services', promote_link: 'Promote a job', prov_nav: 'Service directory', post_btn: 'Post a job', aff_mark: 'Partner link', aff_note: 'This link goes through a partner; the listing itself is unchanged.',
     lang_btn: 'عربي', seekers_btn: 'For job seekers', match_label: 'Match my profile',
     match_filter: (n) => `Jobs that fit me (${n})`,
     match_none: '<strong>Nothing matches your profile right now</strong><p>No listing in this country fits your role or field at the moment. Try another country, or switch off "Jobs that fit me" to see every listing.</p>',
@@ -658,6 +660,13 @@ function jobCard(job, options = {}) {
     actions.appendChild(save);
   }
 
+  const aff = (window.MONETIZE_API && window.MONETIZE_API.affiliateFor) ? window.MONETIZE_API.affiliateFor(job) : null;
+  if (aff) {
+    const am = document.createElement('span');
+    am.className = 'mark';
+    am.textContent = tr('aff_mark');
+    marks.appendChild(am);
+  }
   if (window.ACC && window.ACC.openJob) {
     const det = document.createElement('button');
     det.type = 'button';
@@ -669,7 +678,7 @@ function jobCard(job, options = {}) {
 
   const a = document.createElement('a');
   a.className = 'btn secondary open';
-  a.href = job.url;
+  a.href = (aff && aff.url) ? aff.url : job.url;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
   a.textContent = tr('open_job');
@@ -841,6 +850,30 @@ function renderClosing() {
   if (!DATA) return;
   const stamp = fmtStamp(DATA.generatedAt);
   el('closing').textContent = stamp ? tr('closing', stamp) : tr('closing_short');
+  if (window.MONETIZE_API) {
+    const pc = el('partner-cards');
+    if (pc) {
+      const partners = window.MONETIZE_API.partnerCards();
+      pc.textContent = '';
+      if (partners.length) {
+        for (const partner of partners) {
+          const link = document.createElement('a');
+          link.className = 'btn chip';
+          link.href = partner.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = partner.name || tr('aff_mark');
+          pc.appendChild(link);
+        }
+        pc.hidden = false;
+      } else {
+        pc.hidden = true;
+      }
+      const pb = el('partner-block');
+      if (pb) pb.hidden = !partners.length;
+    }
+    window.MONETIZE_API.mountAds(el('ad-slot'), 'home');
+  }
 }
 
 function setLang(next) {
