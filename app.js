@@ -22,8 +22,11 @@ const I18N = {
     flag_body: (r) => `لاحظنا في هذا الإعلان: ${r}. قد يكون طبيعياً، لكن راجعه بنفسك قبل أن ترسل أي بيانات.`,
     susp_company: 'الشركة غير مذكورة', susp_loc: 'لا يوجد موقع محدد', susp_mail: 'وسيلة تواصل على بريد مجاني', susp_title: 'العنوان محشوّ بكلمات لا علاقة لها بالوظيفة',
     details: 'التفاصيل', match_chip: (n) => `تطابق ${n}%`,
+    match_why: (w) => `كلمات من سيرتك: ${w}`,
+    match_why_parts: (w) => `عوامل أخرى: ${w}`,
+    tools_btn: 'أدوات مجانية',
     lang_btn: 'EN', seekers_btn: 'للباحثين عن شغل', match_label: 'مطابقة ملفك',
-    match_chip: (n) => `وظائف تناسبك (${n})`,
+    match_filter: (n) => `وظائف تناسبك (${n})`,
     match_none: '<strong>لا شيء يطابق ملفك الآن</strong><p>ما فيه إعلان في هذه الدولة يطابق وظيفتك أو تخصصك في الوقت الحالي. جرّب دولة أخرى، أو أطفئ «وظائف تناسبك» لتشوف كل الإعلانات.</p>',
     all_world: 'كل العالم', all_specs: 'كل التخصصات', all_types: 'كل الأنواع',
     g_egypt: 'مصر', g_gulf: 'الخليج', g_levant: 'المشرق', g_na: 'شمال أفريقيا', g_horn: 'القرن الأفريقي', g_rest: 'بقية العالم', pick_lead: 'مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم. تظهر فقط الدول التي فيها إعلانات.',
@@ -70,8 +73,11 @@ const I18N = {
     flag_body: (r) => `We noticed: ${r}. It may be fine, but read it yourself before you send anyone your details.`,
     susp_company: 'the company is not named', susp_loc: 'no location given', susp_mail: 'contact on a free email domain', susp_title: 'the title is stuffed with unrelated keywords',
     details: 'Details', match_chip: (n) => `${n}% match`,
+    match_why: (w) => `Words from your CV: ${w}`,
+    match_why_parts: (w) => `Other factors: ${w}`,
+    tools_btn: 'Free tools',
     lang_btn: 'عربي', seekers_btn: 'For job seekers', match_label: 'Match my profile',
-    match_chip: (n) => `Jobs that fit me (${n})`,
+    match_filter: (n) => `Jobs that fit me (${n})`,
     match_none: '<strong>Nothing matches your profile right now</strong><p>No listing in this country fits your role or field at the moment. Try another country, or switch off "Jobs that fit me" to see every listing.</p>',
     all_world: 'All countries', all_specs: 'All categories', all_types: 'All types',
     g_egypt: 'Egypt', g_gulf: 'The Gulf', g_levant: 'The Levant', g_na: 'North Africa', g_horn: 'Horn of Africa', g_rest: 'Rest of the world', pick_lead: 'Egypt first, then the rest of the Arab countries, then the rest of the world. Only countries with listings are shown.',
@@ -539,16 +545,26 @@ function jobCard(job, options = {}) {
     f.textContent = tr('flag_text');
     marks.appendChild(f);
   }
+  let whyLine = null;
   if (window.ACC && window.ACC.scoreFor) {
     const sc = window.ACC.scoreFor(job);
-    if (sc && sc.total >= 45) {
+    if (sc) {
       const m = document.createElement('span');
       m.className = 'mark match';
       m.textContent = tr('match_chip', sc.total);
       marks.appendChild(m);
+      const whyTxt = (sc.matched && sc.matched.length)
+        ? tr('match_why', sc.matched.slice(0, 5).join(' · '))
+        : (sc.parts && sc.parts.length ? tr('match_why_parts', sc.parts.map((x) => x.label).join(' · ')) : '');
+      if (whyTxt) {
+        whyLine = document.createElement('p');
+        whyLine.className = 'match-why';
+        whyLine.textContent = whyTxt;
+      }
     }
   }
   card.appendChild(marks);
+  if (whyLine) card.appendChild(whyLine);
 
   const dl = document.createElement('dl');
   dl.className = 'fields';
@@ -715,7 +731,7 @@ function render() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn chip' + (state.match ? ' selected' : '');
-      b.textContent = tr('match_chip', num(n));
+      b.textContent = tr('match_filter', num(n));
       b.setAttribute('aria-pressed', state.match ? 'true' : 'false');
       b.addEventListener('click', () => { state.match = !state.match; state.shown = PAGE; render(); });
       host.appendChild(b);
