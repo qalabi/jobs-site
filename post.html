@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>انشر وظيفة — وظائف</title>
-<meta name="description" content="انشر إعلان وظيفة على موقع وظائف: ٣٠ يوم ظهور، مراجعة يدوية خلال ٢٤ ساعة، والدفع عبر PayPal.">
+<meta name="description" content="انشر إعلان وظيفة على موقع وظائف: مراجعة يدوية خلال ٢٤ ساعة، والنشر مجاني في الفترة الحالية.">
 <meta name="theme-color" content="#12141a">
 <link rel="icon" href="brand/favicon.ico" sizes="any">
 <link rel="stylesheet" href="style.css">
@@ -39,10 +39,7 @@
     <h1>انشر وظيفة على الموقع</h1>
     <p class="lead">ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.</p>
 
-    <div class="tiers" hidden>
-      <div class="tier sel" data-tier="عادي|9"><b>إعلان عادي</b><div class="pr">$9</div><small>٣٠ يوم · صفحة وظيفة كاملة · رابط للتقديم</small></div>
-      <div class="tier" data-tier="مميز|19"><b>إعلان مميز</b><div class="pr">$19</div><small>٣٠ يوم · أعلى النتائج · علامة مميز</small></div>
-    </div>
+    
 
     <form class="post" id="jobForm">
       <div class="two">
@@ -67,27 +64,15 @@
 </main>
 <script>
 const W3F_KEY = "5540ae43-bff3-4137-b36d-840a585f30c6";
-let tier = {name:"عادي", price:9};
-document.querySelectorAll(".tier").forEach(el=>{
-  el.addEventListener("click",()=>{
-    document.querySelectorAll(".tier").forEach(x=>x.classList.remove("sel"));
-    el.classList.add("sel");
-    const [n,p] = el.dataset.tier.split("|");
-    tier = {name:n, price:Number(p)};
-  });
-});
 document.getElementById("jobForm").addEventListener("submit", async e=>{
   e.preventDefault();
-  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  const d=Object.fromEntries(new FormData(e.target).entries());
   const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent="بنبعت...";
-  const payload={access_key:W3F_KEY, from_name:"موقع وظائف — إعلان جديد",
-    subject:`إعلان وظيفة (${tier.name}) — ${d.company} — ${d.title}`,
-    "الشركة":d.company,"الدولة":d.country,"الوظيفة":d.title,"النوع":d.type,
-    "الراتب":d.salary||"-","الوصف":d.details,"التقديم":d.apply,"التواصل":d.contact,
-    "الباقة":`${tier.name} ($${tier.price})`};
-  try{ await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)}); }catch(err){}
-  btn.disabled=false; btn.textContent="ابعت الإعلان";
-  });
+  try{ await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({access_key:W3F_KEY, from_name:"موقع وظائف — إعلان جديد", subject:`إعلان وظيفة — ${d.company} — ${d.title}`,
+    "الشركة":d.company,"الدولة":d.country,"الوظيفة":d.title,"النوع":d.type,"الراتب":d.salary||"-","الوصف":d.details,"التقديم":d.apply,"التواصل":d.contact})}); }catch(err){}
+  e.target.innerHTML = '<div class="note">وصلنا إعلانك، وهنراجعه ونرد عليك خلال ٢٤ ساعة.</div>';
+});
 </script>
 </body>
 </html>
