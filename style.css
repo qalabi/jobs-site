@@ -47,9 +47,11 @@ button,input,textarea,select{font-family:inherit}
 .btn.secondary.open:hover{border-color:var(--ink);opacity:1}
 .count{margin:0 0 14px;font-size:14px;color:var(--ink-3)}
 .list{display:grid;gap:16px}
-.card{display:flex;flex-direction:column;gap:10px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,transform .15s}
+.card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--line-2);transform:translateY(-1px)}
 .card-title{margin:0;font-size:18px;line-height:1.5;font-weight:800;letter-spacing:-.2px;unicode-bidi:plaintext;text-align:start}
+/* أسماء شركات طويلة بلا مسافات (ألمانية وغيرها) لا تمدّد البطاقة خارج الشاشة */
+.card-title,.card-meta,.employer,.snip,.fields dd{overflow-wrap:anywhere}
 .card-meta{margin:0;font-size:14px;color:var(--ink-2)}
 .employer{font-weight:700;color:var(--ink)}
 .reqs{border-inline-start:3px solid var(--soft);padding-inline-start:12px}
