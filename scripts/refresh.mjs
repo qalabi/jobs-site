@@ -11,7 +11,7 @@
  *
  * التشغيل: node scripts/refresh.mjs
  * المفاتيح (اختيارية، من متغيرات البيئة أو GitHub Secrets):
- *   ADZUNA_APP_ID, ADZUNA_APP_KEY, JOOBLE_KEY
+ *   ADZUNA_APP_ID, ADZUNA_APP_KEY, JOOBLE_KEY, JOOBLE_KEYS
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -415,13 +415,44 @@ async function fromWorkingNomads() {
   }));
 }
 
-// Adzuna: كل سوق له رمزه في المسار. المفتاح المجاني (25 استدعاء تجريبي) لا يكفي للتشغيل اليومي،
-// لذلك عند الفشل نحتفظ بنسخة آخر تشغيل ناجح من data.json.
+// ---------------------------------------------------------------- Adzuna
+// Adzuna تخدم 19 سوقاً، ولكل سوق مساره: /v1/api/jobs/{cc}/search/{page}.
+// الحد المجاني (تجربة) 25 استدعاءً فقط؛ الخطة المدفوعة 500 يومياً و5000 شهرياً.
+// لذلك الاستدعاءات محدودة بميزانية ADZUNA_MAX_CALLS، والافتراضي صفحة واحدة لكل سوق (19).
+// إذا كانت الميزانية أقل من 19 تبدأ الدورة من سوق مختلفة كل يوم حتى تُغطّى الأسواق بعدل.
 const ADZUNA_MARKETS = [
-  { cc: 'gb', what: 'remote', pages: 2 },
-  { cc: 'us', what: 'remote', pages: 2 },
-  { cc: 'sg', what: 'remote', pages: 2 },
+  { cc: 'at', cur: '€' }, { cc: 'au', cur: 'A$' }, { cc: 'be', cur: '€' }, { cc: 'br', cur: 'R$' },
+  { cc: 'ca', cur: 'CA$' }, { cc: 'ch', cur: 'CHF' }, { cc: 'de', cur: '€' }, { cc: 'es', cur: '€' },
+  { cc: 'fr', cur: '€' }, { cc: 'gb', cur: '£' }, { cc: 'in', cur: '₹' }, { cc: 'it', cur: '€' },
+  { cc: 'mx', cur: 'MX$' }, { cc: 'nl', cur: '€' }, { cc: 'nz', cur: 'NZ$' }, { cc: 'pl', cur: 'zł' },
+  { cc: 'sg', cur: 'S$' }, { cc: 'us', cur: '$' }, { cc: 'za', cur: 'R' },
 ];
+
+const ADZUNA_BUDGET = Math.max(1, Number(process.env.ADZUNA_MAX_CALLS) || ADZUNA_MARKETS.length);
+
+function adzunaPlan() {
+  const n = ADZUNA_MARKETS.length;
+  const offset = Math.floor(Date.now() / 86400000) % n;
+  const order = [...ADZUNA_MARKETS.slice(offset), ...ADZUNA_MARKETS.slice(0, offset)];
+  const base = Math.floor(ADZUNA_BUDGET / n);
+  const extra = ADZUNA_BUDGET % n;
+  return order
+    .map((m, i) => ({ ...m, pages: base + (i < extra ? 1 : 0) }))
+    .filter((m) => m.pages > 0);
+}
+
+const money = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+function adzunaSalary(job, cur) {
+  if (String(job.salary_is_predicted) === '1') return '';
+  const lo = Number(job.salary_min);
+  const hi = Number(job.salary_max);
+  const okLo = Number.isFinite(lo) && lo > 0;
+  const okHi = Number.isFinite(hi) && hi > 0;
+  if (okLo && okHi && hi > lo) return `${cur}${money(lo)} - ${cur}${money(hi)} سنوياً`;
+  if (okLo || okHi) return `${cur}${money(okLo ? lo : hi)} سنوياً`;
+  return '';
+}
 
 async function fromAdzuna() {
   const appId = process.env.ADZUNA_APP_ID;
@@ -429,13 +460,15 @@ async function fromAdzuna() {
   if (!appId || !appKey) throw new Error('لا يوجد ADZUNA_APP_ID / ADZUNA_APP_KEY');
   const out = [];
   let marketsOk = 0;
-  for (const market of ADZUNA_MARKETS) {
+  let calls = 0;
+  for (const market of adzunaPlan()) {
     let marketRows = 0;
     for (let page = 1; page <= market.pages; page += 1) {
       const url = `https://api.adzuna.com/v1/api/jobs/${market.cc}/search/${page}`
         + `?app_id=${encodeURIComponent(appId)}&app_key=${encodeURIComponent(appKey)}`
-        + `&results_per_page=50&what=${encodeURIComponent(market.what)}&content-type=application/json`;
+        + '&results_per_page=50&sort_by=date&content-type=application/json';
       let data;
+      calls += 1;
       try {
         data = await getJson(url);
       } catch (err) {
@@ -447,71 +480,119 @@ async function fromAdzuna() {
         out.push({
           title: j.title,
           company: j.company?.display_name || '',
-          location: j.location?.display_name || market.cc.toUpperCase(),
+          location: j.location?.display_name || '',
           url: j.redirect_url,
           date: day(j.created),
           description: j.description || '',
           tags: j.category?.label || '',
-          remote: true,
+          remote: /remote|home[- ]?based|anywhere/i.test(`${j.title} ${j.location?.display_name || ''}`),
           cc: market.cc.toUpperCase(),
+          ct: j.contract_time === 'part_time' ? 'parttime'
+            : j.contract_time === 'full_time' ? 'fulltime'
+              : j.contract_type === 'contract' ? 'contract' : '',
+          salary: adzunaSalary(j, market.cur),
         });
         marketRows += 1;
       }
     }
     if (marketRows) marketsOk += 1;
   }
+  console.error(`adzuna: ${calls} استدعاء من ميزانية ${ADZUNA_BUDGET}`);
+  COVERAGE.adzuna = [...new Set(out.map((r) => r.cc))].sort();
   if (!marketsOk) throw new Error('كل أسواق Adzuna رجعت خطأ (المفتاح أو الحد اليومي)');
   return out;
 }
 
-// Jooble: مفتاح واحد لكل نطاق. مفتاح jooble.org يعطي الفهرس العالمي (معظمه أمريكا)،
-// ولكل دولة نطاقها ومفتاحها المستقل، لذلك لا تُسحب هنا إلا الأسواق التي يغطيها هذا المفتاح.
-const JOOBLE_QUERIES = [
-  { keywords: 'remote', location: 'United States' },
-  { keywords: 'remote', location: 'United Kingdom' },
-  { keywords: 'remote', location: 'Germany' },
-  { keywords: 'remote', location: 'Canada' },
-  { keywords: 'remote', location: 'United Arab Emirates' },
-  { keywords: 'remote', location: 'Saudi Arabia' },
-  { keywords: 'remote', location: 'Singapore' },
-  { keywords: 'developer', location: 'United Kingdom' },
-  { keywords: 'accountant', location: 'Canada' },
-  { keywords: 'sales', location: 'Australia' },
-];
+// ---------------------------------------------------------------- Jooble
+// كل مفتاح يخدم نطاق دولته (uk.jooble.org وde.jooble.org ...)، والحد 100 طلب يومياً لكل مفتاح
+// ويتجدد منتصف الليل UTC. نستخدم 8 طلبات لكل مفتاح. المفاتيح تُمرَّر كأسرار:
+//   JOOBLE_KEY  = مفتاح jooble.org (الولايات المتحدة)
+//   JOOBLE_KEYS = {"uk":"KEY","de":"KEY",...}  (الحرف uk يقابل GB)
+// مفتاح الولايات المتحدة يُستعمل أيضاً مع باراميتر location لدول بلا مفتاح خاص (يعمل عملياً، لكن Jooble لا تضمنه).
+const JOOBLE_KEYWORDS = ['', 'developer', 'data analyst', 'designer', 'sales', 'accountant', 'customer support', 'nurse'];
+const JOOBLE_EXTRA_KEYWORDS = ['', 'engineer'];
 
-async function fromJooble() {
-  const key = process.env.JOOBLE_KEY;
-  if (!key) throw new Error('لا يوجد JOOBLE_KEY');
-  const out = [];
-  for (const q of JOOBLE_QUERIES) {
-    let data;
+const JOOBLE_LOCATION = { US: 'United States', SG: 'Singapore', SA: 'Saudi Arabia', EG: 'Egypt', IN: 'India', BR: 'Brazil', PL: 'Poland', ES: 'Spain', ZA: 'South Africa', NZ: 'New Zealand', AT: 'Austria', CH: 'Switzerland', IE: 'Ireland', JP: 'Japan', KR: 'South Korea', TR: 'Turkey', SE: 'Sweden', PT: 'Portugal', MY: 'Malaysia', PH: 'Philippines' };
+
+const joobleCc = (host) => (host === 'uk' ? 'GB' : host.toUpperCase());
+
+function joobleTargets() {
+  const own = [];
+  if (process.env.JOOBLE_KEY) own.push({ cc: 'US', host: 'jooble.org', key: process.env.JOOBLE_KEY, location: '', keywords: JOOBLE_KEYWORDS });
+  if (process.env.JOOBLE_KEYS) {
     try {
-      const res = await get(`https://jooble.org/api/${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...q, page: '1', ResultOnPage: '100' }),
-      });
-      data = await res.json();
-    } catch {
-      continue;
-    }
-    for (const j of data?.jobs || []) {
-      if (!j.link || !j.title) continue;
-      out.push({
-        title: j.title,
-        company: j.company || '',
-        location: j.location || '',
-        url: j.link,
-        date: day(j.updated),
-        description: j.snippet || '',
-        tags: j.type || '',
-        remote: true,
-      });
+      for (const [host, key] of Object.entries(JSON.parse(process.env.JOOBLE_KEYS))) {
+        if (key) own.push({ cc: joobleCc(host), host: `${host.toLowerCase()}.jooble.org`, key, location: '', keywords: JOOBLE_KEYWORDS });
+      }
+    } catch (err) {
+      console.error(`JOOBLE_KEYS غير صالح: ${err.message}`);
     }
   }
+  const have = new Set(own.map((t) => t.cc));
+  const us = own.find((t) => t.cc === 'US');
+  const viaUs = [];
+  if (us) {
+    for (const [cc, location] of Object.entries(JOOBLE_LOCATION)) {
+      if (!have.has(cc)) viaUs.push({ cc, host: us.host, key: us.key, location, keywords: JOOBLE_EXTRA_KEYWORDS, viaUs: true });
+    }
+  }
+  return [...own, ...viaUs];
+}
+
+async function fromJooble() {
+  const targets = joobleTargets();
+  if (!targets.length) throw new Error('لا يوجد JOOBLE_KEY');
+  const out = [];
+  const perCountry = {};
+  let requests = 0;
+  for (const target of targets) {
+    const mine = [];
+    const seen = new Set();
+    for (const keywords of target.keywords) {
+      let data;
+      requests += 1;
+      try {
+        const res = await get(`https://${target.host}/api/${encodeURIComponent(target.key)}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ keywords, location: target.location, page: '1', ResultOnPage: '100' }),
+        });
+        data = await res.json();
+      } catch {
+        continue;
+      }
+      for (const j of data?.jobs || []) {
+        if (!j.link || !j.title) continue;
+        if (seen.has(j.link)) continue;
+        seen.add(j.link);
+        mine.push({
+          title: j.title,
+          company: j.company || '',
+          location: j.location || '',
+          url: j.link,
+          date: day(j.updated),
+          description: j.snippet || '',
+          tags: j.source || '',
+          remote: /remote/i.test(`${j.title} ${j.location || ''}`),
+          cc: target.cc,
+          ct: detectType(`${j.title} ${j.type || ''}`),
+          salary: j.salary || '',
+        });
+      }
+    }
+    // سقف لكل دولة حتى لا تأكل الدول الأولى الميزانية كلها
+    const picked = mine.slice(0, target.viaUs ? 40 : 100);
+    if (picked.length) perCountry[target.cc] = (perCountry[target.cc] || 0) + picked.length;
+    out.push(...picked);
+  }
+  console.error(`jooble: ${requests} طلب، ${Object.keys(perCountry).length} دولة`);
+  COVERAGE.jooble = Object.keys(perCountry).sort();
+  COVERAGE.joobleRequests = requests;
   if (!out.length) throw new Error('لم يرجع Jooble أي إعلان');
   return out;
 }
+
+const COVERAGE = { adzuna: [], jooble: [] };
 
 const SOURCES = [
   { key: 'wwr', fn: fromWwr, cap: 260 },
@@ -521,18 +602,87 @@ const SOURCES = [
   { key: 'remotive', fn: fromRemotive, cap: 200 },
   { key: 'jobicy', fn: fromJobicy, cap: 100 },
   { key: 'workingnomads', fn: fromWorkingNomads, cap: 120 },
-  { key: 'adzuna', fn: fromAdzuna, cap: 400 },
-  { key: 'jooble', fn: fromJooble, cap: 300 },
+  { key: 'adzuna', fn: fromAdzuna, cap: 1000 },
+  { key: 'jooble', fn: fromJooble, cap: 3000 },
 ];
 
 // ---------------------------------------------------------------- build
+
+// ---------------------------------------------------------------- حقول الإعلان
+// الحقول الستة: نوع الوظيفة، مدة العقد، آخر موعد، الراتب، ساعات العمل، الموقع.
+// المصادر تعطي بعضها فقط. لا نقدّر شيئاً: إما قيمة من المصدر، أو مقتبسة حرفياً من الوصف، أو غائبة.
+
+const CT_AR = {
+  fulltime: 'دوام كامل',
+  parttime: 'دوام جزئي',
+  contract: 'عقد',
+  temporary: 'مؤقت',
+  internship: 'تدريب',
+};
+
+function detectType(text) {
+  const t = text || '';
+  if (/\bintern(ship)?\b|\btrainee\b|\bgraduate (program|scheme)\b/i.test(t)) return 'internship';
+  if (/\bpart[- ]time\b/i.test(t)) return 'parttime';
+  if (/\b(permanent|full[- ]time)\b/i.test(t)) return 'fulltime';
+  if (/\b(temporary|temp\b|seasonal|fixed[- ]term)\b/i.test(t)) return 'temporary';
+  if (/\b(contract|contractor|freelance)\b/i.test(t)) return 'contract';
+  return '';
+}
+
+const MONEY = '(?:[$£€₹]\\s?\\d[\\d,.]*(?:\\s?k)?(?:\\s?[-–]\\s?[$£€₹]?\\s?\\d[\\d,.]*(?:\\s?k)?)?|\\d[\\d,.]*(?:\\s?k)?\\s?(?:USD|EUR|GBP|AED|SAR|EGP|CAD|AUD|SGD|CHF|INR|PLN|BRL|MXN|ZAR)(?:\\s?[-–]\\s?\\d[\\d,.]*(?:\\s?k)?\\s?(?:USD|EUR|GBP|AED|SAR|EGP|CAD|AUD|SGD|CHF|INR|PLN|BRL|MXN|ZAR))?)';
+
+function salaryFromText(desc) {
+  const text = clean(desc);
+  const re = new RegExp(`\\b(?:salary|pay range|pay rate|compensation|remuneration|hourly rate|راتب|الأجر)\\b[^.]{0,90}?(${MONEY})`, 'i');
+  const m = text.match(re);
+  if (!m) return '';
+  const value = m[1].replace(/\s+/g, ' ').trim();
+  return value.length <= 40 ? value : '';
+}
+
+function hoursFromText(desc) {
+  const text = clean(desc);
+  const m = text.match(/\b(\d{1,2})\s*(?:hours?|hrs?)\s*(?:per|a|\/|each)\s*(week|day|month)\b/i)
+    || text.match(/\b(\d{1,2})[- ]hour\s+(week|day|month)\b/i);
+  if (m) {
+    const unit = m[2].toLowerCase();
+    const word = unit === 'week' ? 'أسبوعياً' : unit === 'day' ? 'يومياً' : 'شهرياً';
+    return `${m[1]} ساعة ${word}`;
+  }
+  if (/\bshift (work|pattern|rotation)s?\b|\brotating shifts?\b/i.test(text)) return 'ورديات';
+  return '';
+}
+
+function deadlineFromText(desc) {
+  const text = clean(desc);
+  const m = text.match(/\b(?:deadline|apply by|applications? (?:close|closed)|closing date|last date|آخر موعد|الموعد النهائي)\b[^.]{0,40}?(\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4})/i);
+  if (!m) return '';
+  const d = new Date(m[1]);
+  if (Number.isNaN(d.getTime())) return '';
+  const iso = d.toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  if (iso < today || iso > '2030-01-01') return '';
+  return iso;
+}
+
+function durationFromText(desc) {
+  const text = clean(desc);
+  const m = text.match(/\b(\d{1,2})[- ](months?|years?)\s+(?:contract|fixed[- ]term|maternity|cover|assignment)\b/i);
+  if (!m) return '';
+  return /year/i.test(m[2]) ? `${m[1]} سنة` : `${m[1]} شهراً`;
+}
 
 function normalize(raw, src) {
   const { m, r } = resolvePlace(raw.location, raw.remote);
   if (raw.cc && !m.length) m.push(raw.cc);
   const title = clean(raw.title).slice(0, 180);
   if (!title) return null;
-  const reqs = reqsFrom(raw.description);
+  const desc = raw.description || '';
+  const reqs = reqsFrom(desc);
+  const ct = raw.ct || detectType(`${title} ${desc}`.slice(0, 4000));
+  const providerSalary = clean(raw.salary || '').slice(0, 40);
+  const descSalary = providerSalary ? '' : salaryFromText(desc);
   return {
     t: title,
     c: clean(raw.company).slice(0, 90),
@@ -541,6 +691,13 @@ function normalize(raw, src) {
     r,
     specAr: specOf(title, raw.tags),
     reqs,
+    ct: ct || '',
+    sal: providerSalary || descSalary,
+    salq: !providerSalary && Boolean(descSalary),
+    hrs: hoursFromText(desc),
+    dl: deadlineFromText(desc),
+    dur: durationFromText(desc),
+    snip: reqs.length ? '' : clean(desc).slice(0, 280),
     url: raw.url,
     src,
     posted: raw.date,
@@ -616,16 +773,18 @@ async function main() {
 
   const bySource = {};
   const byCountry = {};
+  const byType = {};
   for (const job of jobs) {
     bySource[job.src] = (bySource[job.src] || 0) + 1;
     for (const cc of job.m) byCountry[cc] = (byCountry[cc] || 0) + 1;
+    if (job.ct) byType[job.ct] = (byType[job.ct] || 0) + 1;
   }
 
   const country = { ...(base.country || {}) };
   for (const [cc, ar] of Object.entries(CC_AR)) if (!country[cc]) country[cc] = ar;
   for (const cc of Object.keys(byCountry)) if (!country[cc]) country[cc] = cc;
 
-  const regions = base.regions && base.regions.length ? base.regions : [
+  const regionsRaw = base.regions && base.regions.length ? base.regions : [
     { key: 'gulf', ar: 'الخليج', ccs: ['SA', 'AE', 'QA', 'KW', 'BH', 'OM'] },
     { key: 'mena', ar: 'الشرق الأوسط وأفريقيا', ccs: ['EG', 'JO', 'LB', 'IQ', 'MA', 'TN', 'DZ', 'LY', 'IL', 'NG', 'KE', 'ZA'] },
     { key: 'europe', ar: 'أوروبا', ccs: ['GB', 'DE', 'FR', 'NL', 'ES', 'PT', 'IE', 'IT', 'PL', 'CH', 'AT', 'SE', 'DK', 'NO', 'FI', 'BE', 'TR'] },
@@ -635,6 +794,11 @@ async function main() {
     { key: 'anz', ar: 'أستراليا ونيوزيلندا', ccs: ['AU', 'NZ'] },
     { key: 'latam', ar: 'أمريكا اللاتينية', ccs: ['MX', 'BR', 'AR', 'CL', 'CO', 'PE', 'UY', 'CR', 'DO', 'PA'] },
   ];
+  // ترتيب المناطق بعدد الإعلانات الحالي، لا بترتيب ثابت يفضّل منطقة على أخرى.
+  const regions = regionsRaw
+    .map((r) => ({ ...r, n: jobs.filter((j) => j.m.some((cc) => r.ccs.includes(cc))).length }))
+    .sort((a, b) => b.n - a.n)
+    .map(({ n, ...r }) => r);
 
   const out = {
     generatedAt: new Date().toISOString(),
@@ -642,7 +806,8 @@ async function main() {
     country,
     regions,
     labels: LABELS,
-    stats: { total: jobs.length, bySource, byCountry },
+    stats: { total: jobs.length, bySource, byCountry, byType },
+    coverage: COVERAGE,
     sources: status,
     jobs,
   };
