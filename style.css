@@ -246,3 +246,49 @@ details.why p{margin:6px 0 0;line-height:1.65}
 #tool-tabs{flex-wrap:wrap;margin-inline-start:0;justify-content:flex-start;border-radius:14px}
 @media (max-width:520px){ #tool-tabs .tab{padding:0 11px;font-size:13px} }
 #tool-body .auth-card{max-width:none;margin:0 0 14px}
+
+/* ---------- صفحات الخدمات والترويج ---------- */
+.svc-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.svc-card{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:18px 20px}
+.svc-card h2{margin:0 0 8px;font-size:19px;font-weight:800}
+.svc-card p{margin:0 0 12px;font-size:14.5px;color:var(--ink-2);line-height:1.8}
+.svc-card .tips{margin:0 0 12px}
+.svc-card .note{margin:0;font-size:12.5px;color:var(--ink-3)}
+.price{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:700;color:var(--accent-2);background:var(--soft);border-radius:999px;padding:3px 12px;margin:0 0 12px}
+.req-card{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:20px}
+.req-card h2{margin:0 0 6px;font-size:20px;font-weight:800}
+.req-card p.lead{margin:0 0 16px;font-size:14px;color:var(--ink-2)}
+.req-card .note{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
+#req-out{margin-top:14px}
+#req-text{min-height:120px}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.foot-links a{font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:5px 14px;background:#fff;text-decoration:none;color:var(--ink)}
+.foot-links a:hover{border-color:var(--ink)}
+.ad-slot{margin:24px 0;min-height:90px}
+#req-out[hidden]{display:none}
+.head .count{margin:10px 0 0}
+.head .count a{font-weight:600;text-decoration:none;border-bottom:1px solid var(--line-2)}
+.head .count a:hover{border-color:var(--ink)}
+
+/* ---------- دليل الخدمات ---------- */
+.prov-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:8px}
+.prov-card{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.prov-card h3{margin:0;font-size:17px;font-weight:800}
+.prov-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prov-badge{font-size:11.5px;font-weight:700;color:#8a5a12;background:#fff6e8;border:1px solid #f0d6a6;border-radius:999px;padding:1px 9px}
+.prov-meta{margin:0;font-size:13px;color:var(--ink-2)}
+.prov-card .chips{margin:2px 0}
+.prov-price{margin:0;font-size:14.5px;font-weight:700}
+.prov-card .btn{align-self:flex-start;margin-top:4px}
+.prov-profile dl.fields{margin:10px 0 14px}
+.prov-profile .btn{align-self:flex-start;margin-top:0}
+.prov-form .note{margin:8px 0 0}
+#prov-root .callout.warn{margin:14px 0 0}
+#prov-root .head{margin-bottom:0}
+@media (max-width:520px){
+  .topbar .btn.chip{font-size:12.5px;padding:2px 10px;min-height:32px}
+  .topbar{gap:6px}
+}
+.prov-card .chip,.prov-profile .chip{display:inline-flex;align-items:center;font-size:12.5px;color:var(--ink-2);background:#faf9f6;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.prov-profile{max-width:680px;margin:0 auto}
+.prov-profile dl.fields{max-width:100%}
