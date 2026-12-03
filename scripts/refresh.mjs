@@ -599,7 +599,7 @@ async function fromJooble() {
 
 /* الموقع للدول العربية: تُستبعد الإعلانات التي لا تخص أي دولة عربية من الملف نفسه. */
 const ARAB_CC = new Set(['EG','SA','AE','KW','QA','BH','OM','YE','JO','LB','SY','PS','IQ','MA','DZ','TN','LY','SD','MR','SO','DJ','KM']);
-const ARAB_ONLY = process.env.ARAB_ONLY !== '0';
+const ARAB_ONLY = process.env.ARAB_ONLY === '1'; // النطاق عالمي افتراضياً؛ ARAB_ONLY=1 يعيد نسخة الدول العربية
 
 const COVERAGE = { adzuna: [], jooble: [] };
 
