@@ -12,6 +12,7 @@
 <main class="page">
   <nav class="topbar">
     <span class="brand">وظائف</span>
+    <button class="btn chip" id="country-btn" type="button" hidden></button>
     <div class="tabs" role="tablist">
       <button class="tab selected" id="tab-jobs" type="button" role="tab" aria-selected="true">الوظائف</button>
       <button class="tab" id="tab-saved" type="button" role="tab" aria-selected="false">
@@ -23,23 +24,34 @@
   <header class="head">
     <h1>وظائف من كل العالم في مكان واحد</h1>
     <p class="fact" id="fact"></p>
-    <p class="intro">إعلانات حقيقية من لوحات الشركات والخلاصات المفتوحة، مرتّبة بالمنطقة والدولة والتخصص، مع المتطلبات ورابط مباشر إلى الإعلان الأصلي. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي» في أي وقت.</p>
+    <p class="intro">إعلانات حقيقية من Adzuna وJooble ولوحات الشركات والخلاصات المفتوحة، لأي دولة تختارها. كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
   </header>
 
-  <div id="view-jobs">
+  <section class="block" id="view-picker" hidden>
+    <h2 class="block-label">اختر الدولة</h2>
+    <label class="search">
+      <span>ابحث عن دولة</span>
+      <input id="country-q" type="search" placeholder="مثال: Germany، البرازيل، Japan" autocomplete="off" />
+    </label>
+    <div class="chips" id="country-grid"></div>
+  </section>
+
+  <div id="view-jobs" hidden>
     <section class="block">
-      <h2 class="block-label">تصفية</h2>
-      <label class="search">
-        <span>ابحث في العنوان أو الشركة</span>
-        <input id="q" type="search" placeholder="مثال: engineer، Careem، Dubai" autocomplete="off" />
-      </label>
-      <div class="filter">
-        <span class="filter-label">المنطقة</span>
-        <div class="chips" id="region-chips"></div>
+      <h2 class="block-label">بحث وتصفية</h2>
+      <div class="searchrow">
+        <label class="search">
+          <span>الوظيفة أو الشركة</span>
+          <input id="q" type="search" placeholder="مثال: engineer، nurse، مبيعات" autocomplete="off" />
+        </label>
+        <label class="search">
+          <span>المدينة أو الموقع</span>
+          <input id="loc" type="search" placeholder="مثال: Berlin، Toronto" autocomplete="off" />
+        </label>
       </div>
-      <div class="filter" id="country-block" hidden>
-        <span class="filter-label">الدولة</span>
-        <div class="chips" id="country-chips"></div>
+      <div class="filter">
+        <span class="filter-label">نوع العقد</span>
+        <div class="chips" id="type-chips"></div>
       </div>
       <div class="filter">
         <span class="filter-label">التخصص</span>
@@ -50,6 +62,7 @@
     <section class="block">
       <h2 class="block-label">النتائج</h2>
       <p class="count" id="count"></p>
+      <p class="callout warn" id="coverage-note" hidden></p>
       <div class="list" id="list"></div>
       <div class="actions">
         <button class="btn secondary" id="more" hidden></button>
@@ -70,7 +83,7 @@
     <p class="count" id="refresh-note"></p>
     <div class="callout">
       <strong>عن المصادر</strong>
-      <p>لوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل، وتُحذف الإعلانات الأقدم من 150 يوماً. بقية المصادر — ومنها Adzuna وJooble — تُسحب من جديد كل يوم. الإعلانات تأتي من Adzuna وتُعرض بإسناد إليها، ومن Jooble عبر واجهته العامة. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.</p>
+      <p>لوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل، وتُحذف الإعلانات الأقدم من 150 يوماً. بقية المصادر — ومنها Adzuna وJooble — تُسحب من جديد كل يوم. إعلانات Adzuna تُعرض بإسناد إليها (<a href="https://www.adzuna.com" rel="noopener" target="_blank">Jobs by Adzuna</a>)، وإعلانات Jooble عبر واجهته العامة. مفاتيح الواجهتين محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.</p>
     </div>
   </section>
 
