@@ -13,13 +13,22 @@ const I18N = {
     loc_label: 'المدينة أو الموقع', loc_ph: 'مثال: Berlin، Toronto', type_label: 'نوع العقد', spec_label: 'التخصص',
     results: 'النتائج', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
     about_body: 'لوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل، وتُحذف الإعلانات الأقدم من 150 يوماً. بقية المصادر — ومنها Adzuna وJooble — تُسحب من جديد كل يوم. إعلانات Adzuna تُعرض بإسناد إليها (<a href="https://www.adzuna.com" rel="noopener" target="_blank">Jobs by Adzuna</a>)، وإعلانات Jooble عبر واجهته العامة. مفاتيح الواجهتين محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.',
+    badge_label: 'تحقّقنا من رابط التقديم', badge_why: 'ما الذي تحقّقنا منه',
+    badge_body: (h) => `رابط التقديم في هذا الإعلان يفتح على نطاق الشركة نفسه (${h})، واسم الشركة يطابق هذا النطاق، والنطاق يعمل. هذا تحقّق من الرابط والاسم فقط، وليس شهادة بأن الشركة جيدة أو أن الإعلان ما زال مفتوحاً.`,
+    no_title: 'إعلان بدون عنوان', snip_label: 'من الوصف:',
+    src_mark_direct: 'من موقع الشركة', src_mark_feed: 'من مجمّع إعلانات', src_mark_ats: 'عبر نظام تقديم الشركة',
+    src_mark_body: (s) => `هذا الإعلان وصلنا عبر ${s}. العلامة تخبرك من أين جاء الإعلان، لا أكثر.`,
+    flag_text: 'راجع الإعلان قبل ما تقدم',
+    flag_body: (r) => `لاحظنا في هذا الإعلان: ${r}. قد يكون طبيعياً، لكن راجعه بنفسك قبل أن ترسل أي بيانات.`,
+    susp_company: 'الشركة غير مذكورة', susp_loc: 'لا يوجد موقع محدد', susp_mail: 'وسيلة تواصل على بريد مجاني', susp_title: 'العنوان محشوّ بكلمات لا علاقة لها بالوظيفة',
+    details: 'التفاصيل', match_chip: (n) => `تطابق ${n}%`,
     lang_btn: 'EN', all_world: 'كل العالم', all_specs: 'كل التخصصات', all_types: 'كل الأنواع',
     less: 'أقل', more_n: (n) => `المزيد (${n})`,
     remote_many: 'عن بُعد، دول كثيرة', loc_unknown: 'موقع غير محدد', and_n_other: (a, n) => `${a} و${n} دول أخرى`,
     and2: (a, b) => `${a} و${b}`, remote_from: (x) => `عن بُعد — متاح من ${x}`, remote_from_n: (n) => `عن بُعد — متاح من ${n} دول`,
     sep: '، ', no_company: 'شركة غير مذكورة',
     f_type: 'نوع الوظيفة', f_dur: 'مدة العقد', f_dl: 'آخر موعد للتقديم', f_sal: 'الراتب', f_hrs: 'ساعات العمل', f_loc: 'الموقع',
-    from_desc: 'من الوصف', reqs: 'المتطلبات', from_desc_quote: (s) => `من الوصف: «${s}»`,
+    from_desc: 'من الوصف', reqs: 'المتطلبات', from_desc_quote: (s) => `من الوصف: ${s}`,
     source: (s) => `المصدر: ${s}`, posted: (d) => `نُشر ${d}`,
     remove: 'إزالة', saved_on: 'محفوظ', save: 'احفظ',
     aria_remove: (t) => `إزالة «${t}» من محفوظاتي`, aria_save: (t) => `احفظ «${t}» في محفوظاتي`,
@@ -50,13 +59,22 @@ const I18N = {
     loc_label: 'City or location', loc_ph: 'e.g. Berlin, Toronto', type_label: 'Contract type', spec_label: 'Category',
     results: 'Results', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
     about_body: 'Company job boards (Greenhouse, SmartRecruiters, Ashby, Lever, Workable) are carried over from the last full scan, and listings older than 150 days are dropped. All other sources, including Adzuna and Jooble, are fetched fresh every day. Adzuna listings are shown with attribution (<a href="https://www.adzuna.com" rel="noopener" target="_blank">Jobs by Adzuna</a>), and Jooble listings come through its public API. The API keys are kept as secrets in the daily refresh job and never reach your browser. We do not use LinkedIn or Indeed and do not bypass any site\'s terms. This page does not submit any application: every link takes you to the original listing.',
+    badge_label: 'Apply link checked', badge_why: 'What we checked',
+    badge_body: (h) => `The apply link in this listing opens on the company's own domain (${h}), the company name matches that domain, and the domain resolves. That is a check of the link and the name only, not a promise that the company is good or that the job is still open.`,
+    no_title: 'Listing without a title', snip_label: 'From the description:',
+    src_mark_direct: 'From the company site', src_mark_feed: 'From an aggregator feed', src_mark_ats: "Via the company's applicant system",
+    src_mark_body: (s) => `This listing reached us through ${s}. The marker tells you where it came from, nothing more.`,
+    flag_text: 'Check this listing before you apply',
+    flag_body: (r) => `We noticed: ${r}. It may be fine, but read it yourself before you send anyone your details.`,
+    susp_company: 'the company is not named', susp_loc: 'no location given', susp_mail: 'contact on a free email domain', susp_title: 'the title is stuffed with unrelated keywords',
+    details: 'Details', match_chip: (n) => `${n}% match`,
     lang_btn: 'عربي', all_world: 'Worldwide', all_specs: 'All categories', all_types: 'All types',
     less: 'Less', more_n: (n) => `More (${n})`,
     remote_many: 'Remote, many countries', loc_unknown: 'Location not specified', and_n_other: (a, n) => `${a} and ${n} other countries`,
     and2: (a, b) => `${a} and ${b}`, remote_from: (x) => `Remote, available from ${x}`, remote_from_n: (n) => `Remote, available from ${n} countries`,
     sep: ', ', no_company: 'Company not stated',
     f_type: 'Job type', f_dur: 'Contract length', f_dl: 'Application deadline', f_sal: 'Salary', f_hrs: 'Working hours', f_loc: 'Location',
-    from_desc: 'from the description', reqs: 'Requirements', from_desc_quote: (s) => `From the description: "${s}"`,
+    from_desc: 'from the description', reqs: 'Requirements', from_desc_quote: (s) => `From the description: ${s}`,
     source: (s) => `Source: ${s}`, posted: (d) => `Posted ${d}`,
     remove: 'Remove', saved_on: 'Saved', save: 'Save',
     aria_remove: (t) => `Remove "${t}" from saved`, aria_save: (t) => `Save "${t}"`,
@@ -181,6 +199,28 @@ function persistSaved() {
 
 const isSaved = (job) => SAVED.some((j) => j.url === job.url);
 
+/* ---------------------------------------------------------- التحقّق من الإعلان */
+const AGG = ['adzuna', 'jooble', 'remoteok', 'remotive', 'jobicy', 'himalayas', 'arbeitnow', 'workingnomads', 'wwr'];
+const isFeed = (job) => AGG.includes(job.src) || !!(job.v && (job.v.kind === 'aggregator' || job.v.host === 'aggregator'));
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
+/* الشارة تظهر فقط إذا أثبت السكربت اليومي الشروط الثلاثة. لا شارة رمادية ولا تخمين. */
+function badgeOk(job) { return !!(job.v && job.v.badge === true); }
+function badgeHost(job) { return (job.v && job.v.host) || hostOf(job.url); }
+
+const FREE_MAIL = /(gmail|yahoo|hotmail|outlook|live|icloud|protonmail|mail)\.(com|me|net|org)/i;
+function suspicion(job) {
+  const why = [];
+  if (!job.c) why.push(tr('susp_company'));
+  if (!job.loc && !job.r && !(job.m || []).length) why.push(tr('susp_loc'));
+  const text = `${job.snip || ''} ${(job.reqs || []).join(' ')}`;
+  if (FREE_MAIL.test(text)) why.push(tr('susp_mail'));
+  const t = job.t || '';
+  const bars = (t.match(/[|/·•]/g) || []).length;
+  if (t.length > 90 || bars >= 3) why.push(tr('susp_title'));
+  return why;
+}
+
 function toggleSaved(job) {
   const i = SAVED.findIndex((j) => j.url === job.url);
   if (i >= 0) SAVED.splice(i, 1);
@@ -223,7 +263,8 @@ function placeText(job) {
     if (names.length === 1) {
       const city = (job.loc || '').split(',')[0].trim();
       const bad = /hybrid|remote|office|onsite|on-site|\d/i.test(city);
-      if (city && city.length <= 26 && !bad && city.toLowerCase() !== names[0].toLowerCase()) return `${city}${tr('sep')}${names[0]}`;
+      const sameName = city && (city.toLowerCase() === names[0].toLowerCase() || city.toLowerCase() === enCountry(job.m[0]).toLowerCase());
+      if (city && city.length <= 26 && !bad && !sameName) return `${city}${tr('sep')}${names[0]}`;
       return names[0];
     }
     return names.length === 2 ? tr('and2', names[0], names[1]) : tr('and_n_other', names[0], names.length - 1);
@@ -359,6 +400,22 @@ function coverageNote(list) {
   }
 }
 
+/* نص الوصف كما ورد، بعد إزالة علامات تنصيص أو مسافات زائدة في أوله وآخره. */
+function cleanSnip(text) {
+  let s = String(text || '').replace(/^[\s"'\u201c\u201d\u00ab\u00bb\u2018\u2019]+/, '').replace(/[\s"'\u201c\u201d\u00ab\u00bb]+$/, '').trim();
+  if (s.length > 240) {
+    let cut = s.slice(0, 240);
+    const space = cut.lastIndexOf(' ');
+    if (space > 160) cut = cut.slice(0, space);
+    s = cut.replace(/[\s,;:.\u2013\u2014-]+$/, '') + '\u2026';
+  }
+  return s;
+}
+
+/* عنوان بلا حروف ولا أرقام (مثل «,») ليس عنواناً: نقول ذلك بدل عرض رمز غريب. */
+const hasWord = (t) => /[\p{L}\p{N}]/u.test(String(t || ''));
+const titleOf = (job) => (hasWord(job.t) ? job.t : tr('no_title'));
+
 /* ---------------------------------------------------------- شعار الشركة */
 
 function hueOf(name) {
@@ -399,6 +456,16 @@ function logoTile(job) {
   return tile;
 }
 
+
+/* الأرقام والنطاقات (راتب، نسبة، مدى) تُعزل LTR حتى لا يقلب اتجاه الصفحة ترتيبها. */
+const NUM_LTR = /[€$£₹¥₪]\s?\d|\d\s?[-–—]\s?[€$£₹¥₪]?\d|\d\s?%|\d[\d,.]*\s?(k|K)\b/;
+function numNode(text, tag) {
+  const n = document.createElement(tag || 'bdi');
+  if (NUM_LTR.test(text)) { n.dir = 'ltr'; n.style.unicodeBidi = 'isolate'; }
+  n.textContent = text;
+  return n;
+}
+
 /* ---------------------------------------------------------- الكروت */
 
 function jobCard(job, options = {}) {
@@ -414,7 +481,7 @@ function jobCard(job, options = {}) {
   topText.className = 'card-top-text';
   const h = document.createElement('h3');
   h.className = 'card-title';
-  h.textContent = job.t;
+  h.textContent = titleOf(job);
   const meta = document.createElement('p');
   meta.className = 'card-meta';
   const emp = document.createElement('span');
@@ -426,13 +493,44 @@ function jobCard(job, options = {}) {
   top.appendChild(topText);
   card.appendChild(top);
 
+  const marks = document.createElement('div');
+  marks.className = 'marks';
+  if (badgeOk(job)) {
+    const b = document.createElement('span');
+    b.className = 'mark trust';
+    b.textContent = tr('badge_label');
+    marks.appendChild(b);
+  }
+  const ats = !isFeed(job) && !!(job.v && job.v.kind === 'ats');
+  const sm = document.createElement('span');
+  sm.className = 'mark ' + ((isFeed(job) || ats) ? 'feed' : 'direct');
+  sm.textContent = isFeed(job) ? tr('src_mark_feed') : (ats ? tr('src_mark_ats') : tr('src_mark_direct'));
+  marks.appendChild(sm);
+  const sus = suspicion(job);
+  if (sus.length) {
+    const f = document.createElement('span');
+    f.className = 'mark flag';
+    f.textContent = tr('flag_text');
+    marks.appendChild(f);
+  }
+  if (window.ACC && window.ACC.scoreFor) {
+    const sc = window.ACC.scoreFor(job);
+    if (sc && sc.total >= 45) {
+      const m = document.createElement('span');
+      m.className = 'mark match';
+      m.textContent = tr('match_chip', sc.total);
+      marks.appendChild(m);
+    }
+  }
+  card.appendChild(marks);
+
   const dl = document.createElement('dl');
   dl.className = 'fields';
   const row = (k, v, note) => {
     if (!v) return;
     const d = document.createElement('div');
     const dt = document.createElement('dt'); dt.textContent = k;
-    const dd = document.createElement('dd'); dd.textContent = v;
+    const dd = document.createElement('dd'); dd.appendChild(numNode(v));
     if (note) { const n = document.createElement('span'); n.className = 'src-note'; n.textContent = ` (${note})`; dd.appendChild(n); }
     d.append(dt, dd); dl.appendChild(d);
   };
@@ -465,8 +563,12 @@ function jobCard(job, options = {}) {
   } else if (job.snip) {
     const p = document.createElement('p');
     p.className = 'snip';
-    p.dir = 'auto';
-    p.textContent = tr('from_desc_quote', job.snip);
+    const lab = document.createElement('span');
+    lab.textContent = tr('snip_label') + ' ';
+    const body = document.createElement('bdi');
+    body.dir = 'auto';
+    body.textContent = cleanSnip(job.snip);
+    p.append(lab, body);
     card.appendChild(p);
   }
 
@@ -512,6 +614,15 @@ function jobCard(job, options = {}) {
     save.setAttribute('aria-label', saved ? tr('aria_remove', job.t) : tr('aria_save', job.t));
     save.addEventListener('click', () => toggleSaved(job));
     actions.appendChild(save);
+  }
+
+  if (window.ACC && window.ACC.openJob) {
+    const det = document.createElement('button');
+    det.type = 'button';
+    det.className = 'btn line';
+    det.textContent = tr('details');
+    det.addEventListener('click', () => window.ACC.openJob(job));
+    actions.appendChild(det);
   }
 
   const a = document.createElement('a');
@@ -561,6 +672,7 @@ function renderSaved() {
 }
 
 function render() {
+  if (!DATA) return;
   el('fact').textContent = tr('fact', num(DATA.stats.total), Object.keys(DATA.stats.bySource).length);
   const btn = el('country-btn');
   btn.hidden = state.country === null;
@@ -630,6 +742,8 @@ function switchView(view) {
   el('view-picker').hidden = !picking;
   el('view-jobs').hidden = view !== 'jobs' || picking;
   el('view-saved').hidden = view !== 'saved';
+  const av = el('view-account'); if (av) av.hidden = view !== 'account';
+  const ab = el('account-btn'); if (ab) ab.classList.toggle('selected', view === 'account');
   el('tab-jobs').classList.toggle('selected', view === 'jobs');
   el('tab-saved').classList.toggle('selected', view === 'saved');
   el('tab-jobs').setAttribute('aria-selected', view === 'jobs' ? 'true' : 'false');
@@ -699,3 +813,7 @@ fetch('data.json')
     el('closing').textContent = tr('load_fail');
     console.error(err);
   });
+
+/* تكشف الواجهة ما يحتاجه ملف الحساب، دون تغيير أي سلوك قائم. */
+window.JOBS = { get DATA() { return DATA; }, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
+  countryName, fmtDate, specLabel, get LANG() { return LANG; }, tr, suspicion, isFeed, badgeOk, badgeHost, hostOf };

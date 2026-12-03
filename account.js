@@ -1,0 +1,772 @@
+/* الحساب الشخصي: تسجيل دخول، ملف، سيرة ذاتية خاصة، تفضيلات، مطابقة، وتقديمات.
+   كل شيء اختياري: التصفح والمحفوظات يعملان بدون حساب. لا نرسل أي طلب وظيفة عنك. */
+const SB_URL = 'https://looepytttvyowhtenmnp.supabase.co';
+const SB_KEY = 'sb_publishable_plh7kOsXIUyhygzfOLwrGA_udznt6Df';
+const BUCKET = 'docs';
+
+const A = {
+  ar: {
+    btn: 'الحساب', btn_in: 'حسابي', back: 'رجوع للوظائف',
+    sign_in_title: 'ادخل لحسابك', sign_in_lead: 'الحساب يحفظ تفضيلاتك وسيرتك مرة واحدة، ويرتّب لك الوظائف على مقاسك. التصفح والمحفوظات شغّالين بدون حساب زي ما هم.',
+    email: 'البريد الإلكتروني', password: 'كلمة السر', name: 'الاسم',
+    sign_in: 'ادخل', sign_up: 'أنشئ حساباً', forgot: 'نسيت كلمة السر؟', browse: 'تصفح بدون حساب',
+    sign_up_title: 'حساب جديد', sign_up_lead: 'بريد وكلمة سر فقط. تقدر تكمّل ملفك بعدين.',
+    no_account: 'ما عندك حساب؟', have_account: 'عندك حساب؟',
+    reset_sent: 'لو البريد مسجّل عندنا، وصلك رابط لتعيين كلمة سر جديدة.',
+    err_creds: 'البريد أو كلمة السر غير صحيحة.', err_email: 'اكتب بريداً صحيحاً.', err_short: 'كلمة السر 6 أحرف على الأقل.',
+    err_network: 'تعذّر الاتصال. جرّب مرة أخرى.', err_taken: 'هذا البريد مسجّل من قبل. جرّب الدخول.',
+    saved_ok: 'تم الحفظ.', signout: 'اخرج من الحساب',
+    tab_profile: 'ملفي', tab_prefs: 'تفضيلاتي', tab_apps: 'تقديماتي',
+    p_lead: 'هذا الملف يخصك أنت. لا يظهر لأي شركة ولا لأي زائر، ولا يُرسل مع أي تقديم تلقائياً.',
+    full_name: 'الاسم الكامل', headline: 'المسمى أو التخصص', years: 'سنوات الخبرة', skills: 'المهارات',
+    skills_hint: 'اكتبها مفصولة بفاصلة، مثال: Excel، تحليل بيانات، تفاوض', quals: 'المؤهلات والشهادات',
+    langs: 'اللغات', langs_hint: 'مثال: عربي (أم)، إنجليزي (متقدم)', adv: 'ما يميّزك',
+    save: 'احفظ', saving: 'جارٍ الحفظ…',
+    docs_title: 'السيرة الذاتية والشهادات', docs_hint: 'PDF أو صورة أو Word، حتى 5 ميجا. من الموبايل تقدر تختار ملفاً أو تصوّر ورقة.',
+    docs_private: 'الملفات خاصة: أنت الوحيد الذي يقدر يفتحها. تُخزَّن في حسابك، ولا تُشارك مع أي شركة إلا لو نزّلتها أنت وأرسلتها بنفسك.',
+    upload: 'ارفع ملفاً', uploading: 'جارٍ الرفع…', no_files: 'لا يوجد ملف مرفوع بعد.',
+    download: 'نزّل', del: 'احذف', del_confirm: 'تحذف هذا الملف نهائياً؟',
+    prefs_lead: 'تُستخدم لترتيب الوظائف لك فقط. لا تغيّر ما يعرضه الموقع للزوار.',
+    pr_role: 'الوظيفة أو التخصص اللي تدور عليه', pr_countries: 'الدول المفضّلة', pr_countries_hint: 'أسماء أو رموز مفصولة بفاصلة، مثال: DE، Netherlands، Japan',
+    pr_senior: 'المستوى', pr_type: 'نوع العقد', pr_salary: 'أقل راتب مقبول (سنوي، بعملة الإعلان)', pr_remote: 'أقبل العمل عن بُعد',
+    sen_any: 'أي مستوى', sen_junior: 'مبتدئ', sen_mid: 'متوسط', sen_senior: 'خبير', sen_lead: 'قيادي',
+    apps_lead: 'تسجّلها أنت بيدك بعد ما تقدّم على الإعلان. الموقع لا يرسل أي طلب، ولا يدّعي أنه أرسل.',
+    no_apps: 'لا يوجد تقديم مسجّل بعد. افتح أي إعلان واضغط «سجّلت تقديمي».',
+    st_applied: 'قدّمت', st_interview: 'مقابلة', st_rejected: 'رفض', st_offer: 'عرض عمل',
+    apply_open: 'قدّم على الإعلان', prep: 'جهّز طلبي', applied_btn: 'سجّلت تقديمي', applied_done: 'مسجّل في تقديماتي',
+    prep_title: 'جهّز طلبك', prep_lead: 'انسخ النص ده في رسالة التقديم، ونزّل سيرتك وارفعها في موقع الشركة. نحن لا نرسل شيئاً عنك.',
+    copy: 'انسخ النص', copied: 'تم النسخ', cv_ready: 'سيرتك', cv_none: 'ما فيه سيرة مرفوعة. ارفعها من «ملفي» عشان تنزلها من هنا.',
+    cover_hi: (n) => `تحية طيبة${n ? ' ' + n : ''}،`,
+    cover_body: (t, c) => `أتقدّم لوظيفة ${t}${c ? ' في ' + c : ''}.`,
+    cover_close: 'مرفق سيرتي الذاتية. شكراً لوقتكم.',
+    rev_title: 'تقييمات الشركة', rev_rating_none: 'لا نعرض تقييماً رقمياً هنا لأننا لم نقرأه من مصدر مسموح لنا.',
+    rev_emp: 'تقييمات الموظفين', rev_cust: 'تقييمات العملاء',
+    rev_links_note: 'هذه روابط بحث خارجية عن الشركة على المواقع اللي يستخدمها الناس. لا ندّعي أن للشركة صفحة هناك.',
+    rev_none: 'لا يوجد اسم شركة في هذا الإعلان، فلا يمكن البحث عن تقييمات.',
+    rev_search: (c) => `ابحث عن «${c}»`,
+    tips_title: 'قبل ما تعتمد على التقييمات',
+    tips: ['اقرأ الأحدث أولاً: الشركة تتغير، وتقييم من 2019 لا يوصف 2026.', 'قلة التقييمات لا تعني شركة سيئة؛ قد تعني شركة صغيرة.', 'التقييم المنخفض كله في أسبوع واحد غالباً حملة، والتقييم العالي كله في أسبوع واحد إعلان.', 'قارن التقييم بوظيفتك أنت: تقييم مهندس لا يوصف مندوب مبيعات.', 'اسأل في المقابلة عن سبب ترك آخر شخص للوظيفة.'],
+    why_title: 'لماذا ظهر لك هذا الإعلان', why_none: 'لا توجد تفضيلات محفوظة بعد، فترتيب الإعلانات كما هو.',
+    m_title: 'عنوان الوظيفة', m_skills: 'مهاراتك', m_country: 'الدولة', m_type: 'نوع العقد', m_senior: 'المستوى', m_salary: 'الراتب', m_recent: 'حديث',
+    del_account: 'احذف حسابي', del_account_note: 'يحذف ملفك وملفاتك وتقديماتك نهائياً. لا يمكن الرجوع.', del_account_confirm: 'متأكد؟ سيُحذف كل شيء نهائياً.',
+    need_login: 'ادخل لحسابك عشان تحفظ تفضيلاتك وتقديماتك. المحفوظات على هذا الجهاز شغّالة بدون حساب.',
+    loading: 'جارٍ التحميل…',
+  },
+  en: {
+    btn: 'Account', btn_in: 'My account', back: 'Back to jobs',
+    sign_in_title: 'Sign in', sign_in_lead: 'An account keeps your preferences and CV in one place and ranks jobs for you. Browsing and saving work without an account, exactly as now.',
+    email: 'Email', password: 'Password', name: 'Name',
+    sign_in: 'Sign in', sign_up: 'Create account', forgot: 'Forgot password?', browse: 'Browse without an account',
+    sign_up_title: 'New account', sign_up_lead: 'Email and password only. You can fill in your profile later.',
+    no_account: 'No account yet?', have_account: 'Already have an account?',
+    reset_sent: 'If that email is registered, a reset link is on its way.',
+    err_creds: 'That email or password is not right.', err_email: 'Enter a valid email.', err_short: 'Password needs at least 6 characters.',
+    err_network: 'Could not connect. Try again.', err_taken: 'That email is already registered. Try signing in.',
+    saved_ok: 'Saved.', signout: 'Sign out',
+    tab_profile: 'My profile', tab_prefs: 'Preferences', tab_apps: 'My applications',
+    p_lead: 'This profile is yours. It is not shown to any company or visitor, and it is never sent with an application automatically.',
+    full_name: 'Full name', headline: 'Title or field', years: 'Years of experience', skills: 'Skills',
+    skills_hint: 'Separate with commas, e.g. Excel, data analysis, negotiation', quals: 'Qualifications and certificates',
+    langs: 'Languages', langs_hint: 'e.g. Arabic (native), English (advanced)', adv: 'What sets you apart',
+    save: 'Save', saving: 'Saving…',
+    docs_title: 'CV and certificates', docs_hint: 'PDF, image or Word, up to 5 MB. On a phone you can pick a file or photograph a page.',
+    docs_private: 'Private files: only you can open them. They sit in your account and are never shared with a company unless you download and send them yourself.',
+    upload: 'Upload a file', uploading: 'Uploading…', no_files: 'No file uploaded yet.',
+    download: 'Download', del: 'Delete', del_confirm: 'Delete this file permanently?',
+    prefs_lead: 'Used only to rank jobs for you. It does not change what the site shows visitors.',
+    pr_role: 'Role or field you want', pr_countries: 'Preferred countries', pr_countries_hint: 'Names or codes, comma separated, e.g. DE, Netherlands, Japan',
+    pr_senior: 'Level', pr_type: 'Contract type', pr_salary: 'Lowest acceptable salary (yearly, in the ad\'s currency)', pr_remote: 'I accept remote work',
+    sen_any: 'Any level', sen_junior: 'Junior', sen_mid: 'Mid', sen_senior: 'Senior', sen_lead: 'Lead',
+    apps_lead: 'You record these yourself after you apply on the listing. The site sends nothing and never claims it did.',
+    no_apps: 'Nothing recorded yet. Open any listing and tap "I applied".',
+    st_applied: 'Applied', st_interview: 'Interview', st_rejected: 'Rejected', st_offer: 'Offer',
+    apply_open: 'Apply on the listing', prep: 'Prepare my application', applied_btn: 'I applied', applied_done: 'Recorded',
+    prep_title: 'Prepare your application', prep_lead: 'Copy this into the application message, download your CV and upload it on the company site. We send nothing for you.',
+    copy: 'Copy the text', copied: 'Copied', cv_ready: 'Your CV', cv_none: 'No CV uploaded. Add one under "My profile" to download it here.',
+    cover_hi: (n) => `Hello${n ? ' ' + n : ''},`,
+    cover_body: (t, c) => `I am applying for the ${t} role${c ? ' at ' + c : ''}.`,
+    cover_close: 'My CV is attached. Thank you for your time.',
+    rev_title: 'Company reviews', rev_rating_none: 'No numeric rating is shown here, because we have not read one from a source we are allowed to use.',
+    rev_emp: 'Employee reviews', rev_cust: 'Customer reviews',
+    rev_links_note: 'These are external search links for the company on the sites people actually use. We do not claim the company has a page there.',
+    rev_none: 'This listing names no company, so there is nothing to search reviews for.',
+    rev_search: (c) => `Search "${c}"`,
+    tips_title: 'Before you lean on reviews',
+    tips: ['Read the newest first: companies change, and a 2019 review does not describe 2026.', 'Few reviews does not mean a bad employer; it may just be a small one.', 'A pile of bad reviews in one week is usually a campaign, and so is a pile of glowing ones.', 'Compare with your own role: an engineer\'s review does not describe a sales job.', 'Ask in the interview why the last person left.'],
+    why_title: 'Why this listing is here for you', why_none: 'No preferences saved yet, so listings are in their normal order.',
+    m_title: 'Job title', m_skills: 'Your skills', m_country: 'Country', m_type: 'Contract type', m_senior: 'Level', m_salary: 'Salary', m_recent: 'Recent',
+    del_account: 'Delete my account', del_account_note: 'Deletes your profile, files and applications permanently. This cannot be undone.', del_account_confirm: 'Are you sure? Everything will be deleted permanently.',
+    need_login: 'Sign in to keep preferences and applications. Saved jobs on this device work without an account.',
+    loading: 'Loading…',
+  },
+};
+const atr = (k, ...a) => { const v = (A[window.JOBS ? window.JOBS.LANG : 'ar'] || A.ar)[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); };
+const lang = () => (window.JOBS ? window.JOBS.LANG : 'ar');
+const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const esc = (s) => String(s == null ? '' : s);
+
+let sb = null, session = null, profile = null, myApps = [], myFiles = [], acctTab = 'profile';
+function client() {
+  if (!sb && window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  return sb;
+}
+function toast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text; t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.hidden = true; }, 3800);
+}
+
+/* ---------------------------------------------------------- حالة الدخول */
+async function refreshAuth() {
+  try {
+    const c = client();
+    if (!c) return;
+    const { data } = await c.auth.getSession();
+    session = data.session || null;
+    if (session) await loadAccount();
+    else { profile = null; myApps = []; myFiles = []; }
+  } catch (err) { console.warn('auth', err); }
+}
+
+async function loadAccount() {
+  const c = client(); if (!c || !session) return;
+  const uid = session.user.id;
+  const [p, a, f] = await Promise.all([
+    c.from('profiles').select('*').eq('id', uid).maybeSingle(),
+    c.from('applications').select('*').order('created_at', { ascending: false }),
+    c.storage.from(BUCKET).list(uid, { limit: 50, sortBy: { column: 'created_at', order: 'desc' } }),
+  ]);
+  profile = p.data || null;
+  myApps = a.data || [];
+  myFiles = (f.data || []).filter((x) => x.name && x.name !== '.emptyFolderPlaceholder');
+}
+
+function msg(host, text, kind) {
+  const m = h('p', 'msg ' + (kind || 'err'), text || '');
+  host.textContent = '';
+  if (text) host.appendChild(m);
+}
+
+/* ---------------------------------------------------------- شاشة الحساب */
+function accountHost() { return document.getElementById('view-account'); }
+
+function renderAccount() {
+  const host = accountHost(); if (!host) return;
+  host.textContent = '';
+  const tabBtn = document.getElementById('account-btn-label');
+  if (tabBtn) tabBtn.textContent = session ? atr('btn_in') : atr('btn');
+  if (!session) { renderAuth(host); return; }
+
+  const tabs = h('div', 'acct-tabs');
+  for (const [k, label] of [['profile', atr('tab_profile')], ['prefs', atr('tab_prefs')], ['apps', atr('tab_apps')]]) {
+    const b = h('button', k === acctTab ? 'selected' : '', label);
+    b.type = 'button';
+    b.addEventListener('click', () => { acctTab = k; renderAccount(); });
+    tabs.appendChild(b);
+  }
+  host.appendChild(tabs);
+
+  if (acctTab === 'profile') host.appendChild(profilePanel());
+  else if (acctTab === 'prefs') host.appendChild(prefsPanel());
+  else host.appendChild(appsPanel());
+
+  const out = h('div', 'actions');
+  const signout = h('button', 'btn ghost', atr('signout')); signout.type = 'button';
+  signout.addEventListener('click', async () => {
+    await client().auth.signOut();
+    session = null; profile = null; myApps = []; myFiles = [];
+    renderAccount(); if (window.JOBS) window.JOBS.render();
+  });
+  out.appendChild(signout);
+  const del = h('button', 'btn ghost', atr('del_account')); del.type = 'button';
+  del.addEventListener('click', deleteAccount);
+  out.appendChild(del);
+  host.appendChild(out);
+  host.appendChild(h('p', 'note', atr('del_account_note')));
+}
+
+function renderAuth(host) {
+  const card = h('div', 'auth-card');
+  let mode = 'in';
+  const draw = () => {
+    card.textContent = '';
+    card.appendChild(h('h2', '', mode === 'in' ? atr('sign_in_title') : atr('sign_up_title')));
+    card.appendChild(h('p', 'lead', mode === 'in' ? atr('sign_in_lead') : atr('sign_up_lead')));
+    const msgHost = h('div'); card.appendChild(msgHost);
+
+    const email = h('input'); email.type = 'email'; email.autocomplete = 'email'; email.dir = 'ltr'; email.required = true;
+    const pass = h('input'); pass.type = 'password'; pass.autocomplete = mode === 'in' ? 'current-password' : 'new-password'; pass.dir = 'ltr'; pass.required = true;
+    const f1 = h('label', 'field'); f1.append(h('span', '', atr('email')), email);
+    const f2 = h('label', 'field'); f2.append(h('span', '', atr('password')), pass);
+    if (mode === 'up') { pass.minLength = 6; f2.appendChild(h('span', 'hint', atr('err_short'))); }
+    card.append(f1, f2);
+
+    const go = h('button', 'btn accent', mode === 'in' ? atr('sign_in') : atr('sign_up'));
+    go.type = 'button'; go.style.width = '100%';
+    card.appendChild(go);
+
+    const alt = h('div', 'auth-alt');
+    if (mode === 'in') {
+      const sw = h('button', 'linkbtn', atr('no_account') + ' ' + atr('sign_up')); sw.type = 'button';
+      sw.addEventListener('click', () => { mode = 'up'; draw(); });
+      const fg = h('button', 'linkbtn', atr('forgot')); fg.type = 'button';
+      fg.addEventListener('click', async () => {
+        if (!email.value.trim()) return msg(msgHost, atr('err_email'));
+        const { error } = await client().auth.resetPasswordForEmail(email.value.trim(), { redirectTo: location.origin + location.pathname });
+        msg(msgHost, error ? atr('err_network') : atr('reset_sent'), error ? 'err' : 'ok');
+      });
+      alt.append(sw, fg);
+    } else {
+      const sw = h('button', 'linkbtn', atr('have_account') + ' ' + atr('sign_in')); sw.type = 'button';
+      sw.addEventListener('click', () => { mode = 'in'; draw(); });
+      alt.append(sw);
+    }
+    const br = h('button', 'linkbtn', atr('browse')); br.type = 'button';
+    br.addEventListener('click', () => window.JOBS && window.JOBS.switchView('jobs'));
+    alt.appendChild(br);
+    card.appendChild(alt);
+
+    go.addEventListener('click', async () => {
+      const e = email.value.trim(), p = pass.value;
+      if (!e || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return msg(msgHost, atr('err_email'));
+      if (p.length < 6) return msg(msgHost, atr('err_short'));
+      go.disabled = true;
+      const c = client();
+      const res = mode === 'in'
+        ? await c.auth.signInWithPassword({ email: e, password: p })
+        : await c.auth.signUp({ email: e, password: p });
+      go.disabled = false;
+      if (res.error) {
+        const t = res.error.message || '';
+        return msg(msgHost, /already/i.test(t) ? atr('err_taken') : (/invalid|credentials/i.test(t) ? atr('err_creds') : atr('err_network')));
+      }
+      session = res.data.session || (await c.auth.getSession()).data.session || null;
+      if (!session) return msg(msgHost, atr('reset_sent'), 'ok');
+      await loadAccount(); acctTab = 'profile'; renderAccount();
+      if (window.JOBS) window.JOBS.render();
+    });
+  };
+  draw();
+  host.appendChild(card);
+}
+
+/* ---------------------------------------------------------- الملف */
+function profilePanel() {
+  const wrap = h('div');
+  wrap.appendChild(h('p', 'note', atr('p_lead')));
+  const p = profile || {};
+  const form = h('div', 'auth-card');
+  const msgHost = h('div'); form.appendChild(msgHost);
+  const mk = (key, label, opts = {}) => {
+    const f = h('label', 'field');
+    f.appendChild(h('span', '', label));
+    const inp = opts.textarea ? h('textarea') : h('input');
+    if (!opts.textarea) inp.type = opts.type || 'text';
+    inp.value = p[key] == null ? '' : (Array.isArray(p[key]) ? p[key].join(', ') : p[key]);
+    if (opts.hint) f.appendChild(h('span', 'hint', opts.hint));
+    f.appendChild(inp);
+    return { f, inp };
+  };
+  const g1 = h('div', 'grid2');
+  const name = mk('full_name', atr('full_name')); const head = mk('headline', atr('headline'));
+  const yrs = mk('years', atr('years'), { type: 'number' });
+  g1.append(name.f, head.f);
+  form.appendChild(g1);
+  form.appendChild(yrs.f);
+  const skills = mk('skills', atr('skills'), { hint: atr('skills_hint') }); form.appendChild(skills.f);
+  const quals = mk('qualifications', atr('quals'), { textarea: true }); form.appendChild(quals.f);
+  const langs = mk('languages', atr('langs'), { hint: atr('langs_hint') }); form.appendChild(langs.f);
+  const adv = mk('advantages', atr('adv'), { textarea: true }); form.appendChild(adv.f);
+
+  const save = h('button', 'btn accent', atr('save')); save.type = 'button';
+  form.appendChild(save);
+  save.addEventListener('click', async () => {
+    save.disabled = true; save.textContent = atr('saving');
+    const row = {
+      id: session.user.id,
+      full_name: name.inp.value.trim() || null,
+      headline: head.inp.value.trim() || null,
+      years: yrs.inp.value ? Number(yrs.inp.value) : null,
+      skills: skills.inp.value.split(',').map((s) => s.trim()).filter(Boolean),
+      qualifications: quals.inp.value.trim() || null,
+      languages: langs.inp.value.split(',').map((s) => s.trim()).filter(Boolean),
+      advantages: adv.inp.value.trim() || null,
+      prefs: (profile && profile.prefs) || {},
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await client().from('profiles').upsert(row);
+    save.disabled = false; save.textContent = atr('save');
+    if (error) return msg(msgHost, atr('err_network'));
+    profile = row; msg(msgHost, atr('saved_ok'), 'ok'); toast(atr('saved_ok'));
+    if (window.JOBS) window.JOBS.render();
+  });
+  wrap.appendChild(form);
+  wrap.appendChild(docsPanel());
+  return wrap;
+}
+
+/* ---------------------------------------------------------- الملفات الخاصة */
+function docsPanel() {
+  const wrap = h('div', 'auth-card');
+  wrap.style.marginTop = '16px';
+  wrap.appendChild(h('h2', '', atr('docs_title')));
+  wrap.appendChild(h('p', 'lead', atr('docs_hint')));
+  wrap.appendChild(h('span', 'priv', '🔒 ' + atr('docs_private')));
+  const listHost = h('div'); wrap.appendChild(listHost);
+  const msgHost = h('div'); wrap.appendChild(msgHost);
+
+  const input = h('input');
+  input.type = 'file';
+  input.accept = '.pdf,.doc,.docx,image/*';
+  input.style.display = 'none';
+  const pick = h('button', 'btn line', atr('upload')); pick.type = 'button';
+  pick.addEventListener('click', () => input.click());
+  wrap.append(input, pick);
+
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { msg(msgHost, atr('err_network')); return; }
+    pick.disabled = true; pick.textContent = atr('uploading');
+    const safe = file.name.replace(/[^\w.\-]+/g, '_').slice(-60);
+    const path = `${session.user.id}/${Date.now()}-${safe}`;
+    const { error } = await client().storage.from(BUCKET).upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
+    pick.disabled = false; pick.textContent = atr('upload');
+    input.value = '';
+    if (error) { msg(msgHost, atr('err_network')); return; }
+    await loadAccount(); drawFiles(listHost, msgHost); toast(atr('saved_ok'));
+  });
+
+  drawFiles(listHost, msgHost);
+  return wrap;
+}
+
+function drawFiles(listHost, msgHost) {
+  listHost.textContent = '';
+  if (!myFiles.length) { listHost.appendChild(h('p', 'rev-none', atr('no_files'))); return; }
+  for (const f of myFiles) {
+    const row = h('div', 'file-row');
+    const nm = f.name.replace(/^\d+-/, '');
+    row.appendChild(h('span', 'fname', nm));
+    const size = f.metadata && f.metadata.size ? Math.round(f.metadata.size / 1024) + ' KB' : '';
+    row.appendChild(h('span', 'fmeta', size));
+    const sp = h('span', 'spacer'); row.appendChild(sp);
+    const dl = h('button', 'btn ghost', atr('download')); dl.type = 'button';
+    dl.addEventListener('click', async () => {
+      const { data, error } = await client().storage.from(BUCKET).createSignedUrl(`${session.user.id}/${f.name}`, 600);
+      if (error) return msg(msgHost, atr('err_network'));
+      window.open(data.signedUrl, '_blank', 'noopener');
+    });
+    const rm = h('button', 'btn ghost', atr('del')); rm.type = 'button';
+    rm.addEventListener('click', async () => {
+      if (!confirm(atr('del_confirm'))) return;
+      const { error } = await client().storage.from(BUCKET).remove([`${session.user.id}/${f.name}`]);
+      if (error) return msg(msgHost, atr('err_network'));
+      await loadAccount(); drawFiles(listHost, msgHost);
+    });
+    row.append(dl, rm);
+    listHost.appendChild(row);
+  }
+}
+
+async function deleteAccount() {
+  if (!confirm(atr('del_account_confirm'))) return;
+  const c = client();
+  for (const f of myFiles) await c.storage.from(BUCKET).remove([`${session.user.id}/${f.name}`]);
+  const { error } = await c.rpc('delete_my_account');
+  if (error) return toast(atr('err_network'));
+  await c.auth.signOut();
+  session = null; profile = null; myApps = []; myFiles = [];
+  renderAccount(); if (window.JOBS) window.JOBS.render();
+}
+
+/* ---------------------------------------------------------- التفضيلات */
+const SEN = [['', 'sen_any'], ['junior', 'sen_junior'], ['mid', 'sen_mid'], ['senior', 'sen_senior'], ['lead', 'sen_lead']];
+
+function prefsPanel() {
+  const wrap = h('div', 'auth-card');
+  wrap.appendChild(h('p', 'lead', atr('prefs_lead')));
+  const msgHost = h('div'); wrap.appendChild(msgHost);
+  const pr = (profile && profile.prefs) || {};
+
+  const roleF = h('label', 'field'); roleF.appendChild(h('span', '', atr('pr_role')));
+  const role = h('input'); role.value = pr.role || ''; roleF.appendChild(role); wrap.appendChild(roleF);
+
+  const cF = h('label', 'field'); cF.appendChild(h('span', '', atr('pr_countries')));
+  const countries = h('input'); countries.value = (pr.countries || []).join(', '); countries.dir = 'ltr';
+  cF.append(countries, h('span', 'hint', atr('pr_countries_hint'))); wrap.appendChild(cF);
+
+  const g = h('div', 'grid2');
+  const sF = h('label', 'field'); sF.appendChild(h('span', '', atr('pr_senior')));
+  const sen = h('select');
+  for (const [v, k] of SEN) { const o = h('option', '', atr(k)); o.value = v; if ((pr.seniority || '') === v) o.selected = true; sen.appendChild(o); }
+  sF.appendChild(sen); g.appendChild(sF);
+
+  const tF = h('label', 'field'); tF.appendChild(h('span', '', atr('pr_type')));
+  const type = h('select');
+  const anyT = h('option', '', atr('all_types')); anyT.value = ''; type.appendChild(anyT);
+  for (const k of ['fulltime', 'parttime', 'contract', 'temporary', 'internship']) {
+    const o = h('option', '', (window.JOBS ? (window.JOBS.LANG === 'en' ? { fulltime: 'Full-time', parttime: 'Part-time', contract: 'Contract', temporary: 'Temporary', internship: 'Internship' }[k] : { fulltime: 'دوام كامل', parttime: 'دوام جزئي', contract: 'عقد', temporary: 'مؤقت', internship: 'تدريب' }[k]) : k));
+    o.value = k; if ((pr.type || '') === k) o.selected = true; type.appendChild(o);
+  }
+  tF.appendChild(type); g.appendChild(tF);
+  wrap.appendChild(g);
+
+  const salF = h('label', 'field'); salF.appendChild(h('span', '', atr('pr_salary')));
+  const sal = h('input'); sal.type = 'number'; sal.value = pr.minSalary || ''; sal.dir = 'ltr';
+  salF.appendChild(sal); wrap.appendChild(salF);
+
+  const remF = h('label', 'field'); remF.appendChild(h('span', '', atr('pr_remote')));
+  const rem = h('input'); rem.type = 'checkbox'; rem.style.minHeight = '0'; rem.style.width = '20px'; rem.style.height = '20px';
+  rem.checked = !!pr.remote; remF.appendChild(rem); wrap.appendChild(remF);
+
+  const save = h('button', 'btn accent', atr('save')); save.type = 'button'; wrap.appendChild(save);
+  save.addEventListener('click', async () => {
+    save.disabled = true; save.textContent = atr('saving');
+    const prefs = {
+      role: role.value.trim() || null,
+      countries: countries.value.split(',').map((s) => s.trim()).filter(Boolean),
+      seniority: sen.value || null,
+      type: type.value || null,
+      minSalary: sal.value ? Number(sal.value) : null,
+      remote: rem.checked,
+    };
+    const row = { id: session.user.id, prefs, updated_at: new Date().toISOString() };
+    if (profile) Object.assign(row, {
+      full_name: profile.full_name, headline: profile.headline, years: profile.years, skills: profile.skills,
+      qualifications: profile.qualifications, languages: profile.languages, advantages: profile.advantages,
+    });
+    const { error } = await client().from('profiles').upsert(row);
+    save.disabled = false; save.textContent = atr('save');
+    if (error) return msg(msgHost, atr('err_network'));
+    profile = Object.assign({}, profile || {}, row); msg(msgHost, atr('saved_ok'), 'ok'); toast(atr('saved_ok'));
+    if (window.JOBS) window.JOBS.render();
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------- التقديمات */
+const STATUSES = () => [['applied', atr('st_applied')], ['interview', atr('st_interview')], ['offer', atr('st_offer')], ['rejected', atr('st_rejected')]];
+
+function appsPanel() {
+  const wrap = h('div');
+  wrap.appendChild(h('p', 'note', atr('apps_lead')));
+  if (!myApps.length) { wrap.appendChild(h('p', 'rev-none', atr('no_apps'))); return wrap; }
+  for (const a of myApps) {
+    const row = h('div', 'app-row');
+    const t = h('span', 't', a.title || '—'); row.appendChild(t);
+    if (a.company) row.appendChild(h('span', '', a.company));
+    const sel = h('select');
+    for (const [v, label] of STATUSES()) { const o = h('option', '', label); o.value = v; if (a.status === v) o.selected = true; sel.appendChild(o); }
+    sel.addEventListener('change', async () => {
+      const { error } = await client().from('applications').update({ status: sel.value, updated_at: new Date().toISOString() }).eq('id', a.id);
+      if (error) return toast(atr('err_network'));
+      a.status = sel.value; toast(atr('saved_ok'));
+    });
+    row.appendChild(sel);
+    if (a.url) { const l = h('a', '', atr('apply_open')); l.href = a.url; l.target = '_blank'; l.rel = 'noopener noreferrer'; row.appendChild(l); }
+    const rm = h('button', 'btn ghost', atr('del')); rm.type = 'button';
+    rm.addEventListener('click', async () => {
+      const { error } = await client().from('applications').delete().eq('id', a.id);
+      if (error) return toast(atr('err_network'));
+      myApps = myApps.filter((x) => x.id !== a.id); renderAccount();
+    });
+    row.appendChild(rm);
+    wrap.appendChild(row);
+  }
+  return wrap;
+}
+
+function appliedFor(job) { return myApps.find((a) => a.job_key === job.url) || null; }
+
+async function recordApplied(job, btn) {
+  if (!session) { toast(atr('need_login')); return; }
+  if (appliedFor(job)) { toast(atr('applied_done')); return; }
+  const { data, error } = await client().from('applications').insert({
+    user_id: session.user.id, job_key: job.url, title: job.t, company: job.c || null, url: job.url, status: 'applied',
+  }).select().maybeSingle();
+  if (error) return toast(atr('err_network'));
+  myApps.unshift(data || { job_key: job.url, title: job.t, status: 'applied' });
+  if (btn) { btn.textContent = atr('applied_done'); btn.disabled = true; }
+  toast(atr('applied_done'));
+}
+
+function coverNote(job) {
+  const p = profile || {};
+  const first = (p.full_name || '').split(' ')[0];
+  const t = (window.JOBS && window.JOBS.titleOf) ? window.JOBS.titleOf(job) : job.t;
+  return [atr('cover_hi', first), atr('cover_body', t, job.c || ''), (p.advantages || '').trim(), atr('cover_close')].filter(Boolean).join('\n\n');
+}
+
+/* ---------------------------------------------------------- المطابقة */
+function tokens(s) { return String(s || '').toLowerCase().split(/[^\p{L}\p{N}+#.]+/u).filter((w) => w.length > 2); }
+
+function scoreFor(job) {
+  const p = profile || {};
+  const pr = p.prefs || {};
+  const has = pr.role || (pr.countries || []).length || pr.seniority || pr.type || pr.minSalary || pr.remote || (p.skills || []).length;
+  if (!session || !has) return null;
+  const parts = [];
+  const add = (pts, label) => { if (pts > 0) parts.push({ pts: Math.round(pts), label }); return pts; };
+  let total = 0;
+
+  const roleT = tokens(pr.role);
+  const jobT = tokens(`${job.t} ${job.specAr || ''} ${window.JOBS ? window.JOBS.specLabel(job.specAr) : ''}`);
+  if (roleT.length) {
+    const hit = roleT.filter((w) => jobT.includes(w)).length;
+    total += add(Math.min(35, (hit / roleT.length) * 35), atr('m_title'));
+  }
+  const sk = (p.skills || []).map((s) => s.toLowerCase()).filter(Boolean);
+  if (sk.length) {
+    const hay = `${job.t} ${job.snip || ''} ${(job.reqs || []).join(' ')}`.toLowerCase();
+    const hit = sk.filter((s) => hay.includes(s)).length;
+    total += add(Math.min(30, (hit / sk.length) * 30), atr('m_skills'));
+  }
+  const prefC = (pr.countries || []).map((x) => x.trim().toLowerCase()).filter(Boolean);
+  if (prefC.length) {
+    const codes = (job.m || []).map((c) => c.toLowerCase());
+    const names = (job.m || []).map((c) => (window.JOBS ? window.JOBS.countryName(c) : c).toLowerCase());
+    const hit = prefC.some((x) => codes.includes(x) || names.some((n) => n.includes(x) || x.includes(n)));
+    total += add(hit ? 15 : 0, atr('m_country'));
+  }
+  if (pr.type) total += add(job.ct === pr.type ? 8 : 0, atr('m_type'));
+  if (pr.seniority) {
+    const t = (job.t || '').toLowerCase();
+    const map = { junior: /junior|intern|trainee|entry/, mid: /(^|\s)mid|intermediate/, senior: /senior|sr\.?/, lead: /lead|head|principal|manager|director/ };
+    const mine = map[pr.seniority];
+    const jobLevel = Object.keys(map).find((k) => map[k].test(t)) || '';
+    total += add(!jobLevel || jobLevel === pr.seniority ? 7 : 0, atr('m_senior'));
+  }
+  if (pr.minSalary && job.sal) {
+    const n = Number(String(job.sal).replace(/[^\d]/g, ''));
+    if (n) total += add(n >= pr.minSalary ? 5 : 0, atr('m_salary'));
+  }
+  if (job.posted) {
+    const age = (Date.now() - new Date(job.posted).getTime()) / 86400000;
+    total += add(age <= 14 ? 5 : 0, atr('m_recent'));
+  }
+  return { total: Math.max(0, Math.min(100, Math.round(total))), parts };
+}
+
+/* ---------------------------------------------------------- نافذة الإعلان */
+let sheetJob = null;
+
+function openJob(job) {
+  sheetJob = job;
+  const wrap = document.getElementById('sheet-wrap');
+  const sheet = document.getElementById('sheet');
+  if (!wrap || !sheet) return;
+  sheet.textContent = '';
+
+  const head = h('div', 'sheet-head');
+  const title = h('h2', '', (window.JOBS && window.JOBS.titleOf) ? window.JOBS.titleOf(job) : job.t); title.id = 'sheet-title';
+  const close = h('button', 'sheet-close', '✕'); close.type = 'button';
+  close.setAttribute('aria-label', atr('back'));
+  close.addEventListener('click', closeJob);
+  head.append(title, close);
+  sheet.appendChild(head);
+  sheet.appendChild(h('p', 'sheet-company', `${job.c || atr('no_company')} · ${window.JOBS ? window.JOBS.placeText(job) : ''}`));
+
+  const marks = h('div', 'marks');
+  if (window.JOBS && window.JOBS.badgeOk(job)) { const b = h('span', 'mark trust', window.JOBS.tr('badge_label')); marks.appendChild(b); }
+  const feed = window.JOBS ? window.JOBS.isFeed(job) : true;
+  const ats = window.JOBS && window.JOBS.isAts ? window.JOBS.isAts(job) : false;
+  marks.appendChild(h('span', 'mark ' + ((feed || ats) ? 'feed' : 'direct'),
+    window.JOBS ? window.JOBS.tr(feed ? 'src_mark_feed' : (ats ? 'src_mark_ats' : 'src_mark_direct')) : ''));
+  const sus = window.JOBS ? window.JOBS.suspicion(job) : [];
+  if (sus.length) marks.appendChild(h('span', 'mark flag', window.JOBS.tr('flag_text')));
+  const sc = scoreFor(job);
+  if (sc && sc.total >= 45) marks.appendChild(h('span', 'mark match', window.JOBS.tr('match_chip', sc.total)));
+  sheet.appendChild(marks);
+
+  if (window.JOBS && window.JOBS.badgeOk(job)) {
+    const d = h('details', 'why');
+    d.appendChild(h('summary', '', window.JOBS.tr('badge_why')));
+    d.appendChild(h('p', '', window.JOBS.tr('badge_body', window.JOBS.badgeHost(job))));
+    sheet.appendChild(d);
+  }
+  const d2 = h('details', 'why');
+  const srcName = (window.JOBS && window.JOBS.DATA && window.JOBS.DATA.labels[job.src]) || job.src || '';
+  d2.appendChild(h('summary', '', window.JOBS ? window.JOBS.tr('source', srcName) : srcName));
+  d2.appendChild(h('p', '', window.JOBS ? window.JOBS.tr('src_mark_body', srcName) : ''));
+  sheet.appendChild(d2);
+  if (sus.length) {
+    const d3 = h('details', 'why');
+    d3.appendChild(h('summary', '', window.JOBS.tr('flag_text')));
+    d3.appendChild(h('p', '', window.JOBS.tr('flag_body', sus.join(window.JOBS.tr('sep')))));
+    sheet.appendChild(d3);
+  }
+  if (sc && sc.parts.length) {
+    const d4 = h('details', 'why');
+    d4.appendChild(h('summary', '', atr('why_title')));
+    d4.appendChild(h('p', '', sc.parts.map((x) => `${x.label} (+${x.pts})`).join(' · ')));
+    sheet.appendChild(d4);
+  }
+
+  const fields = h('dl', 'fields');
+  const row = (k, v) => {
+    if (!v) return;
+    const d = h('div');
+    const dd = h('dd');
+    if (window.JOBS && window.JOBS.numNode) dd.appendChild(window.JOBS.numNode(v)); else dd.textContent = v;
+    d.append(h('dt', '', k), dd);
+    fields.appendChild(d);
+  };
+  row(window.JOBS ? window.JOBS.tr('f_loc') : 'Location', window.JOBS ? window.JOBS.placeText(job) : '');
+  const CTX = lang() === 'en'
+    ? { fulltime: 'Full-time', parttime: 'Part-time', contract: 'Contract', temporary: 'Temporary', internship: 'Internship' }
+    : { fulltime: 'دوام كامل', parttime: 'دوام جزئي', contract: 'عقد', temporary: 'مؤقت', internship: 'تدريب' };
+  row(window.JOBS ? window.JOBS.tr('f_type') : 'Type', job.ct ? (CTX[job.ct] || job.ct) : '');
+  row(window.JOBS ? window.JOBS.tr('f_sal') : 'Salary', job.sal || '');
+  row(window.JOBS ? window.JOBS.tr('f_dl') : 'Deadline', job.dl ? (window.JOBS ? window.JOBS.fmtDate(job.dl) : '') : '');
+  row(window.JOBS ? window.JOBS.tr('f_hrs') : 'Hours', job.hrs || '');
+  sheet.appendChild(fields);
+
+  const acts = h('div', 'sheet-actions');
+  const apply = h('a', 'btn accent', atr('apply_open')); apply.href = job.url; apply.target = '_blank'; apply.rel = 'noopener noreferrer';
+  acts.appendChild(apply);
+  const prep = h('button', 'btn line', atr('prep')); prep.type = 'button';
+  acts.appendChild(prep);
+  const done = h('button', 'btn line', appliedFor(job) ? atr('applied_done') : atr('applied_btn'));
+  done.type = 'button'; done.disabled = !!appliedFor(job);
+  done.addEventListener('click', () => recordApplied(job, done));
+  acts.appendChild(done);
+  sheet.appendChild(acts);
+
+  const prepHost = h('div'); prepHost.hidden = true; sheet.appendChild(prepHost);
+  prep.addEventListener('click', () => { prepHost.hidden = !prepHost.hidden; if (!prepHost.hidden) drawPrep(prepHost, job); });
+
+  if (job.reqs && job.reqs.length) {
+    sheet.appendChild(h('h3', '', window.JOBS ? window.JOBS.tr('reqs') : ''));
+    const ul = h('ul', 'tips'); ul.dir = 'ltr'; ul.lang = 'en';
+    for (const r of job.reqs) ul.appendChild(h('li', '', r));
+    sheet.appendChild(ul);
+  } else if (job.snip) {
+    const p = h('p', 'snip', job.snip); p.dir = 'auto'; sheet.appendChild(p);
+  }
+
+  sheet.appendChild(reviewsBlock(job));
+
+  wrap.hidden = false;
+  document.body.style.overflow = 'hidden';
+  close.focus();
+  if (location.hash.indexOf('job=') < 0) history.replaceState(null, '', location.pathname + location.search + '#job=' + encodeURIComponent(job.url));
+}
+
+function closeJob() {
+  const wrap = document.getElementById('sheet-wrap');
+  if (wrap) wrap.hidden = true;
+  document.body.style.overflow = '';
+  sheetJob = null;
+  if (location.hash.indexOf('job=') >= 0) history.replaceState(null, '', location.pathname + location.search);
+}
+
+function drawPrep(host, job) {
+  host.textContent = '';
+  const card = h('div', 'auth-card'); card.style.maxWidth = 'none'; card.style.marginTop = '10px';
+  card.appendChild(h('h2', '', atr('prep_title')));
+  card.appendChild(h('p', 'lead', atr('prep_lead')));
+  const ta = h('textarea'); ta.value = coverNote(job); ta.dir = 'auto'; ta.style.width = '100%'; ta.style.minHeight = '150px';
+  ta.style.padding = '10px 12px'; ta.style.border = '1px solid var(--line-2)'; ta.style.borderRadius = '10px'; ta.style.fontSize = '15px'; ta.style.lineHeight = '1.7';
+  card.appendChild(ta);
+  const cp = h('button', 'btn line', atr('copy')); cp.type = 'button';
+  cp.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(ta.value); cp.textContent = atr('copied'); }
+    catch { ta.select(); document.execCommand('copy'); cp.textContent = atr('copied'); }
+  });
+  card.appendChild(cp);
+  const cv = myFiles[0];
+  if (cv) {
+    const b = h('button', 'btn line', atr('cv_ready') + ': ' + cv.name.replace(/^\d+-/, '')); b.type = 'button';
+    b.style.marginInlineStart = '8px';
+    b.addEventListener('click', async () => {
+      const { data, error } = await client().storage.from(BUCKET).createSignedUrl(`${session.user.id}/${cv.name}`, 600);
+      if (!error) window.open(data.signedUrl, '_blank', 'noopener');
+    });
+    card.appendChild(b);
+  } else {
+    card.appendChild(h('p', 'note', atr('cv_none')));
+  }
+  host.appendChild(card);
+}
+
+/* ---------------------------------------------------------- التقييمات */
+function reviewsBlock(job) {
+  const wrap = h('div');
+  wrap.appendChild(h('h3', '', atr('rev_title')));
+  wrap.appendChild(h('p', 'rev-none', atr('rev_rating_none')));
+  const c = (job.c || '').trim();
+  if (!c) { wrap.appendChild(h('p', 'rev-none', atr('rev_none'))); return wrap; }
+  const q = encodeURIComponent(c);
+  const links = [
+    ['emp', 'Indeed', `https://www.indeed.com/companies/search?q=${q}`],
+    ['emp', 'Glassdoor', `https://www.google.com/search?q=site%3Aglassdoor.com+${q}+reviews`],
+    ['cust', 'Trustpilot', `https://www.trustpilot.com/search?query=${q}`],
+    ['cust', 'Google', `https://www.google.com/search?q=${q}+reviews`],
+  ];
+  const ul = h('ul', 'rev-links');
+  for (const [kind, name, href] of links) {
+    const li = h('li');
+    li.appendChild(h('span', 'rev-kind', kind === 'emp' ? atr('rev_emp') : atr('rev_cust')));
+    const a = h('a', '', name + ' — ' + atr('rev_search', c));
+    a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    li.appendChild(a);
+    ul.appendChild(li);
+  }
+  wrap.appendChild(ul);
+  wrap.appendChild(h('p', 'note', atr('rev_links_note')));
+  wrap.appendChild(h('h3', '', atr('tips_title')));
+  const tips = h('ul', 'tips');
+  for (const t of atr('tips')) tips.appendChild(h('li', '', t));
+  wrap.appendChild(tips);
+  return wrap;
+}
+
+/* ---------------------------------------------------------- الربط والتشغيل */
+function openFromHash() {
+  const m = location.hash.match(/job=([^&]+)/);
+  if (!m || !window.JOBS || !window.JOBS.DATA) return false;
+  let url = '';
+  try { url = decodeURIComponent(m[1]); } catch { return false; }
+  const job = window.JOBS.DATA.jobs.find((j) => j.url === url);
+  if (!job) return false;
+  openJob(job);
+  return true;
+}
+
+window.ACC = { openJob, closeJob, scoreFor, get session() { return session; } };
+
+function bootAccount() {
+  const btn = document.getElementById('account-btn');
+  if (btn) btn.addEventListener('click', () => {
+    renderAccount();
+    if (window.JOBS) window.JOBS.switchView('account');
+    window.scrollTo({ top: 0 });
+  });
+  const langBtn = document.getElementById('lang-btn');
+  if (langBtn) langBtn.addEventListener('click', () => {
+    renderAccount();
+    if (sheetJob) openJob(sheetJob);
+    if (location.hash.indexOf('job=') < 0 && sheetJob) { /* يبقى مفتوحاً */ }
+  });
+  const wrap = document.getElementById('sheet-wrap');
+  if (wrap) wrap.addEventListener('click', (e) => { if (e.target === wrap) closeJob(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetJob) closeJob(); });
+  window.addEventListener('hashchange', () => { if (!openFromHash() && !location.hash) closeJob(); });
+
+  refreshAuth().then(() => {
+    renderAccount();
+    if (window.JOBS) window.JOBS.render();
+    if (!openFromHash()) {
+      let tries = 0;
+      const t = setInterval(() => {
+        tries += 1;
+        if (openFromHash() || tries > 40) clearInterval(t);
+      }, 250);
+    }
+  });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAccount);
+else bootAccount();
