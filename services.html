@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title data-i18n="svc_title">خدمات للباحثين عن شغل</title>
+<meta name="description" content="تجهيز السيرة الذاتية وموقع بسيط، بالطلب. لا بوابة دفع في الموقع، والسعر بالطلب." />
+<link rel="icon" href="brand/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="brand/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png" />
+<link rel="preload" href="brand/fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="brand/fonts/plex-lat-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-title-key="svc_title">
+<main class="page">
+  <nav class="topbar">
+    <span class="brand"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span data-i18n="brand">وظائف</span></span>
+    <button class="btn chip" id="lang-btn" type="button" aria-label="Language / اللغة">EN</button>
+    <a class="btn chip" id="back-btn" href="index.html" data-i18n="back">رجوع للوظائف</a>
+  </nav>
+
+  <header class="head">
+    <h1 data-i18n="svc_h1">سيرتك أو موقعك، جاهز للتقديم</h1>
+    <p class="intro" data-i18n="svc_intro">خدمتان بالطلب. نعمل عليهما ونسلّمك الناتج لتراجعه قبل أي استخدام. لا بوابة دفع في الموقع، والسعر بالطلب.</p>
+    <p class="count"><a href="tools.html" data-i18n="tools_link">جرّب الأدوات المجانية أولاً</a></p>
+  </header>
+
+  <section class="block">
+    <div class="svc-grid">
+      <article class="svc-card">
+        <span class="price"><span data-i18n="price_label">السعر</span>: <span data-i18n="price_value">بالطلب</span></span>
+        <h2 data-i18n="svc_s1">تجهيز السيرة الذاتية</h2>
+        <p data-i18n="svc_s1_body">نقرأ سيرتك ونعيد ترتيبها لتُقرأ بسرعة: أقسام قياسية، مهام مختصرة تبدأ بفعل، ومطابقة كلمات الإعلان الذي تقدّم عليه.</p>
+        <ul class="tips">
+          <li data-i18n="svc_s1_i1">فحص السيرة بثمانية معايير، نفس الفحص الموجود في صفحة الأدوات</li>
+          <li data-i18n="svc_s1_i2">إعادة ترتيب الأقسام وصياغة المهام في سطر أو سطرين</li>
+          <li data-i18n="svc_s1_i3">مطابقة كلمات إعلان وظيفة واحد تحدده أنت</li>
+          <li data-i18n="svc_s1_i4">نسخة معدّلة جاهزة للإرسال، ونسخة PDF</li>
+        </ul>
+        <p class="note" data-i18n="svc_s1_note">لا نضيف خبرة أو شهادة أو مهارة لم تكتبها. أي معلومة ناقصة نسألك عنها قبل العمل.</p>
+      </article>
+
+      <article class="svc-card">
+        <span class="price"><span data-i18n="price_label">السعر</span>: <span data-i18n="price_value">بالطلب</span></span>
+        <h2 data-i18n="svc_s2">موقع بسيط</h2>
+        <p data-i18n="svc_s2_body">صفحة واحدة تعرّف بك أو بمشروعك: من أنت، ما تقدمه، ووسيلة تواصل واضحة.</p>
+        <ul class="tips">
+          <li data-i18n="svc_s2_i1">صفحة واحدة بالعربية أو الإنجليزية</li>
+          <li data-i18n="svc_s2_i2">تعمل على الموبايل</li>
+          <li data-i18n="svc_s2_i3">تُنشر على رابط ثابت</li>
+          <li data-i18n="svc_s2_i4">نرسل لك الرابط لتراجعه قبل النشر</li>
+        </ul>
+        <p class="note" data-i18n="svc_s2_note">بدون بوابة دفع وبدون حساب عندنا: الموقع يعرض معلوماتك ووسيلة تواصل فقط.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="req-card">
+      <h2 data-i18n="svc_form_title">اطلب الخدمة</h2>
+      <p class="lead" data-i18n="svc_form_lead">اكتب طلبك ثم اضغط الزر: تفتح رسالة في بريدك جاهزة للإرسال. نحن لا نرسل شيئاً عنك، ولا نطلب دفعاً من الموقع.</p>
+      <form data-request="services" novalidate>
+        <div class="grid2">
+          <label class="field"><span data-i18n="f_name">اسمك</span><input name="name" autocomplete="name" required /></label>
+          <label class="field"><span data-i18n="f_contact">بريدك أو رقم واتساب</span><input name="contact" autocomplete="email" dir="auto" required /></label>
+        </div>
+        <label class="field"><span data-i18n="f_service">الخدمة</span>
+          <select name="service">
+            <option value="cv" data-i18n="svc_opt1">تجهيز السيرة الذاتية</option>
+            <option value="site" data-i18n="svc_opt2">موقع بسيط</option>
+            <option value="unsure" data-i18n="svc_opt3">لست متأكداً بعد</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="f_details">تفاصيل قصيرة</span><textarea name="details" rows="4"></textarea></label>
+        <p class="msg err" id="req-msg" hidden></p>
+        <div class="actions">
+          <button class="btn accent" type="submit" data-i18n="send">افتح رسالة الطلب</button>
+          <button class="btn line" type="button" id="req-copy" data-i18n="copy">انسخ نص الطلب</button>
+        </div>
+        <p class="note" data-i18n="mail_fail">لو ما فتحش بريدك، انسخ النص من المربع وأرسله إلى العنوان المكتوب في الرسالة.</p>
+      </form>
+      <label class="field" id="req-out" hidden><span data-i18n="req_out">نص الطلب</span><textarea id="req-text" rows="6" readonly></textarea></label>
+      <p class="note" data-i18n="svc_reply">نرد على وسيلة التواصل التي تكتبها.</p>
+    </div>
+  </section>
+
+  <footer class="closing" data-i18n="foot">الصفحة لا ترسل شيئاً عنك: زر الطلب يفتح رسالة في بريدك جاهزة للإرسال.</footer>
+</main>
+<script src="monetize.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>
