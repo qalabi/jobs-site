@@ -45,8 +45,9 @@ const PROVIDERS = [
 
 const P = {
   ar: {
-    title: 'دليل الخدمات: عمال ومهنيون',
-    nav: 'دليل الخدمات',
+    title: 'الحرفيون — دليل الخدمات: عمال ومهنيون',
+    nav: 'الحرفيون',
+    back_dir: 'رجوع للدليل',
     back: 'رجوع للوظائف',
     h1: 'دليل الخدمات',
     intro: 'سباك، كهربائي، عامل نظافة، نجار، أو أي عامل خدمة: هنا يعرض كل واحد خدماته وسعره وطريقة الوصول إليه، وأنت تختار وتتواصل معه مباشرة. الموقع لا ينسّق ولا يستلم أي مبلغ.',
@@ -62,6 +63,9 @@ const P = {
     open: 'افتح الملف',
     services: 'الخدمات',
     name_label: 'الاسم',
+    details_title: 'بيانات الملف',
+    city_label: 'المدينة',
+    area_label: 'الحي',
     name_sample: 'اسم صاحب الخدمة (مثال)',
     trade: 'الخدمة',
     city: 'المدينة أو الحي',
@@ -94,8 +98,9 @@ const P = {
     email_subject: 'طلب نشر خدمة'
   },
   en: {
-    title: 'Service directory: tradespeople and workers',
-    nav: 'Service directory',
+    title: 'Tradespeople — service directory',
+    nav: 'Tradespeople',
+    back_dir: 'Back to the directory',
     back: 'Back to jobs',
     h1: 'Service directory',
     intro: 'A plumber, electrician, cleaner, carpenter or any service worker lists what they do, their rate and how to reach them. You pick and contact them directly. The site takes no cut and no payment.',
@@ -111,6 +116,9 @@ const P = {
     open: 'Open profile',
     services: 'Services',
     name_label: 'Name',
+    details_title: 'Profile details',
+    city_label: 'City',
+    area_label: 'Area',
     name_sample: 'Provider name (sample)',
     trade: 'Service',
     city: 'City or area',
@@ -167,6 +175,7 @@ function renderList(root) {
   root.appendChild(mk('p', 'callout warn', pt('sample_banner')));
 
   const filters = mk('section', 'block');
+  const panel = mk('div', 'prov-panel');
   const tradeWrap = mk('div', 'filter');
   tradeWrap.appendChild(mk('span', 'filter-label', pt('filter_trade')));
   const tradeChips = mk('div', 'chips');
@@ -203,7 +212,8 @@ function renderList(root) {
   q.autocomplete = 'off';
   q.addEventListener('input', () => { pstate.q = q.value; drawGrid(); });
   search.appendChild(q);
-  filters.appendChild(search);
+  panel.appendChild(search);
+  filters.appendChild(panel);
   root.appendChild(filters);
 
   const results = mk('section', 'block');
@@ -353,46 +363,72 @@ function registerBlock() {
 function renderProfile(root, id) {
   root.textContent = '';
   const p = PROVIDERS.find((x) => x.id === id);
+
   const head = mk('header', 'head');
   head.appendChild(mk('h1', '', p ? `${nameOf(tradeOf(p.trade))} — ${nameOf(p.area)}` : pt('h1')));
+  if (p) head.appendChild(mk('p', 'count', `${nameOf(tradeOf(p.trade))} · ${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
   root.appendChild(head);
+
   if (!p) {
     const box = mk('div', 'callout warn');
     box.appendChild(mk('p', '', pt('none')));
-    const back = mk('a', 'btn line', pt('nav'));
+    const back = mk('a', 'btn line', pt('back_dir'));
     back.href = 'providers.html';
     box.appendChild(back);
     root.appendChild(box);
     return;
   }
+
   root.appendChild(mk('p', 'callout warn', pt('profile_note')));
 
-  const card = mk('div', 'req-card prov-profile');
-  const top = mk('div', 'prov-top');
-  top.appendChild(mk('span', 'prov-badge', pt('sample_badge')));
-  top.appendChild(mk('h2', '', nameOf(tradeOf(p.trade))));
-  card.appendChild(top);
-
-  const dl = mk('dl', 'fields');
-  const row = (k, node) => { const d = mk('div'); d.appendChild(mk('dt', '', k)); const dd = mk('dd'); dd.appendChild(node); d.appendChild(dd); dl.appendChild(d); };
-  row(pt('name_label'), mk('span', '', pt('name_sample')));
-  row(pt('city'), mk('span', '', `${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
-  const chips = mk('div', 'chips');
-  for (const s of (p.services[LANG] || p.services.ar)) chips.appendChild(mk('span', 'chip', s));
-  row(pt('services'), chips);
-  row(pt('price'), mk('span', '', `${money(p.price)} ${pt('per_hour')}`));
-  row(pt('site'), p.site ? mk('span', '', p.site) : mk('span', '', pt('no_site')));
-  row(pt('contact'), mk('span', '', pt('contact_sample')));
-  card.appendChild(dl);
-
+  const hero = mk('div', 'prov-hero');
+  const main = mk('div', 'prov-hero-main');
+  main.appendChild(mk('span', 'prov-badge', pt('sample_badge')));
+  main.appendChild(mk('h2', '', nameOf(tradeOf(p.trade))));
+  main.appendChild(mk('p', 'prov-meta', `${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
+  const side = mk('div', 'prov-hero-side');
+  const price = mk('div', 'prov-price-big');
+  price.appendChild(mk('strong', '', money(p.price)));
+  price.appendChild(mk('span', '', pt('per_hour')));
+  side.appendChild(price);
   const cta = mk('a', 'btn accent', pt('profile_cta'));
   cta.href = 'providers.html#register';
-  card.appendChild(cta);
-  root.appendChild(card);
+  side.appendChild(cta);
+  hero.append(main, side);
+  root.appendChild(hero);
 
-  const back = mk('a', 'btn ghost', pt('nav'));
+  const factsSec = mk('section', 'block');
+  factsSec.appendChild(mk('h2', 'block-label', pt('details_title')));
+  const facts = mk('div', 'prov-facts');
+  const fact = (k, v) => {
+    const d = mk('div', 'pfact');
+    d.appendChild(mk('span', 'pfact-k', k));
+    const val = mk('span', 'pfact-v');
+    if (v && typeof v === 'object' && v.nodeType) val.appendChild(v); else val.textContent = v;
+    d.appendChild(val);
+    facts.appendChild(d);
+  };
+  fact(pt('name_label'), pt('name_sample'));
+  fact(pt('city_label'), nameOf(cityOf(p.city)));
+  fact(pt('area_label'), nameOf(p.area));
+  fact(pt('price'), `${money(p.price)} ${pt('per_hour')}`);
+  fact(pt('site'), p.site || pt('no_site'));
+  fact(pt('contact'), pt('contact_sample'));
+  factsSec.appendChild(facts);
+  root.appendChild(factsSec);
+
+  const svcSec = mk('section', 'block');
+  svcSec.appendChild(mk('h2', 'block-label', pt('services')));
+  const chips = mk('div', 'chips prov-chips');
+  for (const sv of (p.services[LANG] || p.services.ar)) chips.appendChild(mk('span', 'chip', sv));
+  svcSec.appendChild(chips);
+  root.appendChild(svcSec);
+
+  const actions = mk('div', 'prov-actions');
+  const back = mk('a', 'btn ghost', pt('back_dir'));
   back.href = 'providers.html';
-  root.appendChild(back);
+  actions.appendChild(back);
+  root.appendChild(actions);
 }
 
 function render() {
