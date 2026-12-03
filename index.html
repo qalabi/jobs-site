@@ -23,11 +23,11 @@
     <button class="btn chip" id="country-btn" type="button" hidden></button>
     <button class="btn chip" id="account-btn" type="button" aria-label="Account / الحساب"><span id="account-btn-label">الحساب</span></button>
     <button class="btn chip" id="seekers-btn" type="button" data-i18n="seekers_btn">للباحثين عن شغل</button>
-    <a class="btn chip" id="prov-btn" href="providers.html" data-i18n="prov_nav">دليل الخدمات</a>
     <a class="btn chip" id="tools-btn" href="tools.html" data-i18n="tools_btn">أدوات مجانية</a>
     <a class="btn chip" id="post-btn" href="post.html" data-i18n="post_btn">انشر وظيفة</a>
     <div class="tabs" role="tablist">
       <button class="tab selected" id="tab-jobs" type="button" role="tab" aria-selected="true" data-i18n="tab_jobs">الوظائف</button>
+      <a class="tab" id="prov-tab" href="providers.html" role="tab" aria-selected="false" data-i18n="prov_nav">الحرفيون</a>
       <button class="tab" id="tab-saved" type="button" role="tab" aria-selected="false">
         <span data-i18n="tab_saved">محفوظاتي</span> <span class="badge" id="saved-count">0</span>
       </button>
@@ -64,6 +64,15 @@
         </label>
       </div>
       <div class="filter">
+        <span class="filter-label" data-i18n="remote_label">العمل عن بُعد</span>
+        <div class="chips" id="remote-chips"></div>
+      </div>
+      <div class="filter">
+        <span class="filter-label" data-i18n="level_label">مستوى الخبرة</span>
+        <div class="chips" id="level-chips"></div>
+        <p class="filter-note" data-i18n="level_note">المستوى مقروء من عنوان الإعلان نفسه: تدريب، مبتدئ، خبير. وما لا يقوله العنوان لا نخمّنه.</p>
+      </div>
+      <div class="filter">
         <span class="filter-label" data-i18n="type_label">نوع العقد</span>
         <div class="chips" id="type-chips"></div>
       </div>
@@ -77,8 +86,27 @@
       </div>
     </section>
 
+    <section class="block" id="sec-dollar" hidden>
+      <div class="sec-head">
+        <h2 class="block-label" data-i18n="dollar_title">وظائف عن بُعد بالدولار</h2>
+        <button class="btn ghost chip" id="dollar-all" type="button"></button>
+      </div>
+      <p class="count" id="dollar-note"></p>
+      <div class="list" id="dollar-list"></div>
+    </section>
+
+    <section class="block" id="sec-visa" hidden>
+      <div class="sec-head">
+        <h2 class="block-label" data-i18n="visa_title">وظائف تذكر رعاية التأشيرة</h2>
+        <button class="btn ghost chip" id="visa-all" type="button"></button>
+      </div>
+      <p class="count" id="visa-note"></p>
+      <div class="list" id="visa-list"></div>
+    </section>
+
     <section class="block">
       <h2 class="block-label" data-i18n="results">النتائج</h2>
+      <div class="chips" id="special-bar" hidden></div>
       <p class="count" id="count"></p>
       <p class="callout warn" id="coverage-note" hidden></p>
       <div class="list" id="list"></div>
@@ -86,6 +114,32 @@
         <button class="btn secondary" id="more" hidden></button>
         <button class="btn ghost" id="reset" hidden data-i18n="reset">إعادة ضبط التصفية</button>
       </div>
+    </section>
+
+    <section class="block" id="alerts">
+      <div class="sec-head">
+        <h2 class="block-label" data-i18n="alerts_title">تنبيهاتي (في هذا المتصفح)</h2>
+        <span class="count" id="alerts-new" hidden></span>
+      </div>
+      <p class="filter-note" data-i18n="alerts_note">التنبيهات محفوظة في هذا المتصفح فقط: نقارنها بالإعلانات عند كل زيارة ونخبرك بالجديد. لا بريد، ولا رسائل، ولا نطلب رقمك.</p>
+      <p class="callout warn" id="alerts-warn" hidden></p>
+      <div class="alert-form">
+        <label class="search">
+          <span data-i18n="alert_q">كلمة في الوظيفة</span>
+          <input id="alert-q" type="search" data-i18n-ph="alert_q_ph" placeholder="مثال: accountant، nurse" autocomplete="off" />
+        </label>
+        <label class="search">
+          <span data-i18n="alert_country">الدولة</span>
+          <select id="alert-country"></select>
+        </label>
+        <label class="search">
+          <span data-i18n="alert_spec">التخصص</span>
+          <select id="alert-spec"></select>
+        </label>
+        <label class="check"><input id="alert-remote" type="checkbox" /><span data-i18n="alert_remote">عن بُعد فقط</span></label>
+        <button class="btn accent" id="alert-add" type="button" data-i18n="alert_add">أضف تنبيهاً</button>
+      </div>
+      <div class="alert-list" id="alert-list"></div>
     </section>
   </div>
 
@@ -114,9 +168,18 @@
   <!-- AdSense: مطفأ. لا يُحمّل أي سكربت من جوجل حتى يُشغّل في monetize.js بحساب صاحب الموقع. -->
   <div class="ad-slot" id="ad-slot" hidden aria-hidden="true"></div>
 
+  <section class="block" id="places">
+    <h2 class="block-label" data-i18n="places_title">صفحات الدول والتخصصات</h2>
+    <p class="filter-note" data-i18n="places_note">لكل دولة صفحتها، ولكل تخصص صفحته: نفس الإعلانات، بروابطها الأصلية، في صفحة مستقلة تُشارَك بسهولة.</p>
+    <p class="filter-label" data-i18n="places_countries">صفحات الدول</p>
+    <div class="chips" id="country-links"></div>
+    <p class="filter-label" data-i18n="places_specs">صفحات التخصصات</p>
+    <div class="chips" id="spec-links"></div>
+  </section>
+
   <nav class="foot-links">
     <a href="services.html" data-i18n="svc_link">خدماتنا</a>
-    <a href="providers.html" data-i18n="prov_nav">دليل الخدمات</a>
+    <a href="providers.html" data-i18n="prov_nav">الحرفيون</a>
     <a href="promote.html" data-i18n="promote_link">روّج إعلانك</a>
     <a href="tools.html" data-i18n="tools_btn">أدوات مجانية</a>
   </nav>
@@ -130,5 +193,6 @@
 <script src="supabase.min.js"></script>
 <script src="app.js"></script>
 <script src="account.js"></script>
+<script src="features.js"></script>
 </body>
 </html>
