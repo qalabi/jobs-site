@@ -25,7 +25,17 @@ const I18N = {
     match_why: (w) => `كلمات من سيرتك: ${w}`,
     match_why_parts: (w) => `عوامل أخرى: ${w}`,
     tools_btn: 'أدوات مجانية',
-    svc_link: 'خدماتنا', promote_link: 'روّج إعلانك', prov_nav: 'دليل الخدمات', post_btn: 'انشر وظيفة', aff_mark: 'رابط شريك', aff_note: 'هذا الرابط عبر شريك، ولا يغيّر شيئاً في الإعلان.',
+    remote_label: 'العمل عن بُعد', level_label: 'مستوى الخبرة',
+    level_note: 'المستوى مقروء من عنوان الإعلان نفسه: تدريب، مبتدئ، خبير. وما لا يقوله العنوان لا نخمّنه.',
+    dollar_title: 'وظائف عن بُعد بالدولار', visa_title: 'إعلانات تذكر التأشيرة',
+    alerts_title: 'تنبيهاتي (في هذا المتصفح)',
+    alerts_note: 'التنبيهات محفوظة في هذا المتصفح فقط: نقارنها بالإعلانات عند كل زيارة ونخبرك بالجديد. لا بريد، ولا رسائل، ولا نطلب رقمك.',
+    alert_q: 'كلمة في الوظيفة', alert_q_ph: 'مثال: accountant، nurse', alert_country: 'الدولة', alert_spec: 'التخصص',
+    alert_remote: 'عن بُعد فقط', alert_add: 'أضف تنبيهاً',
+    places_title: 'صفحات الدول والتخصصات',
+    places_note: 'لكل دولة صفحتها، ولكل تخصص صفحته: نفس الإعلانات، بروابطها الأصلية، في صفحة مستقلة تُشارَك بسهولة.',
+    places_countries: 'صفحات الدول', places_specs: 'صفحات التخصصات',
+    svc_link: 'خدماتنا', promote_link: 'روّج إعلانك', prov_nav: 'الحرفيون', post_btn: 'انشر وظيفة', aff_mark: 'رابط شريك', aff_note: 'هذا الرابط عبر شريك، ولا يغيّر شيئاً في الإعلان.',
     lang_btn: 'EN', seekers_btn: 'للباحثين عن شغل', match_label: 'مطابقة ملفك',
     match_filter: (n) => `وظائف تناسبك (${n})`,
     match_none: '<strong>لا شيء يطابق ملفك الآن</strong><p>ما فيه إعلان في هذه الدولة يطابق وظيفتك أو تخصصك في الوقت الحالي. جرّب دولة أخرى، أو أطفئ «وظائف تناسبك» لتشوف كل الإعلانات.</p>',
@@ -77,7 +87,17 @@ const I18N = {
     match_why: (w) => `Words from your CV: ${w}`,
     match_why_parts: (w) => `Other factors: ${w}`,
     tools_btn: 'Free tools',
-    svc_link: 'Our services', promote_link: 'Promote a job', prov_nav: 'Service directory', post_btn: 'Post a job', aff_mark: 'Partner link', aff_note: 'This link goes through a partner; the listing itself is unchanged.',
+    remote_label: 'Remote work', level_label: 'Experience level',
+    level_note: 'The level is read from the job title itself: internship, junior, senior. What the title does not say, we do not guess.',
+    dollar_title: 'Remote jobs paid in dollars', visa_title: 'Listings that mention a visa',
+    alerts_title: 'My alerts (in this browser)',
+    alerts_note: 'Alerts stay in this browser: we compare them with the listings on each visit and tell you what is new. No email, no messages, no phone number.',
+    alert_q: 'Keyword', alert_q_ph: 'e.g. accountant, nurse', alert_country: 'Country', alert_spec: 'Specialty',
+    alert_remote: 'Remote only', alert_add: 'Add alert',
+    places_title: 'Country and specialty pages',
+    places_note: 'Every country and every specialty has its own page: the same listings, with their original links, easy to share.',
+    places_countries: 'Country pages', places_specs: 'Specialty pages',
+    svc_link: 'Our services', promote_link: 'Promote a job', prov_nav: 'Tradespeople', post_btn: 'Post a job', aff_mark: 'Partner link', aff_note: 'This link goes through a partner; the listing itself is unchanged.',
     lang_btn: 'عربي', seekers_btn: 'For job seekers', match_label: 'Match my profile',
     match_filter: (n) => `Jobs that fit me (${n})`,
     match_none: '<strong>Nothing matches your profile right now</strong><p>No listing in this country fits your role or field at the moment. Try another country, or switch off "Jobs that fit me" to see every listing.</p>',
@@ -185,7 +205,7 @@ const el = (id) => document.getElementById(id);
 const num = (n) => n.toLocaleString('en-US');
 
 let DATA = null;
-const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs', match: false };
+const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs', match: false, remote: false, level: '', special: '' };
 
 function loadCountry() {
   try { return localStorage.getItem(COUNTRY_KEY); } catch { return null; }
@@ -248,6 +268,8 @@ function toggleSaved(job) {
   if (i >= 0) SAVED.splice(i, 1);
   else SAVED.unshift({ ...job, savedAt: new Date().toISOString() });
   persistSaved();
+  renderSavedCount();
+  if (window.FEAT) window.FEAT.savedToast(job, i < 0);
   render();
 }
 
@@ -344,6 +366,29 @@ function renderChips(host, items, value, initial, onPick, which) {
   }
 }
 
+/* مستوى الخبرة مقروء من عنوان الإعلان نفسه، لا تخميناً. */
+const LEVEL_RE = {
+  intern: /(^|[^\p{L}])(intern|internship|trainee|متدرب|تدريب)([^\p{L}]|$)/iu,
+  junior: /(^|[^\p{L}])(junior|jr\.?|entry|graduate|مبتدئ)([^\p{L}]|$)/iu,
+  senior: /(^|[^\p{L}])(senior|sr\.?|lead|principal|head|chief|director|manager|خبير|مدير|أول)([^\p{L}]|$)/iu,
+};
+function levelOf(job) {
+  const t = job.t || '';
+  if (LEVEL_RE.intern.test(t)) return 'intern';
+  if (LEVEL_RE.junior.test(t)) return 'junior';
+  if (LEVEL_RE.senior.test(t)) return 'senior';
+  return '';
+}
+/* عمل عن بُعد وراتب مذكور بالدولار في نص الإعلان نفسه. */
+function isDollar(job) {
+  return !!job.r && !!job.salq && /(\$|\bUSD\b)/i.test(String(job.sal || ''));
+}
+/* الإعلان يذكر رعاية التأشيرة في وصفه أو متطلباته. لا نستنتجها من غيابها. */
+const VISA_RE = /\bvisas?\b|work permit|sponsorship|sponsor(s|ed|ing)? (a )?visa|تأشيرة|كفالة/i;
+function isVisa(job) {
+  return VISA_RE.test(`${job.snip || ''} ${(job.reqs || []).join(' ')}`);
+}
+
 function filtered() {
   const q = state.query.trim().toLowerCase();
   const l = state.loc.trim().toLowerCase();
@@ -351,6 +396,10 @@ function filtered() {
     if (state.match && window.ACC && window.ACC.matchFilter && !window.ACC.matchFilter(job)) return false;
     if (state.ct !== 'all' && job.ct !== state.ct) return false;
     if (state.spec !== 'all' && job.specAr !== state.spec) return false;
+    if (state.remote && !job.r) return false;
+    if (state.level && levelOf(job) !== state.level) return false;
+    if (state.special === 'dollar' && !isDollar(job)) return false;
+    if (state.special === 'visa' && !isVisa(job)) return false;
     if (l && !`${job.loc} ${placeText(job)}`.toLowerCase().includes(l)) return false;
     if (!q) return true;
     return `${job.t} ${job.c} ${job.specAr}`.toLowerCase().includes(q);
@@ -777,6 +826,7 @@ function render() {
 
   renderSavedCount();
   renderSaved();
+  if (window.FEAT) window.FEAT.afterRender();
 }
 
 function renderSources() {
@@ -826,7 +876,7 @@ el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.s
 el('country-q').addEventListener('input', renderPicker);
 el('more').addEventListener('click', () => { state.shown += PAGE; render(); });
 el('reset').addEventListener('click', () => {
-  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE; state.match = false;
+  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE; state.match = false; state.remote = false; state.level = ''; state.special = '';
   el('q').value = ''; el('loc').value = '';
   render();
 });
@@ -910,5 +960,5 @@ fetch('data.json')
   });
 
 /* تكشف الواجهة ما يحتاجه ملف الحساب، دون تغيير أي سلوك قائم. */
-window.JOBS = { get DATA() { return DATA; }, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
+window.JOBS = { get DATA() { return DATA; }, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
   countryName, fmtDate, specLabel, get LANG() { return LANG; }, tr, suspicion, isFeed, badgeOk, badgeHost, hostOf };
