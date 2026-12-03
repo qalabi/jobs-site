@@ -422,3 +422,11 @@ body.app .fact{margin:0 0 10px}
 .card-actions .btn{min-height:32px;font-size:12.5px;padding:0 10px}
 .list{gap:12px}
 @media(max-width:640px){body.app .topbar{position:static;backdrop-filter:none;background:transparent}}
+/* ---------- الراتب والحالة والنطاق ---------- */
+.mark.fresh{background:#e7f5ec;border-color:#bfe3cc;color:#1d6b3c}
+.scope-chips{margin:0 0 12px}
+.scope-chips .chip{font-weight:700}
+.level-fix{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.level-fix .lvl-now{display:inline-block;margin:4px 0 8px;font-weight:700;font-size:14px}
+.level-fix .chips{gap:6px}
+.level-fix .filter-note{margin:8px 0 0}
