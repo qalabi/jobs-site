@@ -4,4 +4,8 @@
     <loc>https://qalabi.github.io/jobs-site/</loc>
     <changefreq>weekly</changefreq>
   </url>
+  <url>
+    <loc>https://qalabi.github.io/jobs-site/tools.html</loc>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>
