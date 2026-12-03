@@ -6,13 +6,21 @@ const BUCKET = 'docs';
 
 const A = {
   ar: {
-    btn: 'الحساب', btn_in: 'حسابي', back: 'رجوع للوظائف',
+    btn: 'الحساب', btn_in: 'حسابي', back: 'رجوع للوظائف', seekers_btn: 'للباحثين عن شغل',
+    seekers_lead: 'أنشئ حساباً وارفع سيرتك مرة واحدة، ونعرض لك الوظائف اللي تناسب دولتك وتخصصك. التصفح والمحفوظات تبقى بدون حساب زي ما هي.',
+    seekers_intro: 'هذا ملف الباحث عن شغل: بياناتك وسيرتك في مكان واحد. الملف لا يظهر لأي شركة ولا لأي زائر، وسيرتك لا تُرسل مع أي تقديم تلقائياً — أنت اللي تنزّلها وترسلها بنفسك.',
+    p_country: 'الدولة اللي أنت فيها', p_city: 'المدينة', p_notice: 'مدة الإشعار', p_country_none: 'اختر دولة',
+    notice_opts: ['فوري', 'أسبوع', 'أسبوعان', 'شهر', 'شهران', '3 أشهر'],
+    confirm_needed: 'أكّد بريدك من الرسالة اللي وصلتك، وبعدها تقدر ترفع سيرتك.',
+    err_size: 'الملف أكبر من 5 ميجا. اضغطه أو ارفع نسخة أصغر.', err_type: 'المسموح PDF أو Word فقط.',
+    err_unconfirmed: 'لازم تأكّد بريدك أولاً قبل رفع السيرة.',
     sign_in_title: 'ادخل لحسابك', sign_in_lead: 'الحساب يحفظ تفضيلاتك وسيرتك مرة واحدة، ويرتّب لك الوظائف على مقاسك. التصفح والمحفوظات شغّالين بدون حساب زي ما هم.',
     email: 'البريد الإلكتروني', password: 'كلمة السر', name: 'الاسم',
     sign_in: 'ادخل', sign_up: 'أنشئ حساباً', forgot: 'نسيت كلمة السر؟', browse: 'تصفح بدون حساب',
     sign_up_title: 'حساب جديد', sign_up_lead: 'بريد وكلمة سر فقط. تقدر تكمّل ملفك بعدين.',
     no_account: 'ما عندك حساب؟', have_account: 'عندك حساب؟',
     reset_sent: 'لو البريد مسجّل عندنا، وصلك رابط لتعيين كلمة سر جديدة.',
+    confirm_sent: 'وصلتك رسالة تأكيد على بريدك. اضغط الرابط فيها، وبعدها ادخل بنفس البريد وكلمة السر.',
     err_creds: 'البريد أو كلمة السر غير صحيحة.', err_email: 'اكتب بريداً صحيحاً.', err_short: 'كلمة السر 6 أحرف على الأقل.',
     err_network: 'تعذّر الاتصال. جرّب مرة أخرى.', err_taken: 'هذا البريد مسجّل من قبل. جرّب الدخول.',
     saved_ok: 'تم الحفظ.', signout: 'اخرج من الحساب',
@@ -22,7 +30,7 @@ const A = {
     skills_hint: 'اكتبها مفصولة بفاصلة، مثال: Excel، تحليل بيانات، تفاوض', quals: 'المؤهلات والشهادات',
     langs: 'اللغات', langs_hint: 'مثال: عربي (أم)، إنجليزي (متقدم)', adv: 'ما يميّزك',
     save: 'احفظ', saving: 'جارٍ الحفظ…',
-    docs_title: 'السيرة الذاتية والشهادات', docs_hint: 'PDF أو صورة أو Word، حتى 5 ميجا. من الموبايل تقدر تختار ملفاً أو تصوّر ورقة.',
+    docs_title: 'السيرة الذاتية والشهادات', docs_hint: 'PDF أو Word فقط، حتى 5 ميجا. من الموبايل تقدر تختار ملفاً من جهازك.',
     docs_private: 'الملفات خاصة: أنت الوحيد الذي يقدر يفتحها. تُخزَّن في حسابك، ولا تُشارك مع أي شركة إلا لو نزّلتها أنت وأرسلتها بنفسك.',
     upload: 'ارفع ملفاً', uploading: 'جارٍ الرفع…', no_files: 'لا يوجد ملف مرفوع بعد.',
     download: 'نزّل', del: 'احذف', del_confirm: 'تحذف هذا الملف نهائياً؟',
@@ -53,13 +61,21 @@ const A = {
     loading: 'جارٍ التحميل…',
   },
   en: {
-    btn: 'Account', btn_in: 'My account', back: 'Back to jobs',
+    btn: 'Account', btn_in: 'My account', back: 'Back to jobs', seekers_btn: 'For job seekers',
+    seekers_lead: 'Create an account and upload your CV once, and we show you the listings that fit your country and your field. Browsing and saving stay account-free, exactly as now.',
+    seekers_intro: 'This is the job seeker profile: your details and your CV in one place. It is not shown to any company or visitor, and your CV is never sent with any application automatically. You download it and send it yourself.',
+    p_country: 'The country you are in', p_city: 'City', p_notice: 'Notice period', p_country_none: 'Choose a country',
+    notice_opts: ['Immediately', 'One week', 'Two weeks', 'One month', 'Two months', 'Three months'],
+    confirm_needed: 'Confirm your email from the message we sent, then you can upload your CV.',
+    err_size: 'That file is over 5 MB. Compress it or upload a smaller copy.', err_type: 'PDF or Word only.',
+    err_unconfirmed: 'Confirm your email first, then upload your CV.',
     sign_in_title: 'Sign in', sign_in_lead: 'An account keeps your preferences and CV in one place and ranks jobs for you. Browsing and saving work without an account, exactly as now.',
     email: 'Email', password: 'Password', name: 'Name',
     sign_in: 'Sign in', sign_up: 'Create account', forgot: 'Forgot password?', browse: 'Browse without an account',
     sign_up_title: 'New account', sign_up_lead: 'Email and password only. You can fill in your profile later.',
     no_account: 'No account yet?', have_account: 'Already have an account?',
     reset_sent: 'If that email is registered, a reset link is on its way.',
+    confirm_sent: 'We sent a confirmation link to your email. Open it, then sign in with the same address and password.',
     err_creds: 'That email or password is not right.', err_email: 'Enter a valid email.', err_short: 'Password needs at least 6 characters.',
     err_network: 'Could not connect. Try again.', err_taken: 'That email is already registered. Try signing in.',
     saved_ok: 'Saved.', signout: 'Sign out',
@@ -69,7 +85,7 @@ const A = {
     skills_hint: 'Separate with commas, e.g. Excel, data analysis, negotiation', quals: 'Qualifications and certificates',
     langs: 'Languages', langs_hint: 'e.g. Arabic (native), English (advanced)', adv: 'What sets you apart',
     save: 'Save', saving: 'Saving…',
-    docs_title: 'CV and certificates', docs_hint: 'PDF, image or Word, up to 5 MB. On a phone you can pick a file or photograph a page.',
+    docs_title: 'CV and certificates', docs_hint: 'PDF or Word only, up to 5 MB. On a phone you can pick a file from your device.',
     docs_private: 'Private files: only you can open them. They sit in your account and are never shared with a company unless you download and send them yourself.',
     upload: 'Upload a file', uploading: 'Uploading…', no_files: 'No file uploaded yet.',
     download: 'Download', del: 'Delete', del_confirm: 'Delete this file permanently?',
@@ -105,7 +121,8 @@ const lang = () => (window.JOBS ? window.JOBS.LANG : 'ar');
 const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const esc = (s) => String(s == null ? '' : s);
 
-let sb = null, session = null, profile = null, myApps = [], myFiles = [], acctTab = 'profile';
+let sb = null, session = null, profile = null, myApps = [], myFiles = [], acctTab = 'profile', seekerMode = false;
+const prefsOf = () => (profile && profile.prefs) || {};
 function client() {
   if (!sb && window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   return sb;
@@ -158,6 +175,11 @@ function renderAccount() {
   if (tabBtn) tabBtn.textContent = session ? atr('btn_in') : atr('btn');
   if (!session) { renderAuth(host); return; }
 
+  if (seekerMode) {
+    host.appendChild(h('h2', '', atr('seekers_btn')));
+    host.appendChild(h('p', 'lead', atr('seekers_intro')));
+  }
+
   const tabs = h('div', 'acct-tabs');
   for (const [k, label] of [['profile', atr('tab_profile')], ['prefs', atr('tab_prefs')], ['apps', atr('tab_apps')]]) {
     const b = h('button', k === acctTab ? 'selected' : '', label);
@@ -192,7 +214,7 @@ function renderAuth(host) {
   const draw = () => {
     card.textContent = '';
     card.appendChild(h('h2', '', mode === 'in' ? atr('sign_in_title') : atr('sign_up_title')));
-    card.appendChild(h('p', 'lead', mode === 'in' ? atr('sign_in_lead') : atr('sign_up_lead')));
+    card.appendChild(h('p', 'lead', seekerMode ? atr('seekers_lead') : (mode === 'in' ? atr('sign_in_lead') : atr('sign_up_lead'))));
     const msgHost = h('div'); card.appendChild(msgHost);
 
     const email = h('input'); email.type = 'email'; email.autocomplete = 'email'; email.dir = 'ltr'; email.required = true;
@@ -242,7 +264,7 @@ function renderAuth(host) {
         return msg(msgHost, /already/i.test(t) ? atr('err_taken') : (/invalid|credentials/i.test(t) ? atr('err_creds') : atr('err_network')));
       }
       session = res.data.session || (await c.auth.getSession()).data.session || null;
-      if (!session) return msg(msgHost, atr('reset_sent'), 'ok');
+      if (!session) return msg(msgHost, atr('confirm_sent'), 'ok');
       await loadAccount(); acctTab = 'profile'; renderAccount();
       if (window.JOBS) window.JOBS.render();
     });
@@ -254,7 +276,7 @@ function renderAuth(host) {
 /* ---------------------------------------------------------- الملف */
 function profilePanel() {
   const wrap = h('div');
-  wrap.appendChild(h('p', 'note', atr('p_lead')));
+  if (!seekerMode) wrap.appendChild(h('p', 'note', atr('p_lead')));
   const p = profile || {};
   const form = h('div', 'auth-card');
   const msgHost = h('div'); form.appendChild(msgHost);
@@ -274,6 +296,38 @@ function profilePanel() {
   g1.append(name.f, head.f);
   form.appendChild(g1);
   form.appendChild(yrs.f);
+
+  /* الدولة والمدينة ومدة الإشعار: تُحفظ داخل prefs (JSONB) فلا تحتاج تعديل جدول. */
+  const pr0 = (profile && profile.prefs) || {};
+  const g2 = h('div', 'grid2');
+  const ctryF = h('label', 'field'); ctryF.appendChild(h('span', '', atr('p_country')));
+  const ctry = h('select');
+  ctry.appendChild(new Option(atr('p_country_none'), ''));
+  const fillCountries = () => {
+    const D = window.JOBS && window.JOBS.DATA;
+    if (!D || !D.country) return false;
+    const cur = pr0.home_country || '';
+    ctry.textContent = '';
+    ctry.appendChild(new Option(atr('p_country_none'), ''));
+    const rows = Object.entries(D.country).map(([cc, nm]) => [cc, nm]).sort((a, b) => a[1].localeCompare(b[1], lang() === 'en' ? 'en' : 'ar'));
+    for (const [cc, nm] of rows) ctry.appendChild(new Option(nm, cc));
+    ctry.value = cur;
+    return true;
+  };
+  if (!fillCountries()) { let n = 0; const t = setInterval(() => { n += 1; if (fillCountries() || n > 30) clearInterval(t); }, 250); }
+  ctryF.appendChild(ctry);
+  const city = mk('city', atr('p_city'));
+  city.inp.value = pr0.home_city || '';
+  g2.append(ctryF, city.f);
+  form.appendChild(g2);
+
+  const noticeF = h('label', 'field'); noticeF.appendChild(h('span', '', atr('p_notice')));
+  const notice = h('select');
+  notice.appendChild(new Option('—', ''));
+  for (const o of atr('notice_opts')) notice.appendChild(new Option(o, o));
+  notice.value = pr0.notice || '';
+  noticeF.appendChild(notice);
+  form.appendChild(noticeF);
   const skills = mk('skills', atr('skills'), { hint: atr('skills_hint') }); form.appendChild(skills.f);
   const quals = mk('qualifications', atr('quals'), { textarea: true }); form.appendChild(quals.f);
   const langs = mk('languages', atr('langs'), { hint: atr('langs_hint') }); form.appendChild(langs.f);
@@ -292,7 +346,11 @@ function profilePanel() {
       qualifications: quals.inp.value.trim() || null,
       languages: langs.inp.value.split(',').map((s) => s.trim()).filter(Boolean),
       advantages: adv.inp.value.trim() || null,
-      prefs: (profile && profile.prefs) || {},
+      prefs: Object.assign({}, prefsOf(), {
+        home_country: ctry.value || null,
+        home_city: city.inp.value.trim() || null,
+        notice: notice.value || null,
+      }),
       updated_at: new Date().toISOString(),
     };
     const { error } = await client().from('profiles').upsert(row);
@@ -316,18 +374,25 @@ function docsPanel() {
   const listHost = h('div'); wrap.appendChild(listHost);
   const msgHost = h('div'); wrap.appendChild(msgHost);
 
+  const confirmed = !!(session && (session.user.email_confirmed_at || session.user.confirmed_at));
   const input = h('input');
   input.type = 'file';
-  input.accept = '.pdf,.doc,.docx,image/*';
+  input.accept = '.pdf,.doc,.docx';
   input.style.display = 'none';
   const pick = h('button', 'btn line', atr('upload')); pick.type = 'button';
+  if (!confirmed) {
+    pick.disabled = true;
+    wrap.appendChild(h('p', 'msg err', atr('confirm_needed')));
+  }
   pick.addEventListener('click', () => input.click());
   wrap.append(input, pick);
 
   input.addEventListener('change', async () => {
     const file = input.files && input.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { msg(msgHost, atr('err_network')); return; }
+    if (!confirmed) { msg(msgHost, atr('err_unconfirmed')); return; }
+    if (file.size > 5 * 1024 * 1024) { msg(msgHost, atr('err_size')); return; }
+    if (!/\.(pdf|doc|docx)$/i.test(file.name)) { msg(msgHost, atr('err_type')); return; }
     pick.disabled = true; pick.textContent = atr('uploading');
     const safe = file.name.replace(/[^\w.\-]+/g, '_').slice(-60);
     const path = `${session.user.id}/${Date.now()}-${safe}`;
@@ -424,14 +489,14 @@ function prefsPanel() {
   const save = h('button', 'btn accent', atr('save')); save.type = 'button'; wrap.appendChild(save);
   save.addEventListener('click', async () => {
     save.disabled = true; save.textContent = atr('saving');
-    const prefs = {
+    const prefs = Object.assign({}, prefsOf(), {
       role: role.value.trim() || null,
       countries: countries.value.split(',').map((s) => s.trim()).filter(Boolean),
       seniority: sen.value || null,
       type: type.value || null,
       minSalary: sal.value ? Number(sal.value) : null,
       remote: rem.checked,
-    };
+    });
     const row = { id: session.user.id, prefs, updated_at: new Date().toISOString() };
     if (profile) Object.assign(row, {
       full_name: profile.full_name, headline: profile.headline, years: profile.years, skills: profile.skills,
@@ -735,15 +800,54 @@ function openFromHash() {
   return true;
 }
 
-window.ACC = { openJob, closeJob, scoreFor, get session() { return session; } };
+/* مطابقة ملف الباحث: دولة الملف + وظيفته/تخصصه، بلا إرسال أي شيء لأي جهة. */
+function hasProfile() {
+  if (!session || !profile) return false;
+  const pr = prefsOf();
+  return !!(pr.home_country || pr.role || (pr.countries || []).length);
+}
+
+function matchFilter(job) {
+  const pr = prefsOf();
+  const home = (pr.home_country || '').toLowerCase();
+  const prefC = (pr.countries || []).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+  const cc = (job.m || []).map((x) => x.toLowerCase());
+  if (home) { if (!cc.includes(home)) return false; }
+  else if (prefC.length) {
+    const names = (job.m || []).map((c) => (window.JOBS ? window.JOBS.countryName(c) : c).toLowerCase());
+    if (!prefC.some((x) => cc.includes(x) || names.some((n) => n.includes(x) || x.includes(n)))) return false;
+  }
+  const roleT = tokens(pr.role);
+  if (roleT.length) {
+    const hay = `${job.t} ${job.specAr || ''} ${window.JOBS ? window.JOBS.specLabel(job.specAr) : ''}`.toLowerCase();
+    if (!roleT.some((w) => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+function openSeekers() {
+  seekerMode = true;
+  acctTab = 'profile';
+  refreshAuth().then(() => {
+    renderAccount();
+    if (window.JOBS) window.JOBS.switchView('account');
+    window.scrollTo({ top: 0 });
+    if (window.JOBS) window.JOBS.render();
+  });
+}
+
+window.ACC = { openJob, closeJob, scoreFor, openSeekers, hasProfile, matchFilter, get session() { return session; }, get profile() { return profile; } };
 
 function bootAccount() {
   const btn = document.getElementById('account-btn');
   if (btn) btn.addEventListener('click', () => {
+    seekerMode = false;
     renderAccount();
     if (window.JOBS) window.JOBS.switchView('account');
     window.scrollTo({ top: 0 });
   });
+  const seekBtn = document.getElementById('seekers-btn');
+  if (seekBtn) seekBtn.addEventListener('click', () => { if (window.ACC) window.ACC.openSeekers(); });
   const langBtn = document.getElementById('lang-btn');
   if (langBtn) langBtn.addEventListener('click', () => {
     renderAccount();
