@@ -19,10 +19,11 @@
   .tier .pr{font-size:24px;font-weight:700;color:#3f4ec0;margin:6px 0}
   .tier small{color:#868c96}
   form.post{background:#fff;border:1px solid #e3e3de;border-radius:14px;padding:20px;display:grid;gap:12px}
-  .f{display:grid;gap:6px}
+  .f{display:grid;gap:6px;min-width:0}
   label{font-size:14px;color:#4d525c}
-  input,select,textarea{font-family:inherit;font-size:16px;padding:11px 13px;border:1px solid #e3e3de;border-radius:10px}
+  input,select,textarea{font-family:inherit;font-size:16px;padding:11px 13px;border:1px solid #e3e3de;border-radius:10px;width:100%;box-sizing:border-box;min-width:0}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two>*{min-width:0}
   .pay{display:none;background:#e8f6f0;border:1px solid #bfe6d6;border-radius:14px;padding:18px;margin-top:16px}
   .pay.on{display:block}
   .note{font-size:13.5px;color:#868c96}
