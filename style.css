@@ -34,6 +34,9 @@ button,input,textarea,select{font-family:inherit}
 .search span{display:block;font-size:13.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
 .search input{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
 .search input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.search select{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
+.search select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+
 .filter{margin-bottom:16px}
 .filter-label{display:block;font-size:13.5px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -82,6 +85,7 @@ button,input,textarea,select{font-family:inherit}
 .tabs{display:flex;gap:4px;margin-inline-start:auto;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
 .tab{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13.5px;font-weight:700;min-height:34px;padding:0 14px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer}
 .tab:hover{color:var(--ink)}
+a.tab{text-decoration:none}
 .tab.selected{background:var(--ink);border-color:var(--ink);color:#fff}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--line);color:var(--ink-2);font-size:12px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .tab.selected .badge{background:rgba(255,255,255,.22);color:#fff}
@@ -280,8 +284,6 @@ details.why p{margin:6px 0 0;line-height:1.65}
 .prov-card .chips{margin:2px 0}
 .prov-price{margin:0;font-size:14.5px;font-weight:700}
 .prov-card .btn{align-self:flex-start;margin-top:4px}
-.prov-profile dl.fields{margin:10px 0 14px}
-.prov-profile .btn{align-self:flex-start;margin-top:0}
 .prov-form .note{margin:8px 0 0}
 #prov-root .callout.warn{margin:14px 0 0}
 #prov-root .head{margin-bottom:0}
@@ -290,5 +292,56 @@ details.why p{margin:6px 0 0;line-height:1.65}
   .topbar{gap:6px}
 }
 .prov-card .chip,.prov-profile .chip{display:inline-flex;align-items:center;font-size:12.5px;color:var(--ink-2);background:#faf9f6;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
-.prov-profile{max-width:680px;margin:0 auto}
-.prov-profile dl.fields{max-width:100%}
+
+/* دليل الخدمات: هيكل بعرض الصفحة بدل الكرت العائم */
+.prov-panel{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:16px 18px}
+.prov-hero{display:flex;gap:18px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-top:16px}
+.prov-hero-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.prov-hero-main h2{margin:0;font-size:24px;font-weight:800}
+.prov-hero-main .prov-badge{align-self:flex-start}
+.prov-hero-side{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.prov-price-big{display:flex;align-items:baseline;gap:8px;font-weight:800}
+.prov-price-big strong{font-size:26px}
+.prov-price-big span{font-size:13px;color:var(--ink-2);font-weight:600}
+.prov-facts{display:grid;grid-template-columns:1fr;border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+@media(min-width:560px){.prov-facts{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.prov-facts{grid-template-columns:repeat(3,1fr)}}
+.prov-facts .pfact{padding:14px 16px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);min-width:0}
+.prov-facts .pfact-k{display:block;font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px}
+.prov-facts .pfact-v{display:block;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.prov-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+#prov-root .block{margin-top:26px}
+.prov-chips .chip{font-size:13.5px;padding:4px 14px;background:#fff;border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+
+/* ---------- ميزات: عن بُعد، مستوى الخبرة، الأقسام، التنبيهات، صفحات الدول ---------- */
+.sec-head{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.sec-head .block-label{margin:0}
+.filter-note{margin:0 0 14px;font-size:13px;line-height:1.65;color:var(--ink-3);max-width:72ch}
+#special-bar{margin-bottom:12px}
+.alert-form{display:grid;gap:0 14px;grid-template-columns:1fr;margin-top:6px}
+@media(min-width:720px){.alert-form{grid-template-columns:1fr 1fr 1fr}}
+.alert-form .search{margin-bottom:14px}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2);margin-bottom:16px}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.alert-form .btn.accent{justify-self:start;margin-bottom:16px}
+.alert-list{display:grid;gap:12px;margin-top:4px}
+.alert-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.alert-top{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.alert-top strong{font-size:14.5px}
+.alert-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.toast{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.toast-btn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.toast-btn:hover{background:rgba(255,255,255,.26)}
+#country-links,#spec-links{margin-bottom:14px}
+.places-lead{max-width:70ch}
+
+/* ---------- بطاقات متساوية في الشبكة، ونص مقصوص بزر «المزيد» ---------- */
+.list .card{height:100%}
+.card .reqs.clamp ul{max-height:calc(1.7em * 4);overflow:hidden}
+.card .reqs.clamp.open ul{max-height:none;overflow:visible}
+.card .snip.clamp{-webkit-line-clamp:4;line-clamp:4}
+.card .snip.clamp.open{display:block;-webkit-line-clamp:unset;line-clamp:unset;max-height:none;overflow:visible}
+.clamp-more{align-self:flex-start;margin-top:-2px}
+.card .reqs.clamp{position:relative}
+.card .reqs.clamp::after{content:'';position:absolute;inset-inline:0;bottom:0;height:26px;background:linear-gradient(to top,var(--card),rgba(255,255,255,0));pointer-events:none}
+.card .reqs.clamp.open::after{display:none}
