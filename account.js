@@ -59,6 +59,7 @@ const A = {
     tips: ['اقرأ الأحدث أولاً: الشركة تتغير، وتقييم من 2019 لا يوصف 2026.', 'قلة التقييمات لا تعني شركة سيئة؛ قد تعني شركة صغيرة.', 'التقييم المنخفض كله في أسبوع واحد غالباً حملة، والتقييم العالي كله في أسبوع واحد إعلان.', 'قارن التقييم بوظيفتك أنت: تقييم مهندس لا يوصف مندوب مبيعات.', 'اسأل في المقابلة عن سبب ترك آخر شخص للوظيفة.'],
     why_title: 'لماذا ظهر لك هذا الإعلان', why_none: 'لا توجد تفضيلات محفوظة بعد، فترتيب الإعلانات كما هو.',
     m_title: 'عنوان الوظيفة', m_skills: 'مهاراتك', m_country: 'الدولة', m_type: 'نوع العقد', m_senior: 'المستوى', m_salary: 'الراتب', m_recent: 'حديث',
+    m_years: 'سنوات خبرتك', m_lang: 'لغة الإعلان',
     del_account: 'احذف حسابي', del_account_note: 'يحذف ملفك وملفاتك وتقديماتك نهائياً. لا يمكن الرجوع.', del_account_confirm: 'متأكد؟ سيُحذف كل شيء نهائياً.',
     need_login: 'ادخل لحسابك عشان تحفظ تفضيلاتك وتقديماتك. المحفوظات على هذا الجهاز شغّالة بدون حساب.',
     loading: 'جارٍ التحميل…',
@@ -117,6 +118,7 @@ const A = {
     tips: ['Read the newest first: companies change, and a 2019 review does not describe 2026.', 'Few reviews does not mean a bad employer; it may just be a small one.', 'A pile of bad reviews in one week is usually a campaign, and so is a pile of glowing ones.', 'Compare with your own role: an engineer\'s review does not describe a sales job.', 'Ask in the interview why the last person left.'],
     why_title: 'Why this listing is here for you', why_none: 'No preferences saved yet, so listings are in their normal order.',
     m_title: 'Job title', m_skills: 'Your skills', m_country: 'Country', m_type: 'Contract type', m_senior: 'Level', m_salary: 'Salary', m_recent: 'Recent',
+    m_years: 'Your years of experience', m_lang: 'Listing language',
     del_account: 'Delete my account', del_account_note: 'Deletes your profile, files and applications permanently. This cannot be undone.', del_account_confirm: 'Are you sure? Everything will be deleted permanently.',
     need_login: 'Sign in to keep preferences and applications. Saved jobs on this device work without an account.',
     loading: 'Loading…',
@@ -683,6 +685,21 @@ function scoreFor(job) {
     const mine = map[pr.seniority];
     const jobLevel = Object.keys(map).find((k) => map[k].test(t)) || '';
     total += add(!jobLevel || jobLevel === pr.seniority ? 7 : 0, atr('m_senior'));
+  }
+  const yrs = Number(p.years) || 0;
+  if (yrs) {
+    const hay = `${job.snip || ''} ${(job.reqs || []).join(' ')}`;
+    const m = hay.match(/(\d{1,2})\s*(?:\+|plus)?\s*(?:years|yrs|سنة|سنوات)/i);
+    const need = m ? Number(m[1]) : 0;
+    if (need) total += add(need <= yrs ? 10 : (need - yrs <= 1 ? 4 : 0), atr('m_years'));
+  }
+  const langs = (p.languages || []).map((x) => String(x).toLowerCase()).filter(Boolean);
+  if (langs.length && job.lg) {
+    const lg = String(job.lg).toLowerCase();
+    const ar = (x) => x.includes('عرب') || x === 'ar' || x.includes('arabic');
+    const en = (x) => x.includes('إنجليز') || x.includes('انجليز') || x === 'en' || x.includes('english');
+    const hit = langs.some((x) => (lg === 'ar' && ar(x)) || (lg === 'en' && en(x)) || x.startsWith(lg) || lg.startsWith(x));
+    total += add(hit ? 8 : 0, atr('m_lang'));
   }
   if (pr.minSalary && job.sal) {
     const n = Number(String(job.sal).replace(/[^\d]/g, ''));
