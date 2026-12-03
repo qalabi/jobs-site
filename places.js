@@ -55,6 +55,18 @@
   const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const num = (n) => Number(n || 0).toLocaleString('en-US');
   const PAGE = 40;
+  function dedupeJobs(list) {
+    const seen = new Set();
+    const out = [];
+    const norm = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    for (const j of list) {
+      const key = `${norm(j.t)}|${norm(j.c)}|${norm(j.loc)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(j);
+    }
+    return out;
+  }
   let shown = PAGE;
 
   let CC_INDEX = null;
@@ -241,7 +253,7 @@
   let DATA = null;
   fetch('data.json')
     .then((r) => r.json())
-    .then((d) => { DATA = d; applyStatic(d); render(d); })
+    .then((d) => { d.jobs = dedupeJobs(d.jobs || []); DATA = d; applyStatic(d); render(d); })
     .catch((err) => {
       el('place-count').textContent = t('missing');
       console.error(err);
