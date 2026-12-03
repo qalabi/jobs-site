@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title data-i18n="prm_title">روّج إعلانك</title>
+<meta name="description" content="ضع إعلان وظيفتك في مقدمة القائمة داخل دولته وتخصصه، بعلامة واضحة أنه إعلان مميّز. التفاصيل والسعر بالرد." />
+<link rel="icon" href="brand/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="brand/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png" />
+<link rel="preload" href="brand/fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="brand/fonts/plex-lat-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-title-key="prm_title">
+<main class="page">
+  <nav class="topbar">
+    <span class="brand"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span data-i18n="brand">وظائف</span></span>
+    <button class="btn chip" id="lang-btn" type="button" aria-label="Language / اللغة">EN</button>
+    <a class="btn chip" id="back-btn" href="index.html" data-i18n="back">رجوع للوظائف</a>
+  </nav>
+
+  <header class="head">
+    <h1 data-i18n="prm_h1">إعلانك في مقدمة القائمة</h1>
+    <p class="intro" data-i18n="prm_intro">لو عندك وظيفة تريد أن يراها أكبر عدد من الباحثين، نضع إعلانك في مقدمة النتائج داخل دولته وتخصصه، بعلامة واضحة أنه إعلان مميّز، ورابطه يبقى إلى صفحتك الأصلية.</p>
+  </header>
+
+  <section class="block">
+    <article class="svc-card">
+      <span class="price"><span data-i18n="price_label">السعر</span>: <span data-i18n="price_value">بالطلب</span></span>
+      <h2 data-i18n="prm_title">روّج إعلانك</h2>
+      <ul class="tips">
+        <li data-i18n="prm_i1">ظهور في مقدمة نتائج الدولة والتخصص</li>
+        <li data-i18n="prm_i2">علامة «إعلان مميّز» حتى يعرف القارئ الفرق</li>
+        <li data-i18n="prm_i3">الرابط يبقى إلى إعلانك الأصلي، ونحن لا نستلم أي طلب تقديم</li>
+        <li data-i18n="prm_i4">المدة والسعر نتفق عليها في الرد</li>
+      </ul>
+      <p class="note" data-i18n="prm_note">لا نضمن عدد تقديمات ولا نتيجة توظيف. الأعداد المعروضة في الصفحة الرئيسية هي أعداد الإعلانات فقط، لا زوّار ولا تقديمات.</p>
+      <p class="note" data-i18n="prm_no_fake">لا نعرض أسماء عملاء ولا أرقاماً لم نتحقق منها.</p>
+    </article>
+  </section>
+
+  <section class="block">
+    <div class="req-card">
+      <h2 data-i18n="prm_form_title">اطلب الترويج</h2>
+      <p class="lead" data-i18n="prm_form_lead">اكتب بيانات الإعلان ثم اضغط الزر: تفتح رسالة في بريدك جاهزة للإرسال. نرد بالتفاصيل والسعر.</p>
+      <form data-request="promote" novalidate>
+        <div class="grid2">
+          <label class="field"><span data-i18n="f_name">اسمك</span><input name="name" autocomplete="name" required /></label>
+          <label class="field"><span data-i18n="f_contact">بريدك أو رقم واتساب</span><input name="contact" autocomplete="email" dir="auto" required /></label>
+          <label class="field"><span data-i18n="f_company">اسم الشركة</span><input name="company" autocomplete="organization" /></label>
+          <label class="field"><span data-i18n="f_link">رابط الإعلان</span><input name="link" type="url" dir="ltr" placeholder="https://" /></label>
+          <label class="field"><span data-i18n="f_country">الدولة أو المدينة</span><input name="country" dir="auto" /></label>
+          <label class="field"><span data-i18n="f_note">ملاحظات</span><input name="note" dir="auto" /></label>
+        </div>
+        <p class="msg err" id="req-msg" hidden></p>
+        <div class="actions">
+          <button class="btn accent" type="submit" data-i18n="send">افتح رسالة الطلب</button>
+          <button class="btn line" type="button" id="req-copy" data-i18n="copy">انسخ نص الطلب</button>
+        </div>
+        <p class="note" data-i18n="mail_fail">لو ما فتحش بريدك، انسخ النص من المربع وأرسله إلى العنوان المكتوب في الرسالة.</p>
+      </form>
+      <label class="field" id="req-out" hidden><span data-i18n="req_out">نص الطلب</span><textarea id="req-text" rows="6" readonly></textarea></label>
+      <p class="note" data-i18n="prm_reply">نرد على وسيلة التواصل التي تكتبها بالتفاصيل والمدة والسعر.</p>
+    </div>
+  </section>
+
+  <footer class="closing" data-i18n="foot">الصفحة لا ترسل شيئاً عنك: زر الطلب يفتح رسالة في بريدك جاهزة للإرسال.</footer>
+</main>
+<script src="monetize.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>
