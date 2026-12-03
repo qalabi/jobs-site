@@ -345,3 +345,80 @@ details.why p{margin:6px 0 0;line-height:1.65}
 .card .reqs.clamp{position:relative}
 .card .reqs.clamp::after{content:'';position:absolute;inset-inline:0;bottom:0;height:26px;background:linear-gradient(to top,var(--card),rgba(255,255,255,0));pointer-events:none}
 .card .reqs.clamp.open::after{display:none}
+
+/* ---------- ملف صاحب الخدمة: جسم بعرض الصفحة ---------- */
+.prov-body{display:grid;gap:26px;grid-template-columns:1fr;align-items:start}
+@media(min-width:900px){.prov-body{grid-template-columns:minmax(0,1fr) 320px;gap:34px}}
+.prov-body-main{min-width:0}
+.prov-body-main .block-label{margin-top:22px}
+.prov-body-main .block-label:first-child{margin-top:0}
+.prov-intro{margin:0 0 6px;font-size:15.5px;line-height:1.8;color:var(--ink-2);max-width:68ch}
+.prov-svc{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.prov-svc li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;font-size:15px}
+.prov-svc li+li{border-top:1px solid var(--line)}
+.svc-name{font-weight:700}
+.svc-price{font-size:13.5px;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.prov-avail{margin:0;font-size:15px;color:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;max-width:520px}
+.prov-small{margin:10px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-3);max-width:60ch}
+.prov-side{position:relative}
+.prov-cta-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px;display:flex;flex-direction:column;gap:8px}
+.prov-cta-card .pfact-k{margin-top:2px}
+.prov-cta-card .prov-price-big{margin:2px 0 4px}
+.prov-cta-card .btn.accent{justify-content:center;text-align:center;margin-top:6px}
+.prov-avail-side{margin:0 0 6px;font-size:13.5px;color:var(--ink-2)}
+.prov-actions{margin-top:26px}
+.prov-contact-num{font-size:22px;font-weight:800;letter-spacing:.01em;direction:ltr;unicode-bidi:plaintext;text-align:start}
+.prov-cta-card .btn.line{justify-content:center;text-align:center;margin-top:4px}
+
+/* ---------- اتجاه التطبيق: كثافة أعلى، شريط مؤشرات، عمود تصفية ---------- */
+body.app .page{max-width:1200px}
+body.app .topbar{position:sticky;top:0;z-index:40;background:rgba(247,246,243,.94);backdrop-filter:blur(8px);margin:0 0 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+body.app .head h1{font-size:clamp(20px,2.6vw,27px);line-height:1.35;letter-spacing:-.4px;margin:0 0 8px;max-width:46ch}
+body.app .fact{margin:0 0 10px}
+.head-more{margin:0 0 4px}
+.head-more summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2);list-style:none}
+.head-more summary::-webkit-details-marker{display:none}
+.head-more summary::before{content:'＋';margin-inline-end:6px;font-weight:700}
+.head-more[open] summary::before{content:'−'}
+.head-more .intro{font-size:14px;line-height:1.75;margin:8px 0 0;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 13px}
+.kpi b{display:block;font-size:20px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.shell{display:grid;gap:18px;grid-template-columns:1fr;align-items:start}
+@media(min-width:1024px){.shell{grid-template-columns:264px minmax(0,1fr);gap:22px}}
+.rail{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px;display:none}
+.rail.open{display:block}
+@media(min-width:1024px){.rail{display:block;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}}
+.rail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rail-title{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--accent-2)}
+.rail-close{display:inline-flex}
+@media(min-width:1024px){.rail-close{display:none}}
+.rail .search{margin-bottom:12px}
+.rail .search span{font-size:12.5px;margin-bottom:4px}
+.rail .search input,.rail .search select{min-height:40px;font-size:14px;padding:8px 12px}
+.rail .filter{margin-bottom:12px}
+.rail .filter-label{font-size:12.5px;margin-bottom:6px}
+.rail .chips{gap:6px}
+.rail .btn.chip{font-size:12.5px;min-height:32px;padding:2px 10px}
+.rail .filter-note{font-size:11.5px;line-height:1.6;margin:6px 0 0}
+.rail-reset{margin-top:2px}
+.feed-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.feed-head .count{margin:2px 0 12px}
+.rail-toggle{display:inline-flex;white-space:nowrap}
+@media(min-width:1024px){.rail-toggle{display:none}}
+/* بطاقة إعلان أكثف وأقرب لواجهة منتج */
+.card{padding:14px;gap:8px}
+.card-title{font-size:15.5px;line-height:1.45}
+.card-meta{font-size:12.5px}
+.marks .mark{font-size:11px;padding:2px 8px}
+.card .fields{gap:2px 14px}
+.card .fields dt{font-size:11.5px}
+.card .fields dd{font-size:13px}
+.card .reqs ul{font-size:13.5px;line-height:1.6}
+.card .snip{font-size:13.5px;margin-top:2px}
+.card-foot{font-size:12px;padding-top:6px;gap:6px 10px}
+.card-actions .btn{min-height:32px;font-size:12.5px;padding:0 10px}
+.list{gap:12px}
+@media(max-width:640px){body.app .topbar{position:static;backdrop-filter:none;background:transparent}}
