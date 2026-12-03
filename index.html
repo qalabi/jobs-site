@@ -23,8 +23,9 @@
     <button class="btn chip" id="country-btn" type="button" hidden></button>
     <button class="btn chip" id="account-btn" type="button" aria-label="Account / الحساب"><span id="account-btn-label">الحساب</span></button>
     <button class="btn chip" id="seekers-btn" type="button" data-i18n="seekers_btn">للباحثين عن شغل</button>
+    <a class="btn chip" id="prov-btn" href="providers.html" data-i18n="prov_nav">دليل الخدمات</a>
     <a class="btn chip" id="tools-btn" href="tools.html" data-i18n="tools_btn">أدوات مجانية</a>
-    <a class="btn chip" id="post-btn" href="post.html">انشر وظيفة</a>
+    <a class="btn chip" id="post-btn" href="post.html" data-i18n="post_btn">انشر وظيفة</a>
     <div class="tabs" role="tablist">
       <button class="tab selected" id="tab-jobs" type="button" role="tab" aria-selected="true" data-i18n="tab_jobs">الوظائف</button>
       <button class="tab" id="tab-saved" type="button" role="tab" aria-selected="false">
@@ -106,50 +107,28 @@
     </div>
   </section>
 
+  <section class="block" id="partner-block" hidden>
+    <div class="chips" id="partner-cards"></div>
+  </section>
+
+  <!-- AdSense: مطفأ. لا يُحمّل أي سكربت من جوجل حتى يُشغّل في monetize.js بحساب صاحب الموقع. -->
+  <div class="ad-slot" id="ad-slot" hidden aria-hidden="true"></div>
+
+  <nav class="foot-links">
+    <a href="services.html" data-i18n="svc_link">خدماتنا</a>
+    <a href="providers.html" data-i18n="prov_nav">دليل الخدمات</a>
+    <a href="promote.html" data-i18n="promote_link">روّج إعلانك</a>
+    <a href="tools.html" data-i18n="tools_btn">أدوات مجانية</a>
+  </nav>
   <footer class="closing" id="closing"></footer>
 </main>
 <div class="sheet-wrap" id="sheet-wrap" hidden>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="monetize.js"></script>
 <script src="supabase.min.js"></script>
 <script src="app.js"></script>
 <script src="account.js"></script>
-<!-- qalabi-group-footer -->
-<footer id="qg-footer" dir="rtl" lang="ar">
-<style>
-#qg-footer{background:#12141a;color:#e9e6df;margin:0;padding:34px 18px 26px;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,Arial,sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
-#qg-footer .qg-in{max-width:1080px;margin:0 auto}
-#qg-footer .qg-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.2px;color:#fff}
-#qg-footer .qg-brand span.qg-dot{width:10px;height:10px;border-radius:50%;background:#ff5a3c;display:inline-block}
-#qg-footer p{margin:6px 0 0;font-size:14px;color:#a9a5a0}
-#qg-footer nav{display:flex;flex-wrap:wrap;gap:8px 16px;margin:18px 0 0;padding:0}
-#qg-footer nav a{color:#e9e6df;text-decoration:none;font-size:14.5px;border-bottom:1px solid transparent;padding:2px 0}
-#qg-footer nav a:hover{border-bottom-color:#ff5a3c;color:#fff}
-#qg-footer .qg-foot{margin-top:22px;padding-top:16px;border-top:1px solid #2b2f3a;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;font-size:13px;color:#8b8782}
-#qg-footer .qg-foot a{color:#c9c5bf;text-decoration:none}
-#qg-footer .qg-foot a:hover{color:#fff}
-@media(max-width:520px){#qg-footer{padding:26px 14px 20px}#qg-footer nav{gap:6px 14px}}
-</style>
-<div class="qg-in">
-  <div class="qg-brand"><span class="qg-dot" aria-hidden="true"></span>قالبي — مجموعة مواقع</div>
-  <p>كل موقع بيشتغل لوحده، وكلها بهوية واحدة. Independent sites, one identity.</p>
-  <nav aria-label="مواقع المجموعة">
-    <a href="https://qalabi.github.io/">الرئيسية</a>
-    <a href="https://qalabi.github.io/qalabi/">قالبي — قوالب</a>
-    <a href="https://qalabi.github.io/invoice-check/">مدقّق — فحص الفواتير</a>
-    <a href="https://qalabi.github.io/jobs-site/">الوظائف</a>
-    <a href="https://qalabi.github.io/channel-frequencies/">الترددات</a>
-    <a href="https://qalabi.github.io/books-forum/">منتدى الكتب</a>
-    <a href="https://qalabi.github.io/clinic-directory-world/">دليل العيادات</a>
-    <a href="https://qalabi.github.io/sakina/">سكينة</a>
-  </nav>
-  <div class="qg-foot">
-    <span>مجموعة قالبي — مواقع عربية وعالمية.</span>
-    <a href="https://qalabi.github.io/">كل المواقع في صفحة واحدة</a>
-  </div>
-</div>
-</footer>
-
 </body>
 </html>
