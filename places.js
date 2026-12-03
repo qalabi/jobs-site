@@ -21,6 +21,10 @@
       spec_of: 'التخصص', country_of: 'الدولة',
       all_country: 'كل إعلانات هذه الدولة', all_spec: 'كل إعلانات هذا التخصص',
       foot: 'الصفحة لا تنسّق مع أصحاب العمل ولا تستلم أي مبلغ. كل رابط ينقلك إلى الإعلان الأصلي.',
+      remote_title: 'وظائف عن بُعد متاحة من أي مكان',
+      remote_note: (n) => `${n} إعلان عن بُعد، لا يُحسب داخل عدد الدولة لأن مكانه ليس دولة واحدة.`,
+      remote_link: 'شاهد كل الوظائف عن بُعد',
+      located: (name) => `هذه الصفحة تعرض فقط الإعلانات التي مكانها في ${name}.`,
       updated: (d) => `آخر تحديث للبيانات: ${d}`,
     },
     en: {
@@ -36,6 +40,10 @@
       spec_of: 'Specialty', country_of: 'Country',
       all_country: 'All listings in this country', all_spec: 'All listings in this specialty',
       foot: 'This page does not coordinate with employers and takes no payment. Every link opens the original listing.',
+      remote_title: 'Remote listings open from anywhere',
+      remote_note: (n) => `${n} remote listings, not counted in the country figure because their place is not one country.`,
+      remote_link: 'See all remote listings',
+      located: (name) => `This page lists only listings located in ${name}.`,
       updated: (d) => `Data last updated: ${d}`,
     },
   };
@@ -48,6 +56,36 @@
   const num = (n) => Number(n || 0).toLocaleString('en-US');
   const PAGE = 40;
   let shown = PAGE;
+
+  let CC_INDEX = null;
+  function ccIndex(DATA) {
+    if (CC_INDEX) return CC_INDEX;
+    let en = null, ar = null;
+    try { en = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { /* none */ }
+    try { ar = new Intl.DisplayNames(['ar'], { type: 'region' }); } catch { /* none */ }
+    const out = [];
+    for (const code of Object.keys((DATA && DATA.country) || {})) {
+      for (const nm of [en && en.of(code), ar && ar.of(code)]) {
+        if (nm && String(nm).length > 1) out.push([String(nm).toLowerCase(), code, false]);
+      }
+      out.push([code.toLowerCase(), code, true]);
+    }
+    out.sort((a, b) => b[0].length - a[0].length);
+    CC_INDEX = out;
+    return out;
+  }
+  function jobCountry(job, DATA) {
+    let code = '';
+    const loc = String(job.loc || '').toLowerCase();
+    if (loc) {
+      for (const [nm, c, isCode] of ccIndex(DATA)) {
+        if (isCode) { if (new RegExp(`(^|[^a-z])${nm}([^a-z]|$)`).test(loc)) { code = c; break; } }
+        else if (loc.includes(nm)) { code = c; break; }
+      }
+    }
+    if (!code && (job.m || []).length === 1) code = job.m[0];
+    return code;
+  }
 
   const params = new URLSearchParams(location.search);
   const isSpec = /specialty\.html$/.test(location.pathname) || params.has('s');
@@ -139,12 +177,14 @@
       name = LANG === 'en' ? (SPEC_EN[specAr] || specAr) : specAr;
       document.title = `${t('spec_page')} ${name} — ${t('brand')}`;
     } else {
-      list = all.filter((j) => (j.m || []).includes(cc));
+      list = all.filter((j) => !j.r && jobCountry(j, DATA) === cc);
       name = countryName(cc, DATA);
       document.title = `${t('country_page')} ${name} — ${t('brand')}`;
     }
     el('place-h1').textContent = name || t('missing');
     el('place-count').textContent = list.length ? t('count', num(list.length), name) : t('count_none', name);
+    const located = el('place-located');
+    if (located) { located.hidden = isSpec || !list.length; located.textContent = isSpec ? '' : t('located', name); }
     const host = el('place-list');
     host.textContent = '';
     if (!list.length) {
@@ -159,10 +199,28 @@
     }
     list.sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')));
     for (const job of list.slice(0, shown)) host.appendChild(card(job, labels));
+    renderRemote(all, labels);
     const more = el('place-more');
     const rest = list.length - Math.min(shown, list.length);
     more.hidden = rest <= 0;
     more.textContent = t('more', num(Math.min(PAGE, rest)));
+  }
+
+  function renderRemote(all, labels) {
+    const block = el('remote-block');
+    if (!block) return;
+    if (isSpec) { block.hidden = true; return; }
+    const rem = all.filter((j) => j.r);
+    if (!rem.length) { block.hidden = true; return; }
+    block.hidden = false;
+    el('remote-title').textContent = t('remote_title');
+    el('remote-count').textContent = t('remote_note', num(rem.length));
+    const host = el('remote-list');
+    host.textContent = '';
+    rem.sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')));
+    for (const job of rem.slice(0, 6)) host.appendChild(card(job, labels));
+    const link = el('remote-link');
+    if (link) { link.textContent = t('remote_link'); link.href = 'index.html?remote=1'; }
   }
 
   const CC_NAMES = { EG: 'مصر', SA: 'السعودية', AE: 'الإمارات', QA: 'قطر', KW: 'الكويت', BH: 'البحرين', OM: 'عُمان', JO: 'الأردن', LB: 'لبنان', PS: 'فلسطين', SY: 'سوريا', IQ: 'العراق', YE: 'اليمن', SD: 'السودان', LY: 'ليبيا', TN: 'تونس', DZ: 'الجزائر', MA: 'المغرب', MR: 'موريتانيا', SO: 'الصومال', DJ: 'جيبوتي', KM: 'جزر القمر' };
