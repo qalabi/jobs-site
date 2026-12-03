@@ -241,6 +241,50 @@
     }
   }
 
+  function scopeJobs() {
+    const s = J().state;
+    const D = J().DATA;
+    if (!D) return [];
+    if (s.remote) return D.jobs.filter((j) => j.r);
+    if (s.country === 'all') return D.jobs;
+    return D.jobs.filter((j) => !j.r && J().jobCountry(j) === s.country);
+  }
+
+  function renderScope() {
+    const host = el('scope-chips');
+    if (!host) return;
+    const s = J().state;
+    const D = J().DATA;
+    host.textContent = '';
+    const countryJobs = D.jobs.filter((j) => !j.r && J().jobCountry(j) === s.country);
+    const allRemote = D.jobs.filter((j) => j.r);
+    const opts = [];
+    if (s.country !== 'all') opts.push([J().tr('scope_country', J().countryName(s.country), num(countryJobs.length)), !s.remote, () => { s.remote = false; s.shown = 24; J().render(); }]);
+    opts.push([J().tr('scope_remote', num(allRemote.length)), s.remote, () => { s.remote = true; s.shown = 24; J().render(); }]);
+    opts.push([J().tr('scope_all', num(D.jobs.length)), s.country === 'all' && !s.remote, () => { s.country = 'all'; s.remote = false; s.shown = 24; J().render(); }]);
+    for (const [label, on, fn] of opts) chip(host, label, on, fn);
+  }
+
+  function renderMoreFilters() {
+    const s = J().state;
+    const base = scopeJobs();
+    const sc = el('salary-chips');
+    if (sc) {
+      sc.textContent = '';
+      const stated = base.filter((j) => J().salState(j) === 'stated').length;
+      chip(sc, `${J().tr('salary_all')} (${num(base.length)})`, !s.salary, () => { s.salary = ''; s.shown = 24; J().render(); });
+      chip(sc, `${J().tr('salary_stated')} (${num(stated)})`, s.salary === 'stated', () => { s.salary = 'stated'; s.shown = 24; J().render(); });
+      chip(sc, `${J().tr('salary_none')} (${num(base.length - stated)})`, s.salary === 'none', () => { s.salary = 'none'; s.shown = 24; J().render(); });
+    }
+    const fc = el('fresh-chips');
+    if (fc) {
+      fc.textContent = '';
+      const fresh = base.filter((j) => J().isFresh(j)).length;
+      chip(fc, `${J().tr('fresh_all')} (${num(base.length)})`, !s.fresh, () => { s.fresh = false; s.shown = 24; J().render(); });
+      chip(fc, `${J().tr('fresh_only')} (${num(fresh)})`, s.fresh, () => { s.fresh = true; s.shown = 24; J().render(); });
+    }
+  }
+
   function renderSpecialBar() {
     const bar = el('special-bar');
     if (!bar) return;
@@ -337,6 +381,8 @@
     if (!J() || !J().DATA) return;
     renderKpis();
     renderFilters();
+    renderScope();
+    renderMoreFilters();
     renderRemoteLine();
     renderSpecialBar();
     renderSpecial('dollar', 'dollar-list', 'dollar-note', 'dollar-all');
@@ -347,6 +393,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    wrapSheet();
     const rail = el('rail');
     const rt = el('rail-toggle');
     const rc = el('rail-close');
@@ -378,6 +425,71 @@
       });
     }
   });
+
+  const LVL_KEY = 'jobs:levels:v1';
+  try {
+    const raw = JSON.parse(localStorage.getItem(LVL_KEY) || '{}');
+    window.LEVEL_OVERRIDE = (raw && typeof raw === 'object') ? raw : {};
+  } catch { window.LEVEL_OVERRIDE = {}; }
+  function saveLevels() {
+    try { localStorage.setItem(LVL_KEY, JSON.stringify(window.LEVEL_OVERRIDE)); } catch { /* noop */ }
+  }
+  const LVL_LABEL = () => ({ intern: T[window.JOBS.LANG].lvl_intern, junior: T[window.JOBS.LANG].lvl_junior, senior: T[window.JOBS.LANG].lvl_senior });
+
+  function addLevelFix(job) {
+    const sheet = el('sheet');
+    if (!sheet || sheet.querySelector('.level-fix')) return;
+    const box = mk('div', 'level-fix');
+    box.appendChild(mk('span', 'pfact-k', J().tr('level_fix_title')));
+    const now = mk('span', 'lvl-now', '');
+    const labels = LVL_LABEL();
+    const paint = () => { const lv = J().levelOf(job); now.textContent = lv ? labels[lv] : J().tr('level_fix_none'); };
+    paint();
+    box.appendChild(now);
+    const row = mk('div', 'chips');
+    for (const key of ['intern', 'junior', 'senior', 'none']) {
+      const b = mk('button', 'btn ghost chip', key === 'none' ? J().tr('level_fix_none') : labels[key]);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        window.LEVEL_OVERRIDE[job.url] = key;
+        saveLevels();
+        paint();
+        J().render();
+      });
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    box.appendChild(mk('p', 'filter-note', J().tr('level_fix_note')));
+    sheet.appendChild(box);
+  }
+
+  let sheetJob = null;
+  function keepLevelFix() {
+    const sheet = el('sheet');
+    if (!sheet || !sheetJob) return;
+    if (el('sheet-wrap') && el('sheet-wrap').hidden) return;
+    if (!sheet.children.length || sheet.querySelector('.level-fix')) return;
+    try { addLevelFix(sheetJob); } catch { /* noop */ }
+  }
+
+  function wrapSheet() {
+    const ACC = window.ACC;
+    if (!ACC || !ACC.openJob || ACC.__featWrapped) return;
+    const orig = ACC.openJob;
+    ACC.openJob = function (job) {
+      sheetJob = job;
+      orig.call(ACC, job);
+      keepLevelFix();
+      setTimeout(keepLevelFix, 60);
+      setTimeout(keepLevelFix, 260);
+    };
+    const sheet = el('sheet');
+    if (sheet && window.MutationObserver) {
+      const mo = new MutationObserver(() => keepLevelFix());
+      mo.observe(sheet, { childList: true });
+    }
+    ACC.__featWrapped = true;
+  }
 
   window.FEAT = {
     afterRender,
