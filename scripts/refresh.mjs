@@ -15,6 +15,7 @@
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { promises as dns } from 'node:dns';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -716,6 +717,74 @@ const ageDays = (iso) => {
   return (Date.now() - t) / 86400000;
 };
 
+
+/* ---------------------------------------------------------- التحقّق من رابط التقديم
+   الشارة لا تُمنح إلا بإثبات ثلاثة أشياء: رابط التقديم على نطاق الشركة نفسها،
+   والاسم يطابق النطاق، والنطاق يعمل. ما لا يمكن التحقق منه لا شارة له إطلاقاً. */
+const AGG_HOST = /(^|\.)(adzuna|jooble|remoteok|remotive|jobicy|himalayas|arbeitnow|workingnomads|weworkremotely)\./i;
+const ATS_HOST = /(^|\.)(greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|smartrecruiters\.com|recruitee\.com|bamboohr\.com|teamtailor\.com|personio\.(de|com)|jobvite\.com|icims\.com|myworkdayjobs\.com)\b/i;
+const AGG_SRC = new Set(['adzuna', 'jooble', 'remoteok', 'remotive', 'jobicy', 'himalayas', 'arbeitnow', 'workingnomads', 'wwr']);
+const LEGAL = /\b(ltd|limited|llc|inc|incorporated|corp|corporation|company|co|gmbh|ag|sa|sas|sarl|srl|spa|bv|nv|plc|oy|ab|as|pte|pvt|kg|ug|holding|group)\b/g;
+
+function hostOf(u) {
+  try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
+}
+function nameKey(name) {
+  return String(name || '').toLowerCase().replace(LEGAL, ' ').replace(/[^a-z0-9\u0600-\u06ff]/g, '');
+}
+function domainKey(host) {
+  const parts = host.split('.');
+  const tld2 = /^(co|com|org|net|ac|gov|edu)\.[a-z]{2}$/.test(parts.slice(-2).join('.'));
+  const core = tld2 ? parts.slice(0, -2) : parts.slice(0, -1);
+  return core.join('').replace(/[^a-z0-9]/g, '');
+}
+const dnsCache = new Map();
+async function resolves(host) {
+  if (dnsCache.has(host)) return dnsCache.get(host);
+  let ok = false;
+  try {
+    const r = await Promise.race([
+      dns.resolve4(host),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500)),
+    ]);
+    ok = Array.isArray(r) && r.length > 0;
+  } catch { ok = false; }
+  dnsCache.set(host, ok);
+  return ok;
+}
+
+async function verifyJobs(list) {
+  const hosts = new Set();
+  for (const j of list) {
+    const h = hostOf(j.url);
+    if (!h || AGG_HOST.test(h) || AGG_SRC.has(j.src)) continue;
+    hosts.add(h);
+  }
+  const cap = Number(process.env.VERIFY_MAX_HOSTS) || 600;
+  const queue = [...hosts].slice(0, cap);
+  let i = 0;
+  const workers = Array.from({ length: 20 }, async () => {
+    while (i < queue.length) { const h = queue[i++]; await resolves(h); }
+  });
+  await Promise.all(workers);
+
+  let badged = 0;
+  for (const j of list) {
+    const host = hostOf(j.url);
+    if (!host) continue;
+    const agg = AGG_HOST.test(host) || AGG_SRC.has(j.src);
+    const ats = !agg && ATS_HOST.test(host);
+    const nk = nameKey(j.c);
+    const dk = domainKey(host);
+    const match = !agg && !ats && nk.length >= 4 && dk.length >= 4 && (dk.includes(nk) || nk.includes(dk));
+    const dnsOk = !agg && !ats && (dnsCache.get(host) || false);
+    const badge = !agg && !ats && match && dnsOk;
+    j.v = { kind: agg ? 'aggregator' : (ats ? 'ats' : 'employer'), host: agg ? 'aggregator' : host, dns: dnsOk, match, badge };
+    if (badge) badged += 1;
+  }
+  console.error(`التحقّق: ${queue.length} نطاقاً، ${badged} إعلاناً بشارة`);
+}
+
 async function main() {
   const base = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
   const prev = Array.isArray(base.jobs) ? base.jobs : [];
@@ -775,6 +844,8 @@ async function main() {
 
   jobs.sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')) || a.t.localeCompare(b.t));
   jobs.forEach((job, i) => { job.n = i + 1; });
+
+  await verifyJobs(jobs);
 
   const bySource = {};
   const byCountry = {};
