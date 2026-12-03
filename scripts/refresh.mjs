@@ -517,7 +517,7 @@ async function fromAdzuna() {
 const JOOBLE_KEYWORDS = ['', 'developer', 'data analyst', 'designer', 'sales', 'accountant', 'customer support', 'nurse'];
 const JOOBLE_EXTRA_KEYWORDS = ['', 'engineer'];
 
-const JOOBLE_LOCATION = { US: 'United States', SG: 'Singapore', SA: 'Saudi Arabia', EG: 'Egypt', IN: 'India', BR: 'Brazil', PL: 'Poland', ES: 'Spain', ZA: 'South Africa', NZ: 'New Zealand', AT: 'Austria', CH: 'Switzerland', IE: 'Ireland', JP: 'Japan', KR: 'South Korea', TR: 'Turkey', SE: 'Sweden', PT: 'Portugal', MY: 'Malaysia', PH: 'Philippines' };
+const JOOBLE_LOCATION = { US: 'United States', SG: 'Singapore', SA: 'Saudi Arabia', EG: 'Egypt', AE: 'United Arab Emirates', QA: 'Qatar', KW: 'Kuwait', BH: 'Bahrain', OM: 'Oman', JO: 'Jordan', LB: 'Lebanon', IQ: 'Iraq', MA: 'Morocco', DZ: 'Algeria', TN: 'Tunisia', LY: 'Libya', SD: 'Sudan', YE: 'Yemen', PS: 'Palestine', IN: 'India', BR: 'Brazil', PL: 'Poland', ES: 'Spain', ZA: 'South Africa', NZ: 'New Zealand', AT: 'Austria', CH: 'Switzerland', IE: 'Ireland', JP: 'Japan', KR: 'South Korea', TR: 'Turkey', SE: 'Sweden', PT: 'Portugal', MY: 'Malaysia', PH: 'Philippines' };
 
 const joobleCc = (host) => (host === 'uk' ? 'GB' : host.toUpperCase());
 
@@ -596,6 +596,10 @@ async function fromJooble() {
   if (!out.length) throw new Error('لم يرجع Jooble أي إعلان');
   return out;
 }
+
+/* الموقع للدول العربية: تُستبعد الإعلانات التي لا تخص أي دولة عربية من الملف نفسه. */
+const ARAB_CC = new Set(['EG','SA','AE','KW','QA','BH','OM','YE','JO','LB','SY','PS','IQ','MA','DZ','TN','LY','SD','MR','SO','DJ','KM']);
+const ARAB_ONLY = process.env.ARAB_ONLY !== '0';
 
 const COVERAGE = { adzuna: [], jooble: [] };
 
@@ -804,7 +808,7 @@ async function main() {
     status.push({ src, ok: true, carried: true, count: kept.length, note: 'نُقلت من التشغيل السابق' });
   }
 
-  for (const source of SOURCES) {
+  for (const source of SOURCES.filter((x) => !(ARAB_ONLY && x.key === 'adzuna'))) {
     const fallback = baseBySource.get(source.key) || [];
     try {
       const raw = await source.fn();
@@ -838,6 +842,7 @@ async function main() {
       if (job.c && seenName.has(nameKey)) continue;
       seenUrl.add(urlKey);
       if (job.c) seenName.add(nameKey);
+      if (ARAB_ONLY && !(job.m || []).some((cc) => ARAB_CC.has(cc))) continue;
       jobs.push({ ...job, src });
     }
   }
