@@ -9,7 +9,8 @@ const I18N = {
     h1: 'وظائف من كل العالم، في مكان واحد',
     intro: 'إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
     pick_title: 'اختر الدولة', pick_search: 'ابحث عن دولة', pick_ph: 'مثال: مصر، الإمارات، ألمانيا',
-    filter_title: 'بحث وتصفية', q_label: 'الوظيفة أو الشركة', q_ph: 'مثال: engineer، nurse، مبيعات',
+    filter_title: 'تصفية', filter_btn: 'تصفية', how_it_works: 'كيف يعمل الموقع؟',
+    kpi_jobs: 'إعلان', kpi_countries: 'دولة فيها إعلانات', kpi_sources: 'مصدر إعلانات', kpi_remote: 'عن بُعد', q_label: 'الوظيفة أو الشركة', q_ph: 'مثال: engineer، nurse، مبيعات',
     loc_label: 'المدينة أو الموقع', loc_ph: 'مثال: القاهرة، دبي، الرياض', type_label: 'نوع العقد', spec_label: 'التخصص',
     results: 'النتائج', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
     about_body: 'الموقع يعرض إعلانات من مصادر مفتوحة وواجهات عامة ولوحات شركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل وتُحذف الإعلانات الأقدم من 150 يوماً، مع خلاصات العمل عن بُعد. قائمة الدول تُبنى من البيانات نفسها: تظهر الدولة إذا كان فيها إعلان واحد على الأقل، فلا قوائم فارغة. مفاتيح الواجهات محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.',
@@ -57,6 +58,9 @@ const I18N = {
     saved_note_bad: (n) => `${n} إعلان محفوظ، لكن المتصفح رفض التخزين الدائم فستضيع المحفوظات عند إغلاق الصفحة.`,
     fact: (n, s) => `${n} إعلان من ${s} مصدراً مفتوحاً`, country_btn: (c) => `الدولة: ${c} · تغيير`,
     count_all: (c, n) => `الإعلانات في ${c}: ${n}`, count_part: (n, t, c) => `تطابق ${n} من ${t} إعلاناً في ${c}`,
+    count_remote: (n) => `${n} إعلاناً عن بُعد من كل العالم`,
+    remote_line: (n) => `وظائف عن بُعد لا تُحسب داخل عدد الدولة: ${n} إعلاناً، متاحة من أي مكان.`,
+    remote_line_btn: 'اعرضها',
     no_results: '<strong>لا نتائج</strong><p>لا يوجد إعلان يطابق هذه التصفية. جرّب كلمة أو موقعاً آخر، أو أعد ضبط التصفية.</p>',
     show_more: (a, r) => `أظهر ${a} إعلاناً آخر (باقي ${r})`,
     src_unknown: 'مصدر مفتوح',
@@ -71,7 +75,8 @@ const I18N = {
     h1: 'Jobs from around the world, in one place',
     intro: 'Real listings from open sources and company job boards worldwide. Pick a country: Egypt first, then the rest of the Arab countries, then the rest of the world, or search across all countries. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
     pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Egypt, UAE, Germany',
-    filter_title: 'Search and filter', q_label: 'Job title or company', q_ph: 'e.g. engineer, nurse, sales',
+    filter_title: 'Filters', filter_btn: 'Filters', how_it_works: 'How the site works',
+    kpi_jobs: 'listings', kpi_countries: 'countries with listings', kpi_sources: 'listing sources', kpi_remote: 'remote', q_label: 'Job title or company', q_ph: 'e.g. engineer, nurse, sales',
     loc_label: 'City or location', loc_ph: 'e.g. Cairo, Dubai, Riyadh', type_label: 'Contract type', spec_label: 'Category',
     results: 'Results', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
     about_body: 'This site shows listings from open sources, public APIs and company job boards (Greenhouse, SmartRecruiters, Ashby, Lever, Workable) carried over from the last full scan with listings older than 150 days dropped, plus open remote-work feeds. The country list is built from the data itself: a country appears when it has at least one listing, so there are no empty lists. The API keys are kept as secrets in the daily refresh job and never reach your browser. We do not use LinkedIn or Indeed and do not bypass any site\'s terms. This page does not submit any application: every link takes you to the original listing.',
@@ -119,6 +124,9 @@ const I18N = {
     saved_note_bad: (n) => `${n} saved, but the browser refused permanent storage, so they will be lost when you close the page.`,
     fact: (n, s) => `${n} listings from ${s} open sources`, country_btn: (c) => `Country: ${c} · Change`,
     count_all: (c, n) => `Listings in ${c}: ${n}`, count_part: (n, t, c) => `${n} of ${t} listings match in ${c}`,
+    count_remote: (n) => `${n} remote listings from anywhere`,
+    remote_line: (n) => `Remote listings are not counted in the country figure: ${n} of them, open from anywhere.`,
+    remote_line_btn: 'Show them',
     no_results: '<strong>No results</strong><p>No listing matches these filters. Try another keyword or location, or reset the filters.</p>',
     show_more: (a, r) => `Show ${a} more (${r} left)`,
     src_unknown: 'Open source',
@@ -318,8 +326,45 @@ function placeText(job) {
   return tr('remote_from_n', names.length);
 }
 
-const inCountry = (job) => state.country === 'all' || job.m.includes(state.country);
-const scoped = () => DATA.jobs.filter(inCountry);
+/* الدولة الفعلية للإعلان تُقرأ من نص الموقع (loc)، ثم من رمز واحد في m عند غياب النص.
+   مصفوفة m عند بعض المصادر تعني «الدول التي بحثنا فيها»، لا مكان الوظيفة، فلا تصلح للعدّ.
+   الوظائف عن بُعد ليست في أي دولة، ولها عدّها وسطرها المستقل. */
+let CC_INDEX = null;
+function ccIndex() {
+  if (CC_INDEX) return CC_INDEX;
+  let en = null, ar = null;
+  try { en = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { /* غير متاح */ }
+  try { ar = new Intl.DisplayNames(['ar'], { type: 'region' }); } catch { /* غير متاح */ }
+  const out = [];
+  for (const code of Object.keys(DATA.country || {})) {
+    for (const nm of [en && en.of(code), ar && ar.of(code)]) {
+      if (nm && String(nm).length > 1) out.push([String(nm).toLowerCase(), code, false]);
+    }
+    out.push([code.toLowerCase(), code, true]);
+  }
+  out.sort((a, b) => b[0].length - a[0].length);
+  CC_INDEX = out;
+  return out;
+}
+const CC_CACHE = new Map();
+function jobCountry(job) {
+  if (CC_CACHE.has(job.url)) return CC_CACHE.get(job.url);
+  let code = '';
+  const loc = String(job.loc || '').toLowerCase();
+  if (loc) {
+    for (const [nm, c, isCode] of ccIndex()) {
+      if (isCode) { if (new RegExp(`(^|[^a-z])${nm}([^a-z]|$)`).test(loc)) { code = c; break; } }
+      else if (loc.includes(nm)) { code = c; break; }
+    }
+  }
+  if (!code && (job.m || []).length === 1) code = job.m[0];
+  CC_CACHE.set(job.url, code);
+  return code;
+}
+const isRemote = (job) => !!job.r;
+const inCountry = (job) => state.country === 'all' || (!job.r && jobCountry(job) === state.country);
+const scoped = () => (state.remote ? DATA.jobs.filter(isRemote) : DATA.jobs.filter(inCountry));
+const remoteCount = () => DATA.jobs.reduce((n, j) => n + (j.r ? 1 : 0), 0);
 
 const specChips = (list) => {
   const counts = new Map();
@@ -422,7 +467,11 @@ const countryName = (cc) => {
 
 function countryCounts() {
   const counts = new Map();
-  for (const j of DATA.jobs) for (const cc of j.m) counts.set(cc, (counts.get(cc) || 0) + 1);
+  for (const j of DATA.jobs) {
+    if (j.r) continue;
+    const cc = jobCountry(j);
+    if (cc) counts.set(cc, (counts.get(cc) || 0) + 1);
+  }
   return counts;
 }
 
@@ -833,9 +882,11 @@ function render() {
     renderChips(el('spec-chips'), specChips(base), state.spec, 4, (v) => { state.spec = v; state.shown = PAGE; render(); }, 'spec');
 
     const all = filtered();
-    el('count').textContent = all.length === base.length
-      ? tr('count_all', countryName(state.country), num(all.length))
-      : tr('count_part', num(all.length), num(base.length), countryName(state.country));
+    el('count').textContent = state.remote
+      ? tr('count_remote', num(all.length))
+      : (all.length === base.length
+        ? tr('count_all', countryName(state.country), num(all.length))
+        : tr('count_part', num(all.length), num(base.length), countryName(state.country)));
     el('coverage-note').hidden = true;
 
     const list = el('list');
@@ -982,6 +1033,16 @@ fetch('data.json')
     const counts = countryCounts();
     const fallback = (counts.get('EG') || 0) > 0 ? 'EG' : 'all';
     state.country = remembered && (remembered === 'all' || DATA.country[remembered]) ? remembered : fallback;
+    /* روابط قابلة للمشاركة: ?c=EG&remote=1&spec=… */
+    try {
+      const qs = new URLSearchParams(location.search);
+      const c = (qs.get('c') || '').toUpperCase();
+      if (c === 'ALL') state.country = 'all';
+      else if (c && DATA.country[c]) state.country = c;
+      if (qs.get('remote') === '1') state.remote = true;
+      const sp = qs.get('spec');
+      if (sp) state.spec = sp;
+    } catch { /* لا معاملات */ }
     render();
     switchView('jobs');
   })
@@ -991,5 +1052,5 @@ fetch('data.json')
   });
 
 /* تكشف الواجهة ما يحتاجه ملف الحساب، دون تغيير أي سلوك قائم. */
-window.JOBS = { get DATA() { return DATA; }, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
+window.JOBS = { get DATA() { return DATA; }, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
   countryName, fmtDate, specLabel, get LANG() { return LANG; }, tr, suspicion, isFeed, badgeOk, badgeHost, hostOf };
