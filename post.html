@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>انشر وظيفة — وظائف</title>
+<meta name="description" content="انشر إعلان وظيفة على موقع وظائف: ٣٠ يوم ظهور، مراجعة يدوية خلال ٢٤ ساعة، والدفع عبر PayPal.">
+<meta name="theme-color" content="#12141a">
+<link rel="icon" href="brand/favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+<style>
+  .post-wrap{max-width:820px;margin:0 auto;padding:26px 18px 70px}
+  .post-wrap h1{font-size:30px;margin:6px 0 10px}
+  .post-wrap p.lead{color:#5b6068;margin:0 0 22px}
+  .tiers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+  .tier{border:1px solid #e3e3de;border-radius:12px;padding:16px;background:#fff;cursor:pointer}
+  .tier.sel{border-color:#3f4ec0;box-shadow:0 0 0 2px rgba(63,78,192,.12)}
+  .tier b{display:block;font-size:17px}
+  .tier .pr{font-size:24px;font-weight:700;color:#3f4ec0;margin:6px 0}
+  .tier small{color:#868c96}
+  form.post{background:#fff;border:1px solid #e3e3de;border-radius:14px;padding:20px;display:grid;gap:12px}
+  .f{display:grid;gap:6px}
+  label{font-size:14px;color:#4d525c}
+  input,select,textarea{font-family:inherit;font-size:16px;padding:11px 13px;border:1px solid #e3e3de;border-radius:10px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pay{display:none;background:#e8f6f0;border:1px solid #bfe6d6;border-radius:14px;padding:18px;margin-top:16px}
+  .pay.on{display:block}
+  .note{font-size:13.5px;color:#868c96}
+  @media(max-width:700px){.tiers,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+  <nav class="topbar">
+    <a class="brand" href="index.html" style="text-decoration:none"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span>وظائف</span></a>
+    <a class="btn chip" href="index.html">رجوع للوظائف</a>
+  </nav>
+  <div class="post-wrap">
+    <h1>انشر وظيفة على الموقع</h1>
+    <p class="lead">إعلانك بيظهر في نتائج البحث وصفحة الوظيفة ٣٠ يوم. بنراجع الإعلان يدوياً قبل النشر خلال ٢٤ ساعة، ولو مش اتشر المبلغ بيرجع.</p>
+
+    <div class="tiers">
+      <div class="tier sel" data-tier="عادي|9"><b>إعلان عادي</b><div class="pr">$9</div><small>٣٠ يوم · صفحة وظيفة كاملة · رابط للتقديم</small></div>
+      <div class="tier" data-tier="مميز|19"><b>إعلان مميز</b><div class="pr">$19</div><small>٣٠ يوم · أعلى النتائج · علامة مميز</small></div>
+    </div>
+
+    <form class="post" id="jobForm">
+      <div class="two">
+        <div class="f"><label>اسم الشركة</label><input name="company" required></div>
+        <div class="f"><label>الدولة</label><input name="country" required placeholder="مصر / السعودية / الإمارات..."></div>
+      </div>
+      <div class="two">
+        <div class="f"><label>المسمى الوظيفي</label><input name="title" required></div>
+        <div class="f"><label>نوع الدوام</label>
+          <select name="type"><option>دوام كامل</option><option>دوام جزئي</option><option>عن بُعد</option><option>تدريب</option><option>عمل حر</option></select>
+        </div>
+      </div>
+      <div class="f"><label>الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="مثال: 15,000 جنيه / $800"></div>
+      <div class="f"><label>وصف الوظيفة والمهام</label><textarea name="details" rows="5" required placeholder="المهام، المتطلبات، والخبرة المطلوبة"></textarea></div>
+      <div class="f"><label>طريقة التقديم (بريد أو رابط)</label><input name="apply" required placeholder="jobs@company.com أو رابط النموذج"></div>
+      <div class="f"><label>وسيلة تواصل معك</label><input name="contact" required placeholder="واتساب أو بريد"></div>
+      <button class="btn" type="submit" id="sendBtn" style="background:#3f4ec0;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:16px;cursor:pointer">ابعت الإعلان</button>
+      <p class="note">بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.</p>
+    </form>
+
+    <div class="pay" id="payPanel">
+      <b>وصلنا الإعلان</b>
+      <p id="payText" style="margin:8px 0 12px"></p>
+      <a class="btn" id="payLink" href="https://www.paypal.me/AlamAlden795/9USD" target="_blank" rel="noopener" style="background:#3f4ec0;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none;display:inline-block">ادفع عبر PayPal</a>
+      <p class="note" style="margin-top:10px">بعد الدفع بنراجع الإعلان وننشره خلال ٢٤ ساعة، ونبعت لك الرابط.</p>
+    </div>
+  </div>
+</main>
+<script>
+const W3F_KEY = "5540ae43-bff3-4137-b36d-840a585f30c6";
+let tier = {name:"عادي", price:9};
+document.querySelectorAll(".tier").forEach(el=>{
+  el.addEventListener("click",()=>{
+    document.querySelectorAll(".tier").forEach(x=>x.classList.remove("sel"));
+    el.classList.add("sel");
+    const [n,p] = el.dataset.tier.split("|");
+    tier = {name:n, price:Number(p)};
+  });
+});
+document.getElementById("jobForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const f=e.target, d=Object.fromEntries(new FormData(f).entries());
+  const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent="بنبعت...";
+  const payload={access_key:W3F_KEY, from_name:"موقع وظائف — إعلان جديد",
+    subject:`إعلان وظيفة (${tier.name}) — ${d.company} — ${d.title}`,
+    "الشركة":d.company,"الدولة":d.country,"الوظيفة":d.title,"النوع":d.type,
+    "الراتب":d.salary||"-","الوصف":d.details,"التقديم":d.apply,"التواصل":d.contact,
+    "الباقة":`${tier.name} ($${tier.price})`};
+  try{ await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)}); }catch(err){}
+  btn.disabled=false; btn.textContent="ابعت الإعلان";
+  document.getElementById("payLink").href=`https://www.paypal.me/AlamAlden795/${tier.price}USD`;
+  document.getElementById("payText").textContent=`الإعلان ${tier.name}: $${tier.price} لمدة ٣٠ يوم.`;
+  document.getElementById("payPanel").classList.add("on");
+  document.getElementById("payPanel").scrollIntoView({behavior:"smooth",block:"center"});
+});
+</script>
+</body>
+</html>
