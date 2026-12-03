@@ -5,14 +5,14 @@ const LANG_KEY = 'jobs:lang:v1';
 
 const I18N = {
   ar: {
-    title: 'وظائف في الدول العربية في مكان واحد', brand: 'وظائف', tab_jobs: 'الوظائف', tab_saved: 'محفوظاتي',
-    h1: 'وظائف في الدول العربية، في مكان واحد',
-    intro: 'إعلانات حقيقية من Jooble ولوحات الشركات والخلاصات المفتوحة، في مصر والخليج والمشرق وشمال أفريقيا. كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
-    pick_title: 'اختر الدولة', pick_search: 'ابحث عن دولة', pick_ph: 'مثال: مصر، السعودية، المغرب',
+    title: 'وظائف من كل العالم في مكان واحد', brand: 'وظائف', tab_jobs: 'الوظائف', tab_saved: 'محفوظاتي',
+    h1: 'وظائف من كل العالم، في مكان واحد',
+    intro: 'إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
+    pick_title: 'اختر الدولة', pick_search: 'ابحث عن دولة', pick_ph: 'مثال: مصر، الإمارات، ألمانيا',
     filter_title: 'بحث وتصفية', q_label: 'الوظيفة أو الشركة', q_ph: 'مثال: engineer، nurse، مبيعات',
     loc_label: 'المدينة أو الموقع', loc_ph: 'مثال: القاهرة، دبي، الرياض', type_label: 'نوع العقد', spec_label: 'التخصص',
     results: 'النتائج', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
-    about_body: 'الموقع للدول العربية: مصر والخليج والمشرق وشمال أفريقيا. المصادر: Jooble عبر واجهته العامة لكل دولة، ولوحات الشركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) التي تُنقل من آخر مسح كامل وتُحذف الإعلانات الأقدم من 150 يوماً، والخلاصات المفتوحة للعمل عن بُعد. الإعلانات التي لا تخص أي دولة عربية تُستبعد من الملف. مفاتيح الواجهات محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.',
+    about_body: 'الموقع يعرض إعلانات من مصادر مفتوحة وواجهات عامة ولوحات شركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل وتُحذف الإعلانات الأقدم من 150 يوماً، مع خلاصات العمل عن بُعد. قائمة الدول تُبنى من البيانات نفسها: تظهر الدولة إذا كان فيها إعلان واحد على الأقل، فلا قوائم فارغة. مفاتيح الواجهات محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.',
     badge_label: 'تحقّقنا من رابط التقديم', badge_why: 'ما الذي تحقّقنا منه',
     badge_body: (h) => `رابط التقديم في هذا الإعلان يفتح على نطاق الشركة نفسه (${h})، واسم الشركة يطابق هذا النطاق، والنطاق يعمل. هذا تحقّق من الرابط والاسم فقط، وليس شهادة بأن الشركة جيدة أو أن الإعلان ما زال مفتوحاً.`,
     no_title: 'إعلان بدون عنوان', snip_label: 'من الوصف:',
@@ -22,8 +22,11 @@ const I18N = {
     flag_body: (r) => `لاحظنا في هذا الإعلان: ${r}. قد يكون طبيعياً، لكن راجعه بنفسك قبل أن ترسل أي بيانات.`,
     susp_company: 'الشركة غير مذكورة', susp_loc: 'لا يوجد موقع محدد', susp_mail: 'وسيلة تواصل على بريد مجاني', susp_title: 'العنوان محشوّ بكلمات لا علاقة لها بالوظيفة',
     details: 'التفاصيل', match_chip: (n) => `تطابق ${n}%`,
-    lang_btn: 'EN', all_world: 'كل الدول العربية', all_specs: 'كل التخصصات', all_types: 'كل الأنواع',
-    g_egypt: 'مصر', g_gulf: 'الخليج', g_levant: 'المشرق', g_na: 'شمال أفريقيا', g_horn: 'القرن الأفريقي', pick_lead: 'مصر أولاً، ثم الخليج والمشرق وشمال أفريقيا.',
+    lang_btn: 'EN', seekers_btn: 'للباحثين عن شغل', match_label: 'مطابقة ملفك',
+    match_chip: (n) => `وظائف تناسبك (${n})`,
+    match_none: '<strong>لا شيء يطابق ملفك الآن</strong><p>ما فيه إعلان في هذه الدولة يطابق وظيفتك أو تخصصك في الوقت الحالي. جرّب دولة أخرى، أو أطفئ «وظائف تناسبك» لتشوف كل الإعلانات.</p>',
+    all_world: 'كل العالم', all_specs: 'كل التخصصات', all_types: 'كل الأنواع',
+    g_egypt: 'مصر', g_gulf: 'الخليج', g_levant: 'المشرق', g_na: 'شمال أفريقيا', g_horn: 'القرن الأفريقي', g_rest: 'بقية العالم', pick_lead: 'مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم. تظهر فقط الدول التي فيها إعلانات.',
     less: 'أقل', more_n: (n) => `المزيد (${n})`,
     remote_many: 'عن بُعد، دول كثيرة', loc_unknown: 'موقع غير محدد', and_n_other: (a, n) => `${a} و${n} دول أخرى`,
     and2: (a, b) => `${a} و${b}`, remote_from: (x) => `عن بُعد — متاح من ${x}`, remote_from_n: (n) => `عن بُعد — متاح من ${n} دول`,
@@ -45,21 +48,19 @@ const I18N = {
     src_unknown: 'مصدر مفتوح',
     refresh_failed: (l) => `لم يُحدَّث اليوم: ${l}. نعرض نسختها من آخر تحديث ناجح، وباقي المصادر محدَّثة.`,
     refresh_ok: 'كل المصادر تحدّثت في آخر تشغيل.',
-    nocov_none: (c) => `لا يوجد لدينا مصدر ولا مفتاح يغطي ${c} حالياً، فالقائمة فارغة لغياب التغطية وليس لغياب الوظائف هناك. جرّب «كل الدول العربية».`,
-    nocov_remote: (c) => `لا توجد تغطية مباشرة (Adzuna أو Jooble) لـ ${c} بعد، والنتائج وظائف عن بُعد وإعلانات الشركات المتاحة منها فقط.`,
-    closing: (s) => `آخر تحديث للبيانات: ${s} بتوقيت جهازك. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. الدول التي لا يغطيها مصدر مباشر نقول ذلك صراحة بدل عرض قائمة فارغة. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`,
+    closing: (s) => `آخر تحديث للبيانات: ${s} بتوقيت جهازك. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. القائمة تعرض الدول التي فيها إعلانات فقط. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`,
     closing_short: 'الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.',
     load_fail: 'تعذّر تحميل البيانات. شغّل الصفحة من خادم محلي (python3 -m http.server) وليس بفتح الملف مباشرة.',
   },
   en: {
-    title: 'Jobs across the Arab countries, in one place', brand: 'Jobs', tab_jobs: 'Jobs', tab_saved: 'Saved',
-    h1: 'Jobs across the Arab countries, in one place',
-    intro: 'Real listings from Jooble, company job boards and open feeds across Egypt, the Gulf, the Levant and North Africa. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
-    pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Egypt, Saudi Arabia, Morocco',
+    title: 'Jobs from around the world, in one place', brand: 'Jobs', tab_jobs: 'Jobs', tab_saved: 'Saved',
+    h1: 'Jobs from around the world, in one place',
+    intro: 'Real listings from open sources and company job boards worldwide. Pick a country: Egypt first, then the rest of the Arab countries, then the rest of the world, or search across all countries. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
+    pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Egypt, UAE, Germany',
     filter_title: 'Search and filter', q_label: 'Job title or company', q_ph: 'e.g. engineer, nurse, sales',
     loc_label: 'City or location', loc_ph: 'e.g. Cairo, Dubai, Riyadh', type_label: 'Contract type', spec_label: 'Category',
     results: 'Results', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
-    about_body: 'This site covers the Arab countries: Egypt, the Gulf, the Levant and North Africa. Sources: Jooble through its public API for each country, company job boards (Greenhouse, SmartRecruiters, Ashby, Lever, Workable) carried over from the last full scan with listings older than 150 days dropped, and open remote-work feeds. Listings that belong to no Arab country are left out of the file. The API keys are kept as secrets in the daily refresh job and never reach your browser. We do not use LinkedIn or Indeed and do not bypass any site\'s terms. This page does not submit any application: every link takes you to the original listing.',
+    about_body: 'This site shows listings from open sources, public APIs and company job boards (Greenhouse, SmartRecruiters, Ashby, Lever, Workable) carried over from the last full scan with listings older than 150 days dropped, plus open remote-work feeds. The country list is built from the data itself: a country appears when it has at least one listing, so there are no empty lists. The API keys are kept as secrets in the daily refresh job and never reach your browser. We do not use LinkedIn or Indeed and do not bypass any site\'s terms. This page does not submit any application: every link takes you to the original listing.',
     badge_label: 'Apply link checked', badge_why: 'What we checked',
     badge_body: (h) => `The apply link in this listing opens on the company's own domain (${h}), the company name matches that domain, and the domain resolves. That is a check of the link and the name only, not a promise that the company is good or that the job is still open.`,
     no_title: 'Listing without a title', snip_label: 'From the description:',
@@ -69,8 +70,11 @@ const I18N = {
     flag_body: (r) => `We noticed: ${r}. It may be fine, but read it yourself before you send anyone your details.`,
     susp_company: 'the company is not named', susp_loc: 'no location given', susp_mail: 'contact on a free email domain', susp_title: 'the title is stuffed with unrelated keywords',
     details: 'Details', match_chip: (n) => `${n}% match`,
-    lang_btn: 'عربي', all_world: 'All Arab countries', all_specs: 'All categories', all_types: 'All types',
-    g_egypt: 'Egypt', g_gulf: 'The Gulf', g_levant: 'The Levant', g_na: 'North Africa', g_horn: 'Horn of Africa', pick_lead: 'Egypt first, then the Gulf, the Levant and North Africa.',
+    lang_btn: 'عربي', seekers_btn: 'For job seekers', match_label: 'Match my profile',
+    match_chip: (n) => `Jobs that fit me (${n})`,
+    match_none: '<strong>Nothing matches your profile right now</strong><p>No listing in this country fits your role or field at the moment. Try another country, or switch off "Jobs that fit me" to see every listing.</p>',
+    all_world: 'All countries', all_specs: 'All categories', all_types: 'All types',
+    g_egypt: 'Egypt', g_gulf: 'The Gulf', g_levant: 'The Levant', g_na: 'North Africa', g_horn: 'Horn of Africa', g_rest: 'Rest of the world', pick_lead: 'Egypt first, then the rest of the Arab countries, then the rest of the world. Only countries with listings are shown.',
     less: 'Less', more_n: (n) => `More (${n})`,
     remote_many: 'Remote, many countries', loc_unknown: 'Location not specified', and_n_other: (a, n) => `${a} and ${n} other countries`,
     and2: (a, b) => `${a} and ${b}`, remote_from: (x) => `Remote, available from ${x}`, remote_from_n: (n) => `Remote, available from ${n} countries`,
@@ -92,9 +96,7 @@ const I18N = {
     src_unknown: 'Open source',
     refresh_failed: (l) => `Not refreshed today: ${l}. We show their copy from the last successful refresh; the other sources are up to date.`,
     refresh_ok: 'All sources were updated in the last run.',
-    nocov_none: (c) => `No source or key covers ${c} right now, so this list is empty because of missing coverage, not because there are no jobs there. Try "All Arab countries".`,
-    nocov_remote: (c) => `There is no direct coverage (Adzuna or Jooble) for ${c} yet. Results are only remote jobs and company-board listings available from there.`,
-    closing: (s) => `Data last updated: ${s} (your device time). Counts are as returned at fetch time; some listings may close or change afterwards. Where no source covers a country we say so instead of showing an empty list. This page does not submit any application: every link opens the original listing in a new tab.`,
+    closing: (s) => `Data last updated: ${s} (your device time). Counts are as returned at fetch time; some listings may close or change afterwards. The list shows only countries that have listings. This page does not submit any application: every link opens the original listing in a new tab.`,
     closing_short: 'This page does not submit any application: every link opens the original listing in a new tab.',
     load_fail: 'Could not load the data. Run the page from a local server (python3 -m http.server), not by opening the file directly.',
   },
@@ -141,7 +143,8 @@ function localizeDerived(kind, v) {
 }
 
 const PAGE = 24;
-/* الموقع للدول العربية. مصر أولاً، ثم الخليج والمشرق وشمال أفريقيا. */
+/* عالمي: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم بترتيب عدد الإعلانات.
+   تظهر فقط الدولة التي فيها إعلان واحد على الأقل. */
 const ARAB = ['EG','SA','AE','KW','QA','BH','OM','YE','JO','LB','SY','PS','IQ','MA','DZ','TN','LY','SD','MR','SO','DJ','KM'];
 const ARAB_GROUPS = [
   { key: 'g_egypt', ccs: ['EG'] },
@@ -174,7 +177,7 @@ const el = (id) => document.getElementById(id);
 const num = (n) => n.toLocaleString('en-US');
 
 let DATA = null;
-const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs' };
+const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs', match: false };
 
 function loadCountry() {
   try { return localStorage.getItem(COUNTRY_KEY); } catch { return null; }
@@ -337,6 +340,7 @@ function filtered() {
   const q = state.query.trim().toLowerCase();
   const l = state.loc.trim().toLowerCase();
   return scoped().filter((job) => {
+    if (state.match && window.ACC && window.ACC.matchFilter && !window.ACC.matchFilter(job)) return false;
     if (state.ct !== 'all' && job.ct !== state.ct) return false;
     if (state.spec !== 'all' && job.specAr !== state.spec) return false;
     if (l && !`${job.loc} ${placeText(job)}`.toLowerCase().includes(l)) return false;
@@ -370,17 +374,24 @@ function renderPicker() {
   host.textContent = '';
   const q = el('country-q').value.trim().toLowerCase();
   const counts = countryCounts();
+  const has = (cc) => (counts.get(cc) || 0) > 0;
   const match = (cc) => {
     const name = countryName(cc);
     return !q || name.toLowerCase().includes(q) || enCountry(cc).toLowerCase().includes(q) || cc.toLowerCase().includes(q);
   };
-  const chip = (cc, n, ghost) => {
+  const chip = (cc) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'btn chip' + (ghost ? ' ghost' : '');
-    b.textContent = `${countryName(cc)} (${num(n)})`;
+    b.className = 'btn chip';
+    b.textContent = `${countryName(cc)} (${num(counts.get(cc) || 0)})`;
     b.addEventListener('click', () => chooseCountry(cc));
     host.appendChild(b);
+  };
+  const label = (text) => {
+    const head = document.createElement('p');
+    head.className = 'group-label';
+    head.textContent = text;
+    host.appendChild(head);
   };
   if (!q || tr('all_world').toLowerCase().includes(q)) {
     const all = document.createElement('button');
@@ -391,13 +402,17 @@ function renderPicker() {
     host.appendChild(all);
   }
   for (const g of ARAB_GROUPS) {
-    const ccs = g.ccs.filter(match);
+    const ccs = g.ccs.filter((cc) => has(cc) && match(cc));
     if (!ccs.length) continue;
-    const head = document.createElement('p');
-    head.className = 'group-label';
-    head.textContent = tr(g.key);
-    host.appendChild(head);
-    for (const cc of ccs) chip(cc, counts.get(cc) || 0, (counts.get(cc) || 0) === 0);
+    label(tr(g.key));
+    for (const cc of ccs) chip(cc);
+  }
+  const rest = [...counts.keys()]
+    .filter((cc) => !ARAB.includes(cc) && match(cc))
+    .sort((a, b) => (counts.get(b) - counts.get(a)) || countryName(a).localeCompare(countryName(b), LANG === 'en' ? 'en' : 'ar'));
+  if (rest.length) {
+    label(tr('g_rest'));
+    for (const cc of rest) chip(cc);
   }
 }
 
@@ -409,22 +424,6 @@ function chooseCountry(cc) {
   switchView('jobs');
   render();
   window.scrollTo({ top: 0 });
-}
-
-function coverageNote(list) {
-  const note = el('coverage-note');
-  if (state.country === 'all') { note.hidden = true; return; }
-  const name = countryName(state.country);
-  const direct = list.some((j) => j.src === 'adzuna' || j.src === 'jooble');
-  if (!list.length) {
-    note.textContent = tr('nocov_none', name);
-    note.hidden = false;
-  } else if (!direct) {
-    note.textContent = tr('nocov_remote', name);
-    note.hidden = false;
-  } else {
-    note.hidden = true;
-  }
 }
 
 /* نص الوصف كما ورد، بعد إزالة علامات تنصيص أو مسافات زائدة في أوله وآخره. */
@@ -705,6 +704,24 @@ function render() {
   btn.hidden = state.country === null;
   if (state.country !== null) btn.textContent = tr('country_btn', countryName(state.country));
 
+  const mf = el('match-filter');
+  if (mf) {
+    const ok = !!(window.ACC && window.ACC.hasProfile && window.ACC.hasProfile());
+    mf.hidden = !ok;
+    if (ok) {
+      const n = scoped().filter((j) => window.ACC.matchFilter(j)).length;
+      const host = el('match-chips');
+      host.textContent = '';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn chip' + (state.match ? ' selected' : '');
+      b.textContent = tr('match_chip', num(n));
+      b.setAttribute('aria-pressed', state.match ? 'true' : 'false');
+      b.addEventListener('click', () => { state.match = !state.match; state.shown = PAGE; render(); });
+      host.appendChild(b);
+    }
+  }
+
   if (state.country !== null) {
     const base = scoped();
     renderChips(el('type-chips'), typeChips(base), state.ct, 6, (v) => { state.ct = v; state.shown = PAGE; render(); }, 'type');
@@ -714,14 +731,14 @@ function render() {
     el('count').textContent = all.length === base.length
       ? tr('count_all', countryName(state.country), num(all.length))
       : tr('count_part', num(all.length), num(base.length), countryName(state.country));
-    coverageNote(base);
+    el('coverage-note').hidden = true;
 
     const list = el('list');
     list.textContent = '';
     if (!all.length && base.length) {
       const c = document.createElement('div');
       c.className = 'callout';
-      c.innerHTML = tr('no_results');
+      c.innerHTML = state.match ? tr('match_none') : tr('no_results');
       list.appendChild(c);
     } else {
       for (const job of all.slice(0, state.shown)) list.appendChild(jobCard(job));
@@ -784,7 +801,7 @@ el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.s
 el('country-q').addEventListener('input', renderPicker);
 el('more').addEventListener('click', () => { state.shown += PAGE; render(); });
 el('reset').addEventListener('click', () => {
-  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE;
+  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE; state.match = false;
   el('q').value = ''; el('loc').value = '';
   render();
 });
