@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مرتبات الوظائف حسب التخصص</title>
+<meta name="description" content="متوسط المرتبات السنوية المعلنة في الإعلانات حسب التخصص والعملة، محسوب من بيانات الموقع نفسها." />
+<link rel="icon" href="brand/favicon.ico" sizes="any" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main class="page">
+  <nav class="topbar">
+    <span class="brand"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span>وظائف</span></span>
+    <a class="btn chip" href="index.html">رجوع للوظائف</a>
+  </nav>
+  <header class="head">
+    <h1>مرتبات الوظائف حسب التخصص</h1>
+    <p class="intro">محسوبة من الإعلانات اللي ذكرت مرتب فقط (حوالي 17% منها). كل عملة لوحدها بدون تحويل، والمرتب الشهري × 12 والساعة × 2080. التخصص اللي أقل من 5 إعلانات مش بيظهر.</p>
+  </header>
+  <section class="block">
+    <div id="cur-chips" class="chips"></div>
+    <div style="overflow-x:auto"><table id="tbl" style="width:100%;border-collapse:collapse"></table></div>
+    <p class="intro" id="note"></p>
+  </section>
+</main>
+<script>
+(function () {
+  var SYM = { 'S$': 'SGD', '$': 'USD', '€': 'EUR', '£': 'GBP' };
+  function parse(s) {
+    var cur = null;
+    for (var k in SYM) { if (s.indexOf(k) > -1) { cur = SYM[k]; break; } }
+    if (!cur) return null;
+    var nums = (s.replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2').match(/\d[\d,]*\.?\d*\s*k?/gi) || []).map(function (x) {
+      var m = /k/i.test(x) ? 1000 : 1;
+      return parseFloat(x.replace(/[,\sk]/gi, '')) * m;
+    }).filter(function (n) { return n > 0; });
+    if (!nums.length) return null;
+    var v = nums.length > 1 ? (nums[0] + nums[1]) / 2 : nums[0];
+    var f = 1;
+    if (/maand|month|شهر/i.test(s)) f = 12; else if (/hour|ساع|hr/i.test(s) || v < 500) f = 2080;
+    v *= f;
+    return v >= 5000 && v <= 2000000 ? { cur: cur, v: v } : null;
+  }
+  function med(a) { a.sort(function (x, y) { return x - y; }); var h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; }
+  fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
+    var g = {}, cnt = 0;
+    d.jobs.forEach(function (j) {
+      if (!j.sal) return;
+      var p = parse(j.sal); if (!p) return;
+      cnt++;
+      var key = p.cur + '|' + (j.specAr || 'أخرى');
+      (g[key] = g[key] || []).push(p.v);
+    });
+    var curs = {};
+    Object.keys(g).forEach(function (k) { if (g[k].length >= 5) curs[k.split('|')[0]] = 1; });
+    var list = Object.keys(curs), cur = list.indexOf('USD') > -1 ? 'USD' : list[0];
+    function draw() {
+      document.getElementById('cur-chips').innerHTML = list.map(function (c) {
+        return '<button class="btn chip' + (c === cur ? ' on' : '') + '" data-c="' + c + '" type="button">' + c + '</button>';
+      }).join(' ');
+      var rows = Object.keys(g).filter(function (k) { return k.split('|')[0] === cur && g[k].length >= 5; })
+        .map(function (k) { var a = g[k].slice(); return { s: k.split('|')[1], n: a.length, m: med(a), lo: med(a.slice(0, Math.ceil(a.length / 2))), hi: med(a.slice(a.length >> 1)) }; })
+        .sort(function (a, b) { return b.m - a.m; });
+      var t = '<tr><th style="text-align:start">التخصص</th><th>الوسيط السنوي</th><th>النطاق الشائع</th><th>عدد الإعلانات</th></tr>';
+      rows.forEach(function (r) {
+        var f = function (x) { return Math.round(x).toLocaleString('en-US'); };
+        t += '<tr style="border-top:1px solid var(--line,#ddd)"><td style="padding:8px 4px">' + r.s + '</td><td style="text-align:center">' + f(r.m) + '</td><td style="text-align:center">' + f(r.lo) + ' – ' + f(r.hi) + '</td><td style="text-align:center">' + r.n + '</td></tr>';
+      });
+      document.getElementById('tbl').innerHTML = t;
+    }
+    document.getElementById('cur-chips').addEventListener('click', function (e) {
+      var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (c) { cur = c; draw(); }
+    });
+    document.getElementById('note').textContent = 'اتحسب من ' + cnt + ' إعلان فيه مرتب مقروء. الأرقام للاسترشاد فقط، مش عروض فعلية.';
+    draw();
+  }).catch(function () { document.getElementById('note').textContent = 'تعذّر تحميل البيانات.'; });
+})();
+</script>
+</body>
+</html>

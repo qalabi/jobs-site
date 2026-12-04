@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مولّد خطاب التقديم</title>
+<meta name="description" content="مولّد خطاب تقديم جاهز بالعربي والإنجليزي. يعمل في متصفحك ولا يرسل ما تكتبه لأي مكان." />
+<link rel="icon" href="brand/favicon.ico" sizes="any" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main class="page">
+  <nav class="topbar">
+    <span class="brand"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span>وظائف</span></span>
+    <a class="btn chip" href="tools.html">الأدوات</a>
+    <a class="btn chip" href="index.html">رجوع للوظائف</a>
+  </nav>
+  <header class="head">
+    <h1>مولّد خطاب التقديم</h1>
+    <p class="intro">املا الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ومفيش حاجة بتتبعت لأي سيرفر. راجع الخطاب وعدّله قبل ما ترسله.</p>
+  </header>
+  <section class="block">
+    <div id="f" style="display:grid;gap:8px;max-width:560px"></div>
+    <div class="chips" style="margin:12px 0">
+      <button class="btn chip" id="l-ar" type="button">عربي</button>
+      <button class="btn chip" id="l-en" type="button">English</button>
+      <button class="btn chip" id="copy" type="button">نسخ الخطاب</button>
+    </div>
+    <textarea id="out" rows="16" style="width:100%;max-width:560px" aria-label="الخطاب"></textarea>
+  </section>
+</main>
+<script>
+(function () {
+  var F = [['name', 'اسمك', 'Mona Ahmed'], ['title', 'اسم الوظيفة', 'محاسب'], ['company', 'اسم الشركة', 'شركة النور'], ['years', 'سنين الخبرة', '3'], ['skills', 'أهم 3 مهارات (بفاصلة)', 'Excel, تحليل مالي, إعداد التقارير'], ['win', 'إنجاز واحد برقم (اختياري)', 'قللت وقت إقفال الشهر من 7 أيام لـ 4']];
+  var L = 'ar', box = document.getElementById('f'), out = document.getElementById('out');
+  box.innerHTML = F.map(function (x) { return '<label>' + x[1] + '<input id="i-' + x[0] + '" placeholder="' + x[2] + '" style="width:100%"></label>'; }).join('');
+  function v(k) { return (document.getElementById('i-' + k).value || '').trim(); }
+  function build() {
+    var n = v('name') || '…', t = v('title') || '…', c = v('company') || '…', y = v('years'), s = v('skills'), w = v('win');
+    if (L === 'ar') {
+      out.dir = 'rtl';
+      out.value = 'السادة/ ' + c + '،\n\nتحية طيبة،\n\nأتقدم لشغل وظيفة «' + t + '»' + (y ? '، ولدي خبرة ' + y + ' سنوات في المجال' : '') + '.' + (s ? ' أبرز مهاراتي: ' + s + '.' : '') + (w ? '\n\nومن إنجازاتي: ' + w + '.' : '') + '\n\nأرى أن خبرتي تناسب احتياجات ' + c + '، ويسعدني أن أناقش معكم كيف أضيف قيمة للفريق. مرفق سيرتي الذاتية.\n\nمع خالص التقدير،\n' + n;
+    } else {
+      out.dir = 'ltr';
+      out.value = 'Dear Hiring Team at ' + c + ',\n\nI am applying for the ' + t + ' position' + (y ? ' with ' + y + ' years of experience' : '') + '.' + (s ? ' My key strengths include ' + s + '.' : '') + (w ? '\n\nA highlight from my work: ' + w + '.' : '') + '\n\nI believe my background fits what ' + c + ' is looking for, and I would welcome the chance to discuss how I can contribute. My CV is attached.\n\nKind regards,\n' + n;
+    }
+  }
+  box.addEventListener('input', build);
+  document.getElementById('l-ar').onclick = function () { L = 'ar'; build(); };
+  document.getElementById('l-en').onclick = function () { L = 'en'; build(); };
+  document.getElementById('copy').onclick = function () { out.select(); try { navigator.clipboard.writeText(out.value); } catch (e) { document.execCommand('copy'); } };
+  build();
+})();
+</script>
+</body>
+</html>
