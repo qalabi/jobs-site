@@ -28,6 +28,10 @@ const I18N = {
     tools_btn: 'أدوات مجانية',
     remote_label: 'العمل عن بُعد', level_label: 'مستوى الخبرة',
     level_note: 'المستوى مقروء من عنوان الإعلان نفسه: تدريب، مبتدئ، خبير. وما لا يقوله العنوان لا نخمّنه.',
+    elig_label: 'يقبل متقدمين من خارج الدولة', elig_all: 'الكل', elig_sponsored: 'تأشيرة مذكورة', elig_remote: 'عن بُعد من أي مكان', elig_unstated: 'غير مذكورة',
+    elig_note: 'التصنيف يُقرأ من نص الإعلان المخزّن عندنا فقط. «غير مذكورة» لا تعني الرفض ولا القبول: تأكد من صفحة الإعلان.',
+    tag_sponsored: 'تأشيرة مذكورة', tag_remote: 'عن بُعد', tag_unstated: 'غير مذكورة',
+    why_sponsored: (p) => `ذكر الإعلان: «${p}»`, why_remote: (p) => `الموقع في الإعلان: «${p}»`,
     dollar_title: 'وظائف عن بُعد بالدولار', visa_title: 'إعلانات تذكر التأشيرة',
     alerts_title: 'تنبيهاتي (في هذا المتصفح)',
     alerts_note: 'التنبيهات محفوظة في هذا المتصفح فقط: نقارنها بالإعلانات عند كل زيارة ونخبرك بالجديد. لا بريد، ولا رسائل، ولا نطلب رقمك.',
@@ -99,6 +103,10 @@ const I18N = {
     tools_btn: 'Free tools',
     remote_label: 'Remote work', level_label: 'Experience level',
     level_note: 'The level is read from the job title itself: internship, junior, senior. What the title does not say, we do not guess.',
+    elig_label: 'Accepts applicants from abroad', elig_all: 'All', elig_sponsored: 'Visa mentioned', elig_remote: 'Remote, open anywhere', elig_unstated: 'Not stated',
+    elig_note: 'Read only from the listing text we store. "Not stated" means neither a yes nor a no: check the listing page.',
+    tag_sponsored: 'Visa mentioned', tag_remote: 'Remote', tag_unstated: 'Not stated',
+    why_sponsored: (p) => `The listing says: "${p}"`, why_remote: (p) => `Location in the listing: "${p}"`,
     dollar_title: 'Remote jobs paid in dollars', visa_title: 'Listings that mention a visa',
     alerts_title: 'My alerts (in this browser)',
     alerts_note: 'Alerts stay in this browser: we compare them with the listings on each visit and tell you what is new. No email, no messages, no phone number.',
@@ -223,7 +231,7 @@ const el = (id) => document.getElementById(id);
 const num = (n) => n.toLocaleString('en-US');
 
 let DATA = null;
-const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs', match: false, remote: false, level: '', special: '', salary: '', fresh: false };
+const state = { query: '', loc: '', country: null, ct: 'all', spec: 'all', shown: PAGE, view: 'jobs', match: false, remote: false, level: '', special: '', salary: '', fresh: false, elig: '' };
 
 function loadCountry() {
   try { return localStorage.getItem(COUNTRY_KEY); } catch { return null; }
@@ -463,13 +471,11 @@ function levelOf(job) {
 function isDollar(job) {
   return !!job.r && !!job.salq && /(\$|\bUSD\b)/i.test(String(job.sal || ''));
 }
-/* الإعلان يذكر رعاية التأشيرة في وصفه أو متطلباته. لا نستنتجها من غيابها. */
-const VISA_RE = /\bvisas?\b|work permit|sponsorship|sponsor(s|ed|ing)? (a )?visa|تأشيرة|كفالة/i;
-function isVisa(job) {
-  return VISA_RE.test(`${job.snip || ''} ${(job.reqs || []).join(' ')}`);
-}
+/* التأشيرة مذكورة صراحة في نص الإعلان (visa.js). لا نستنتجها من غيابها. */
+const eligOf = (job) => window.VISA.visaOf(job);
+function isVisa(job) { return eligOf(job).status === 'sponsored'; }
 
-function filtered() {
+function filtered(skipElig) {
   const q = state.query.trim().toLowerCase();
   const l = state.loc.trim().toLowerCase();
   return scoped().filter((job) => {
@@ -483,6 +489,7 @@ function filtered() {
     if (state.salary === 'stated' && salState(job) !== 'stated') return false;
     if (state.salary === 'none' && salState(job) === 'stated') return false;
     if (state.fresh && !isFresh(job)) return false;
+    if (!skipElig && state.elig && eligOf(job).status !== state.elig) return false;
     if (l && !`${job.loc} ${placeText(job)}`.toLowerCase().includes(l)) return false;
     if (!q) return true;
     return `${job.t} ${job.c} ${job.specAr}`.toLowerCase().includes(q);
@@ -734,6 +741,17 @@ function jobCard(job, options = {}) {
       }
     }
   }
+  const ev = eligOf(job);
+  const et = document.createElement('span');
+  et.className = 'mark elig-' + ev.status;
+  et.textContent = tr('tag_' + ev.status);
+  marks.appendChild(et);
+  if (ev.status !== 'unstated' && !whyLine) {
+    whyLine = document.createElement('p');
+    whyLine.className = 'match-why elig-why';
+    whyLine.textContent = tr('why_' + ev.status, ev.phrase);
+    whyLine.setAttribute('dir', 'auto');
+  }
   card.appendChild(marks);
   if (whyLine) card.appendChild(whyLine);
 
@@ -896,6 +914,24 @@ function renderSaved() {
   for (const job of SAVED) list.appendChild(jobCard(job, { savedView: true }));
 }
 
+function renderElig(pool) {
+  const host = el('elig-chips');
+  if (!host) return;
+  const n = { sponsored: 0, remote: 0, unstated: 0 };
+  for (const j of pool) n[eligOf(j).status]++;
+  host.textContent = '';
+  const opts = [['', tr('elig_all'), pool.length], ['sponsored', tr('elig_sponsored'), n.sponsored], ['remote', tr('elig_remote'), n.remote], ['unstated', tr('elig_unstated'), n.unstated]];
+  for (const [key, label, count] of opts) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn chip' + (state.elig === key ? ' selected' : '');
+    b.setAttribute('aria-pressed', state.elig === key ? 'true' : 'false');
+    b.textContent = `${label} (${num(count)})`;
+    b.addEventListener('click', () => { state.elig = key; state.shown = PAGE; render(); });
+    host.appendChild(b);
+  }
+}
+
 function render() {
   if (!DATA) return;
   el('fact').textContent = tr('fact', num(DATA.stats.total), Object.keys(DATA.stats.bySource).length);
@@ -926,6 +962,7 @@ function render() {
     renderChips(el('type-chips'), typeChips(base), state.ct, 6, (v) => { state.ct = v; state.shown = PAGE; render(); }, 'type');
     renderChips(el('spec-chips'), specChips(base), state.spec, 4, (v) => { state.spec = v; state.shown = PAGE; render(); }, 'spec');
 
+    renderElig(filtered(true));
     const all = filtered();
     el('count').textContent = state.remote
       ? tr('count_remote', num(all.length))
@@ -948,7 +985,7 @@ function render() {
     const more = el('more');
     more.hidden = remaining <= 0;
     more.textContent = tr('show_more', Math.min(PAGE, remaining), num(remaining));
-    el('reset').hidden = !(state.ct !== 'all' || state.spec !== 'all' || state.query || state.loc);
+    el('reset').hidden = !(state.ct !== 'all' || state.spec !== 'all' || state.query || state.loc || state.elig);
   }
 
   renderSavedCount();
@@ -1003,7 +1040,7 @@ el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.s
 el('country-q').addEventListener('input', renderPicker);
 el('more').addEventListener('click', () => { state.shown += PAGE; render(); });
 el('reset').addEventListener('click', () => {
-  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE; state.match = false; state.remote = false; state.level = ''; state.special = ''; state.salary = ''; state.fresh = false;
+  state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE; state.match = false; state.remote = false; state.level = ''; state.special = ''; state.salary = ''; state.fresh = false; state.elig = '';
   el('q').value = ''; el('loc').value = '';
   render();
 });
