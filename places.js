@@ -109,7 +109,9 @@
   }
   let SAVED = loadSaved();
   function persist() { try { localStorage.setItem(SAVED_KEY, JSON.stringify(SAVED)); } catch { /* noop */ } }
-  const isSaved = (j) => SAVED.some((x) => x.url === j.url);
+  const normKey = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const jobKey = (j) => `${normKey(j.t)}|${normKey(j.c)}|${normKey(j.loc)}`;
+  const isSaved = (j) => { const k = jobKey(j); return SAVED.some((x) => (x.key || jobKey(x)) === k); };
 
   function fmtDate(iso) {
     if (!iso) return '';
@@ -140,7 +142,7 @@
 
     const dl = mk('dl', 'fields');
     const row = (k, v) => { if (!v) return; const d = mk('div'); d.appendChild(mk('dt', '', k)); d.appendChild(mk('dd', '', v)); dl.appendChild(d); };
-    row(LANG === 'en' ? 'Location' : 'الموقع', job.r ? t('remote') : (job.loc || t('unknown_place')));
+    row(LANG === 'en' ? 'Location' : 'الموقع', job.r ? t('remote') : (String(job.loc || '').replace(/(,\s*)([a-z]{2})$/, (m, c, cc) => c + cc.toUpperCase()) || t('unknown_place')));
     art.appendChild(dl);
 
     const foot = mk('div', 'card-foot');
@@ -152,8 +154,9 @@
     const sv = mk('button', 'btn save' + (isSaved(job) ? ' on' : ''), isSaved(job) ? `★ ${t('saved')}` : `☆ ${t('save')}`);
     sv.type = 'button';
     sv.addEventListener('click', () => {
-      const i = SAVED.findIndex((x) => x.url === job.url);
-      if (i >= 0) SAVED.splice(i, 1); else SAVED.unshift({ ...job, savedAt: new Date().toISOString() });
+      const key = jobKey(job);
+      const i = SAVED.findIndex((x) => (x.key || jobKey(x)) === key);
+      if (i >= 0) SAVED.splice(i, 1); else SAVED.unshift({ ...job, key, savedAt: new Date().toISOString() });
       persist();
       sv.className = 'btn save' + (isSaved(job) ? ' on' : '');
       sv.textContent = isSaved(job) ? `★ ${t('saved')}` : `☆ ${t('save')}`;
