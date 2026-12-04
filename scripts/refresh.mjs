@@ -955,17 +955,24 @@ async function main() {
       const jobs = raw.map((row) => normalize(row, source.key)).filter(Boolean).slice(0, source.cap);
       if (!jobs.length) throw new Error('لم يرجع أي إعلان');
       if (source.key === 'jooble') {
-        // يوم سيئ لجووبل (طلبات مرفوضة أو مخنوقة) لا يُنقص الموقع: نُكمل بإعلانات التشغيل السابق
-        // التي لا تزال أصغر من 150 يوماً، الأحدث أولاً، حتى نصل إلى عدد التشغيل السابق.
-        const have = new Set(jobs.map((j) => j.url));
-        const missing = fallback.length - jobs.length;
+        // يوم سيئ لجووبل (طلبات مرفوضة أو مخنوقة) لا يُنقص الموقع: نُكمل بإعلانات التشغيل السابق التي
+        // لا تزال أصغر من 150 يوماً، الأحدث أولاً، حتى نصل إلى عدد التشغيل السابق بعد إزالة التكرار.
+        // روابط جووبل تتغيّر في كل طلب، فالمطابقة بنفس مفتاح الدمج: العنوان|الشركة|الموقع، لا بالرابط.
+        const keyOf = (j) => (j.c ? `${(j.t || '').toLowerCase()}|${(j.c || '').toLowerCase()}|${(j.loc || '').toLowerCase()}` : `url:${j.url}`);
+        const have = new Set(jobs.map(keyOf));
+        const target = fallback.length; // التشغيل السابق، محفوظ بعد إزالة التكرار
+        const missing = target - have.size;
         if (missing > 0) {
-          const topUp = fallback
-            .filter((j) => !have.has(j.url) && ageDays(j.posted) <= CARRY_MAX_AGE_DAYS)
-            .sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')))
-            .slice(0, missing);
+          const topUp = [];
+          for (const j of [...fallback].sort((x, y) => String(y.posted || '').localeCompare(String(x.posted || '')))) {
+            if (topUp.length >= missing) break;
+            const k = keyOf(j);
+            if (have.has(k) || ageDays(j.posted) > CARRY_MAX_AGE_DAYS) continue;
+            have.add(k);
+            topUp.push(j);
+          }
           jobs.push(...topUp);
-          console.error(`jooble: ${jobs.length - topUp.length} جديد + ${topUp.length} منقول من التشغيل السابق`);
+          console.error(`jooble: ${jobs.length - topUp.length} جديد + ${topUp.length} منقول من التشغيل السابق (الهدف ${target})`);
         }
       }
       collected.set(source.key, jobs);
