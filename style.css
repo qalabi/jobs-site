@@ -441,3 +441,4 @@ body.app .fact{margin:0 0 10px}
 .elig-why{overflow-wrap:anywhere}
 /* الشريط العلوي يلتف بدل أن يتجاوز العرض بين 521 و1000 بكسل */
 .topbar{flex-wrap:wrap}
+.mark.elig-relocation{background:var(--warm-soft);border-color:#f2dcc4;color:#8a5a12}
