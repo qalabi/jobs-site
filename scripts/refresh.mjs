@@ -520,6 +520,12 @@ async function fromAdzuna() {
 // مفتاح الولايات المتحدة يُستعمل أيضاً مع باراميتر location لدول بلا مفتاح خاص (يعمل عملياً، لكن Jooble لا تضمنه).
 const JOOBLE_KEYWORDS = ['', 'developer', 'data analyst', 'designer', 'sales', 'accountant', 'customer support', 'nurse'];
 const JOOBLE_EXTRA_KEYWORDS = ['', 'engineer'];
+// دول الأولوية (مصر أولاً): كلمات أكثر، منها بالعربي، وسقف أعلى. الزيادة كلها ~8 طلبات من حد الـ100 اليومي.
+const JOOBLE_PRIORITY = {
+  EG: { keywords: ['', 'engineer', 'مهندس', 'محاسب', 'مبيعات', 'خدمة عملاء', 'مطور', 'مصمم'], cap: 100 },
+  SA: { keywords: ['', 'engineer', 'مهندس'], cap: 60 },
+  AE: { keywords: ['', 'engineer', 'sales'], cap: 60 },
+};
 
 const JOOBLE_LOCATION = { US: 'United States', SG: 'Singapore', SA: 'Saudi Arabia', EG: 'Egypt', AE: 'United Arab Emirates', QA: 'Qatar', KW: 'Kuwait', BH: 'Bahrain', OM: 'Oman', JO: 'Jordan', LB: 'Lebanon', IQ: 'Iraq', MA: 'Morocco', DZ: 'Algeria', TN: 'Tunisia', LY: 'Libya', SD: 'Sudan', YE: 'Yemen', PS: 'Palestine', IN: 'India', BR: 'Brazil', PL: 'Poland', ES: 'Spain', ZA: 'South Africa', NZ: 'New Zealand', AT: 'Austria', CH: 'Switzerland', IE: 'Ireland', JP: 'Japan', KR: 'South Korea', TR: 'Turkey', SE: 'Sweden', PT: 'Portugal', MY: 'Malaysia', PH: 'Philippines' };
 
@@ -542,7 +548,7 @@ function joobleTargets() {
   const viaUs = [];
   if (us) {
     for (const [cc, location] of Object.entries(JOOBLE_LOCATION)) {
-      if (!have.has(cc)) viaUs.push({ cc, host: us.host, key: us.key, location, keywords: JOOBLE_EXTRA_KEYWORDS, viaUs: true });
+      if (!have.has(cc)) viaUs.push({ cc, host: us.host, key: us.key, location, keywords: JOOBLE_PRIORITY[cc]?.keywords || JOOBLE_EXTRA_KEYWORDS, cap: JOOBLE_PRIORITY[cc]?.cap, viaUs: true });
     }
   }
   return [...own, ...viaUs];
@@ -590,7 +596,7 @@ async function fromJooble() {
       }
     }
     // سقف لكل دولة حتى لا تأكل الدول الأولى الميزانية كلها
-    const picked = mine.slice(0, target.viaUs ? 40 : 100);
+    const picked = mine.slice(0, target.cap || (target.viaUs ? 40 : 100));
     if (picked.length) perCountry[target.cc] = (perCountry[target.cc] || 0) + picked.length;
     out.push(...picked);
   }
