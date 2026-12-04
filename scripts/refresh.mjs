@@ -807,7 +807,7 @@ async function verifyJobs(list) {
    (429/403 أو فشل متتابع) نتوقف عنه في هذا التشغيل. لا يُخزَّن من الوصف شيء سوى vs و vp. */
 const ATS_TIMEOUT_MS = 12000;
 const ATS_CONCURRENCY = 5;
-const ATS_BUDGET_MS = 6 * 60 * 1000;
+const ATS_BUDGET_MS = 3 * 60 * 1000;
 const ATS_MAX_CONSEC_FAIL = 6;
 const decodeHtml = (s) => String(s || '')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
@@ -862,6 +862,7 @@ async function enrichCarried(jobs) {
     const list = jobs.filter((j) => j.src === src);
     const st = { listings: list.length, fetched: 0, failed: 0, gone: 0, skipped: 0, longest: 0, blocked: '' };
     stats[src] = st;
+    console.error(`ats ${src}: بدء (${list.length})`);
     const apply = (job, text) => {
       const full = clean(text);
       if (!full) { st.skipped += 1; return; }
@@ -923,6 +924,7 @@ async function enrichCarried(jobs) {
     } catch (err) {
       console.error(`${src}: ${err.message}`);
     }
+    console.error(`ats ${src}: انتهى، fetched=${st.fetched} failed=${st.failed} blocked=${st.blocked || '-'}`);
   }
   return stats;
 }
@@ -952,6 +954,20 @@ async function main() {
       const raw = await source.fn();
       const jobs = raw.map((row) => normalize(row, source.key)).filter(Boolean).slice(0, source.cap);
       if (!jobs.length) throw new Error('لم يرجع أي إعلان');
+      if (source.key === 'jooble') {
+        // يوم سيئ لجووبل (طلبات مرفوضة أو مخنوقة) لا يُنقص الموقع: نُكمل بإعلانات التشغيل السابق
+        // التي لا تزال أصغر من 150 يوماً، الأحدث أولاً، حتى نصل إلى عدد التشغيل السابق.
+        const have = new Set(jobs.map((j) => j.url));
+        const missing = fallback.length - jobs.length;
+        if (missing > 0) {
+          const topUp = fallback
+            .filter((j) => !have.has(j.url) && ageDays(j.posted) <= CARRY_MAX_AGE_DAYS)
+            .sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')))
+            .slice(0, missing);
+          jobs.push(...topUp);
+          console.error(`jooble: ${jobs.length - topUp.length} جديد + ${topUp.length} منقول من التشغيل السابق`);
+        }
+      }
       collected.set(source.key, jobs);
       status.push({ src: source.key, ok: true, count: jobs.length });
       console.error(`${source.key}: ${jobs.length}`);
