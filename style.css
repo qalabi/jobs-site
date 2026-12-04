@@ -430,3 +430,14 @@ body.app .fact{margin:0 0 10px}
 .level-fix .lvl-now{display:inline-block;margin:4px 0 8px;font-weight:700;font-size:14px}
 .level-fix .chips{gap:6px}
 .level-fix .filter-note{margin:8px 0 0}
+
+/* الأهلية الدولية */
+.elig{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line-2);border-radius:14px;background:#fff}
+.elig .filter-label{font-size:14px;color:var(--ink)}
+.elig .filter-note{margin:8px 0 0;font-size:12px}
+.mark.elig-sponsored{background:var(--ok-soft);border-color:#bfe4d5;color:var(--ok)}
+.mark.elig-remote{background:var(--soft);border-color:#cdd8ff;color:var(--accent-2)}
+.mark.elig-unstated{background:#fff;border-color:var(--line-2);color:var(--ink-3);font-weight:600}
+.elig-why{overflow-wrap:anywhere}
+/* الشريط العلوي يلتف بدل أن يتجاوز العرض بين 521 و1000 بكسل */
+.topbar{flex-wrap:wrap}
