@@ -114,6 +114,11 @@
             <button class="btn chip rail-toggle" id="rail-toggle" type="button" data-i18n="filter_btn">تصفية</button>
           </div>
           <div class="chips scope-chips" id="scope-chips"></div>
+          <div class="filter elig" id="elig-filter" role="group" aria-labelledby="elig-label">
+            <span class="filter-label" id="elig-label" data-i18n="elig_label">يقبل متقدمين من خارج الدولة</span>
+            <div class="chips" id="elig-chips"></div>
+            <p class="filter-note" data-i18n="elig_note">التصنيف يُقرأ من نص الإعلان المخزّن عندنا فقط. «غير مذكورة» لا تعني الرفض ولا القبول: تأكد من صفحة الإعلان.</p>
+          </div>
           <div class="chips" id="special-bar" hidden></div>
           <p class="callout warn" id="coverage-note" hidden></p>
           <p class="filter-note" id="remote-line" hidden></p>
@@ -218,6 +223,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="monetize.js"></script>
 <script src="supabase.min.js"></script>
+<script src="visa.js"></script>
 <script src="app.js"></script>
 <script src="account.js"></script>
 <script src="features.js"></script>
