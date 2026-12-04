@@ -98,7 +98,8 @@
   }
   function newCount(a) {
     const seen = new Set(a.seen || []);
-    return hits(a).filter((j) => !seen.has(j.url)).length;
+    // يُعدّ الإعلان مرئياً إن طابق مفتاحه الثابت، أو رابطه في تنبيهات أُنشئت قبل المفتاح.
+    return hits(a).filter((j) => !seen.has(J().jobKey(j)) && !seen.has(j.url)).length;
   }
   function describe(a) {
     const bits = [];
@@ -155,7 +156,7 @@
         const mark = mk('button', 'btn ghost', t('alert_mark'));
         mark.type = 'button';
         mark.addEventListener('click', () => {
-          a.seen = hits(a).map((j) => j.url).slice(0, 900);
+          a.seen = [...new Set(hits(a).map((j) => J().jobKey(j)))].slice(0, 900);
           saveAlerts(); renderAlerts();
         });
         row.appendChild(mark);
