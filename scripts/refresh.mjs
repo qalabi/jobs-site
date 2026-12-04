@@ -18,6 +18,10 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { promises as dns } from 'node:dns';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+// نفس المصنِّف الذي تستعمله الصفحة (visa.js): قواعد واحدة وصارمة في الجهتين.
+const { visaOf } = createRequire(import.meta.url)('../visa.js');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data.json');
@@ -682,6 +686,7 @@ function durationFromText(desc) {
   return /year/i.test(m[2]) ? `${m[1]} سنة` : `${m[1]} شهراً`;
 }
 
+const DESC_LEN = new Map(); // أطول وصف لكل مصدر، للسجل فقط
 function normalize(raw, src) {
   const { m, r } = resolvePlace(raw.location, raw.remote);
   if (raw.cc && !m.length) m.push(raw.cc);
@@ -692,6 +697,10 @@ function normalize(raw, src) {
   const ct = raw.ct || detectType(`${title} ${desc}`.slice(0, 4000));
   const providerSalary = clean(raw.salary || '').slice(0, 40);
   const descSalary = providerSalary ? '' : salaryFromText(desc);
+  // التصنيف يجري هنا على أطول وصف أعاده المصدر، ولا يُخزَّن منه إلا الحكم وعبارة قصيرة.
+  const full = clean(desc);
+  DESC_LEN.set(src, Math.max(DESC_LEN.get(src) || 0, full.length));
+  const vis = visaOf({ t: title, loc: clean(raw.location), r, snip: full, reqs: [] });
   return {
     t: title,
     c: clean(raw.company).slice(0, 90),
@@ -711,6 +720,8 @@ function normalize(raw, src) {
     url: raw.url,
     src,
     posted: raw.date,
+    vs: vis.status,
+    ...(vis.phrase ? { vp: vis.phrase.slice(0, 60) } : {}),
   };
 }
 
@@ -789,6 +800,133 @@ async function verifyJobs(list) {
   console.error(`التحقّق: ${queue.length} نطاقاً، ${badged} إعلاناً بشارة`);
 }
 
+
+/* ---------------------------------------------------------- لوحات الشركات: وصف كامل للتصنيف فقط
+   واجهات عامة بلا مفاتيح. طلب واحد لكل إعلان (أشبي: طلب واحد لكل لوحة)، تزامن صغير، مهلة قصيرة.
+   فشل طلب لا يفشل التشغيل: يبقى الإعلان بحكمه السابق أو «غير مذكورة». إذا رفض مصدر الطلبات
+   (429/403 أو فشل متتابع) نتوقف عنه في هذا التشغيل. لا يُخزَّن من الوصف شيء سوى vs و vp. */
+const ATS_TIMEOUT_MS = 12000;
+const ATS_CONCURRENCY = 5;
+const ATS_BUDGET_MS = 6 * 60 * 1000;
+const ATS_MAX_CONSEC_FAIL = 6;
+const decodeHtml = (s) => String(s || '')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+  .replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+
+async function atsFetch(url, manual = false) {
+  const res = await fetch(url, {
+    headers: { 'user-agent': UA, accept: 'application/json' },
+    signal: AbortSignal.timeout(ATS_TIMEOUT_MS),
+    redirect: manual ? 'manual' : 'follow',
+  });
+  if (manual) return res;
+  if (!res.ok) { const e = new Error(`HTTP ${res.status}`); e.status = res.status; throw e; }
+  return res.json();
+}
+
+const ATS = {
+  greenhouse: async (job) => {
+    const m = job.url.match(/greenhouse\.io\/([^/?#]+)\/jobs\/(\d+)/);
+    if (!m) return null; // رابط على موقع الشركة (gh_jid): لوحة التوظيف غير معروفة
+    const d = await atsFetch(`https://boards-api.greenhouse.io/v1/boards/${m[1]}/jobs/${m[2]}`);
+    return decodeHtml(d.content);
+  },
+  smartrecruiters: async (job) => {
+    const m = job.url.match(/smartrecruiters\.com\/([^/?#]+)\/(\d+)/);
+    if (!m) return null;
+    const d = await atsFetch(`https://api.smartrecruiters.com/v1/companies/${m[1]}/postings/${m[2]}`);
+    return Object.values(d?.jobAd?.sections || {}).map((s) => s?.text || '').join(' ');
+  },
+  lever: async (job) => {
+    const m = job.url.match(/lever\.co\/([^/?#]+)\/([0-9a-f-]{36})/i);
+    if (!m) return null;
+    const d = await atsFetch(`https://api.lever.co/v0/postings/${m[1]}/${m[2]}`);
+    return [d.descriptionPlain, ...(d.lists || []).map((l) => `${l.text || ''} ${l.content || ''}`), d.additionalPlain].join(' ');
+  },
+  workable: async (job) => {
+    const m = job.url.match(/workable\.com\/j\/([A-Za-z0-9]+)/);
+    if (!m) return null;
+    const res = await atsFetch(`https://apply.workable.com/j/${m[1]}`, true);
+    const acc = (res.headers.get('location') || '').match(/workable\.com\/([^/?#]+)\/j\//) || (res.headers.get('location') || '').match(/^\/([^/?#]+)\/j\//);
+    if (res.status === 429 || res.status === 403) { const e = new Error(`HTTP ${res.status}`); e.status = res.status; throw e; }
+    if (!acc || acc[1] === 'api') return null;
+    const d = await atsFetch(`https://apply.workable.com/api/v2/accounts/${acc[1]}/jobs/${m[1]}`);
+    return `${d.description || ''} ${d.requirements || ''} ${d.benefits || ''}`;
+  },
+};
+
+async function enrichCarried(jobs) {
+  const stats = {};
+  const deadline = Date.now() + ATS_BUDGET_MS;
+  for (const src of CARRY_SOURCES) {
+    const list = jobs.filter((j) => j.src === src);
+    const st = { listings: list.length, fetched: 0, failed: 0, gone: 0, skipped: 0, longest: 0, blocked: '' };
+    stats[src] = st;
+    const apply = (job, text) => {
+      const full = clean(text);
+      if (!full) { st.skipped += 1; return; }
+      st.fetched += 1;
+      st.longest = Math.max(st.longest, full.length);
+      const v = visaOf({ t: job.t, loc: job.loc, r: job.r, snip: full, reqs: [] });
+      job.vs = v.status;
+      if (v.phrase) job.vp = v.phrase.slice(0, 60); else delete job.vp;
+    };
+    try {
+      if (src === 'ashby') {
+        // لوحة أشبي كاملة بطلب واحد، ثم نطابق بمعرّف الإعلان.
+        const boards = new Map();
+        for (const job of list) {
+          const m = job.url.match(/ashbyhq\.com\/([^/?#]+)\/([0-9a-f-]{36})/i);
+          if (!m) { st.skipped += 1; continue; }
+          if (!boards.has(m[1])) boards.set(m[1], []);
+          boards.get(m[1]).push([m[2].toLowerCase(), job]);
+        }
+        let consec = 0;
+        for (const [board, items] of boards) {
+          if (st.blocked || Date.now() > deadline) { st.skipped += items.length; continue; }
+          try {
+            const d = await atsFetch(`https://api.ashbyhq.com/posting-api/job-board/${board}`);
+            consec = 0;
+            const byId = new Map((d.jobs || []).map((x) => [String(x.id).toLowerCase(), x.descriptionPlain || x.descriptionHtml || '']));
+            for (const [id, job] of items) {
+              if (byId.has(id)) apply(job, byId.get(id)); else st.gone += 1;
+            }
+          } catch (err) {
+            st.failed += items.length;
+            if (err.status === 429 || err.status === 403) st.blocked = `HTTP ${err.status}`;
+            else if (err.status !== 404 && (consec += 1) >= ATS_MAX_CONSEC_FAIL) st.blocked = 'فشل متتابع';
+            console.error(`ashby ${board}: ${err.message}`);
+          }
+        }
+      } else {
+        let next = 0;
+        let consec = 0;
+        const worker = async () => {
+          while (!st.blocked && Date.now() < deadline) {
+            const job = list[next]; next += 1;
+            if (!job) return;
+            try {
+              const text = await ATS[src](job);
+              consec = 0;
+              if (text == null) st.skipped += 1; else apply(job, text);
+            } catch (err) {
+              if (err.status === 404) { st.gone += 1; continue; }
+              st.failed += 1;
+              if (err.status === 429 || err.status === 403) st.blocked = `HTTP ${err.status}`;
+              else if ((consec += 1) >= ATS_MAX_CONSEC_FAIL) st.blocked = 'فشل متتابع';
+              console.error(`${src}: ${err.message}`);
+            }
+          }
+        };
+        await Promise.all(Array.from({ length: ATS_CONCURRENCY }, worker));
+      }
+    } catch (err) {
+      console.error(`${src}: ${err.message}`);
+    }
+  }
+  return stats;
+}
+
 async function main() {
   const base = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
   const prev = Array.isArray(base.jobs) ? base.jobs : [];
@@ -845,6 +983,22 @@ async function main() {
       if (ARAB_ONLY && !(job.m || []).some((cc) => ARAB_CC.has(cc))) continue;
       jobs.push({ ...job, src });
     }
+  }
+
+  const atsStats = await enrichCarried(jobs);
+
+  // إعلانات منقولة من التشغيل السابق ولا وصف كاملاً لها: تُصنَّف مما خُزّن لها فقط.
+  for (const job of jobs) {
+    if (job.vs) continue;
+    const v = visaOf({ t: job.t, loc: job.loc, r: job.r, snip: job.snip, reqs: job.reqs });
+    job.vs = v.status;
+    if (v.phrase) job.vp = v.phrase.slice(0, 60);
+  }
+  console.error('أطول وصف أعاده كل مصدر (حرف):', JSON.stringify(Object.fromEntries(DESC_LEN)));
+  for (const [src, st] of Object.entries(atsStats)) {
+    const b = { sponsored: 0, relocation: 0, remote: 0, unstated: 0 };
+    for (const j of jobs) if (j.src === src) b[j.vs] += 1;
+    console.error(`ats ${src}: ${JSON.stringify({ ...st, buckets: b })}`);
   }
 
   jobs.sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')) || a.t.localeCompare(b.t));
