@@ -265,7 +265,28 @@ function persistSaved() {
   }
 }
 
-const isSaved = (job) => SAVED.some((j) => j.url === job.url);
+const savedKey = (j) => j.key || jobKey(j);
+const isSaved = (job) => { const k = jobKey(job); return SAVED.some((j) => savedKey(j) === k); };
+
+/* المحفوظات القديمة بلا مفتاح: نعطيها مفتاحاً، ونحدّث نسخة الإعلان من القائمة الحالية (رابط التقديم الجديد)
+   إن وُجدت. ما لم نجده اليوم يبقى كما هو بنسخته المحفوظة: غيابه من التحديث لا يعني أنه أُغلق. */
+function migrateSaved() {
+  if (!DATA || !SAVED.length) return;
+  const byKey = new Map(DATA.jobs.map((j) => [jobKey(j), j]));
+  const seen = new Set();
+  const next = [];
+  let changed = false;
+  for (const s of SAVED) {
+    const key = savedKey(s);
+    if (seen.has(key)) { changed = true; continue; }
+    seen.add(key);
+    const cur = byKey.get(key);
+    if (!s.key || (cur && cur.url !== s.url)) changed = true;
+    next.push(cur ? { ...cur, key, savedAt: s.savedAt } : { ...s, key });
+  }
+  SAVED = next;
+  if (changed) persistSaved();
+}
 
 /* ---------------------------------------------------------- التحقّق من الإعلان */
 const AGG = ['adzuna', 'jooble', 'remoteok', 'remotive', 'jobicy', 'himalayas', 'arbeitnow', 'workingnomads', 'wwr'];
@@ -290,17 +311,19 @@ function suspicion(job) {
 }
 
 function toggleSaved(job) {
-  const i = SAVED.findIndex((j) => j.url === job.url);
+  const key = jobKey(job);
+  const i = SAVED.findIndex((j) => savedKey(j) === key);
   if (i >= 0) SAVED.splice(i, 1);
-  else SAVED.unshift({ ...job, savedAt: new Date().toISOString() });
+  else SAVED.unshift({ ...job, key, savedAt: new Date().toISOString() });
   persistSaved();
   renderSavedCount();
   if (window.FEAT) window.FEAT.savedToast(job, i < 0);
   render();
 }
 
-function removeSaved(url) {
-  SAVED = SAVED.filter((j) => j.url !== url);
+function removeSaved(job) {
+  const key = jobKey(job);
+  SAVED = SAVED.filter((j) => savedKey(j) !== key);
   persistSaved();
   render();
 }
@@ -326,9 +349,12 @@ function fmtStamp(iso) {
   }).format(d);
 }
 
+/* رمز دولة من حرفين في آخر النص بعد فاصلة فقط يُعرض بحروف كبيرة: «Maadi, eg» تصير «Maadi, EG». للعرض فقط، لا للبيانات. */
+const fmtLoc = (v) => String(v || '').replace(/(,\s*)([a-z]{2})$/, (m, c, cc) => c + cc.toUpperCase());
+
 function placeText(job) {
   const names = (job.m || []).map((cc) => countryName(cc)).filter(Boolean);
-  if (!names.length) return job.r ? tr('remote_many') : (job.loc || tr('loc_unknown'));
+  if (!names.length) return job.r ? tr('remote_many') : (fmtLoc(job.loc) || tr('loc_unknown'));
   if (!job.r) {
     if (names.length === 1) {
       const city = (job.loc || '').split(',')[0].trim();
@@ -431,12 +457,15 @@ function renderChips(host, items, value, initial, onPick, which) {
 
 /* دمج الإعلانات المكررة: نفس العنوان ونفس الشركة ونفس الموقع = إعلان واحد.
    لا ندمج عنواناً وشركة فقط، لأن ذلك يخلط وظائف مختلفة في مدن مختلفة. */
+/* مفتاح ثابت للإعلان: العنوان والشركة والموقع. روابط بعض المصادر (جووبل) تتغيّر في كل تحديث،
+   فلا يصلح الرابط مفتاحاً للمحفوظات. */
+const normKey = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const jobKey = (j) => `${normKey(j.t)}|${normKey(j.c)}|${normKey(j.loc)}`;
 function dedupeJobs(list) {
   const seen = new Set();
   const out = [];
-  const norm = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   for (const j of list) {
-    const key = `${norm(j.t)}|${norm(j.c)}|${norm(j.loc)}`;
+    const key = jobKey(j);
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(j);
@@ -836,7 +865,7 @@ function jobCard(job, options = {}) {
     rm.className = 'btn save on';
     rm.innerHTML = `<span class="ico" aria-hidden="true">★</span> ${tr('remove')}`;
     rm.setAttribute('aria-label', tr('aria_remove', job.t));
-    rm.addEventListener('click', () => removeSaved(job.url));
+    rm.addEventListener('click', () => removeSaved(job));
     actions.appendChild(rm);
   } else {
     const save = document.createElement('button');
@@ -1113,6 +1142,7 @@ fetch('data.json')
     d.dupRemoved = before - d.jobs.length;
     if (d.stats) d.stats.total = d.jobs.length;
     DATA = d;
+    migrateSaved();
     renderClosing();
     renderSources();
     const remembered = loadCountry();
@@ -1138,5 +1168,5 @@ fetch('data.json')
   });
 
 /* تكشف الواجهة ما يحتاجه ملف الحساب، دون تغيير أي سلوك قائم. */
-window.JOBS = { get DATA() { return DATA; }, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
+window.JOBS = { get DATA() { return DATA; }, jobKey, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
   countryName, fmtDate, specLabel, get LANG() { return LANG; }, tr, suspicion, isFeed, badgeOk, badgeHost, hostOf };
