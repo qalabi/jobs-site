@@ -28,10 +28,10 @@ const I18N = {
     tools_btn: 'أدوات مجانية',
     remote_label: 'العمل عن بُعد', level_label: 'مستوى الخبرة',
     level_note: 'المستوى مقروء من عنوان الإعلان نفسه: تدريب، مبتدئ، خبير. وما لا يقوله العنوان لا نخمّنه.',
-    elig_label: 'يقبل متقدمين من خارج الدولة', elig_all: 'الكل', elig_sponsored: 'تأشيرة مذكورة', elig_remote: 'عن بُعد من أي مكان', elig_unstated: 'غير مذكورة',
+    elig_label: 'يقبل متقدمين من خارج الدولة', elig_all: 'الكل', elig_sponsored: 'تأشيرة مذكورة', elig_relocation: 'دعم انتقال', elig_remote: 'عن بُعد من أي مكان', elig_unstated: 'غير مذكورة',
     elig_note: 'التصنيف يُقرأ من نص الإعلان المخزّن عندنا فقط. «غير مذكورة» لا تعني الرفض ولا القبول: تأكد من صفحة الإعلان.',
-    tag_sponsored: 'تأشيرة مذكورة', tag_remote: 'عن بُعد', tag_unstated: 'غير مذكورة',
-    why_sponsored: (p) => `ذكر الإعلان: «${p}»`, why_remote: (p) => `الموقع في الإعلان: «${p}»`,
+    tag_sponsored: 'تأشيرة مذكورة', tag_relocation: 'دعم انتقال', tag_remote: 'عن بُعد', tag_unstated: 'غير مذكورة',
+    why_sponsored: (p) => `ذكر الإعلان: «${p}»`, why_relocation: (p) => `ذكر الإعلان: «${p}» (دعم انتقال، لا تأشيرة)`, why_remote: (p) => `الموقع في الإعلان: «${p}»`,
     dollar_title: 'وظائف عن بُعد بالدولار', visa_title: 'إعلانات تذكر التأشيرة',
     alerts_title: 'تنبيهاتي (في هذا المتصفح)',
     alerts_note: 'التنبيهات محفوظة في هذا المتصفح فقط: نقارنها بالإعلانات عند كل زيارة ونخبرك بالجديد. لا بريد، ولا رسائل، ولا نطلب رقمك.',
@@ -103,10 +103,10 @@ const I18N = {
     tools_btn: 'Free tools',
     remote_label: 'Remote work', level_label: 'Experience level',
     level_note: 'The level is read from the job title itself: internship, junior, senior. What the title does not say, we do not guess.',
-    elig_label: 'Accepts applicants from abroad', elig_all: 'All', elig_sponsored: 'Visa mentioned', elig_remote: 'Remote, open anywhere', elig_unstated: 'Not stated',
+    elig_label: 'Accepts applicants from abroad', elig_all: 'All', elig_sponsored: 'Visa mentioned', elig_relocation: 'Relocation support', elig_remote: 'Remote, open anywhere', elig_unstated: 'Not stated',
     elig_note: 'Read only from the listing text we store. "Not stated" means neither a yes nor a no: check the listing page.',
-    tag_sponsored: 'Visa mentioned', tag_remote: 'Remote', tag_unstated: 'Not stated',
-    why_sponsored: (p) => `The listing says: "${p}"`, why_remote: (p) => `Location in the listing: "${p}"`,
+    tag_sponsored: 'Visa mentioned', tag_relocation: 'Relocation support', tag_remote: 'Remote', tag_unstated: 'Not stated',
+    why_sponsored: (p) => `The listing says: "${p}"`, why_relocation: (p) => `The listing says: "${p}" (relocation help, not a visa)`, why_remote: (p) => `Location in the listing: "${p}"`,
     dollar_title: 'Remote jobs paid in dollars', visa_title: 'Listings that mention a visa',
     alerts_title: 'My alerts (in this browser)',
     alerts_note: 'Alerts stay in this browser: we compare them with the listings on each visit and tell you what is new. No email, no messages, no phone number.',
@@ -917,10 +917,10 @@ function renderSaved() {
 function renderElig(pool) {
   const host = el('elig-chips');
   if (!host) return;
-  const n = { sponsored: 0, remote: 0, unstated: 0 };
+  const n = { sponsored: 0, relocation: 0, remote: 0, unstated: 0 };
   for (const j of pool) n[eligOf(j).status]++;
   host.textContent = '';
-  const opts = [['', tr('elig_all'), pool.length], ['sponsored', tr('elig_sponsored'), n.sponsored], ['remote', tr('elig_remote'), n.remote], ['unstated', tr('elig_unstated'), n.unstated]];
+  const opts = [['', tr('elig_all'), pool.length], ['sponsored', tr('elig_sponsored'), n.sponsored], ['relocation', tr('elig_relocation'), n.relocation], ['remote', tr('elig_remote'), n.remote], ['unstated', tr('elig_unstated'), n.unstated]];
   for (const [key, label, count] of opts) {
     const b = document.createElement('button');
     b.type = 'button';
