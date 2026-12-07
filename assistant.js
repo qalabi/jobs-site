@@ -42,7 +42,7 @@
       letter_title: 'خطاب تقديم', letter_copy: 'نسخ', letter_close: 'إغلاق الخطاب',
       letter_src: 'مكتوب من سيرتك ومن نص الإعلان. راجعه قبل ما تبعته.',
       note_no_send: 'الموقع مش بيقدّم بدل عنك: زر «قدّم» بيفتح الإعلان الأصلي في تاب جديد، والخطاب جاهز للنسخ.',
-      mode_jobs: 'بدور على وظيفة', mode_workers: 'بدور على عامل',
+      mode_jobs: 'بدور على وظيفة', mode_workers: 'بدور على عامل', remote_word: 'عن بُعد',
       jobs_word: 'إعلان',
       whello: 'اكتب مين محتاجه: «محتاج سباك في القاهرة»، «كهربائي في الجيزة»، وأنا أدوّر في دليل الحرفيين.',
       wph: 'مثال: محتاج سباك في القاهرة',
@@ -77,7 +77,7 @@
       letter_title: 'Cover letter', letter_copy: 'Copy', letter_close: 'Close letter',
       letter_src: 'Written from your CV and the listing text. Read it before you send it.',
       note_no_send: 'This site never applies for you: Apply opens the original posting in a new tab and the letter is ready to paste.',
-      mode_jobs: 'Find a job', mode_workers: 'Find a worker',
+      mode_jobs: 'Find a job', mode_workers: 'Find a worker', remote_word: 'Remote',
       jobs_word: 'listings',
       whello: 'Say what you need: "need a plumber in Cairo", "electrician in Giza", and I search the trades directory.',
       wph: 'e.g. need a plumber in Cairo',
@@ -596,7 +596,12 @@
     title.rel = 'noopener noreferrer';
     row.appendChild(title);
     var meta = el('div', 'assist-hit-m');
-    meta.textContent = [job.c, J.placeText ? J.placeText(job) : job.loc, job.sal].filter(Boolean).join(' · ');
+    var bits = [job.c];
+    var ctm = (J.CT && job.ct) ? (J.CT[isEn() ? 'en' : 'ar'] || {})[job.ct] : '';
+    if (ctm) bits.push(ctm);
+    if (job.r) bits.push(t('remote_word'));
+    if (job.sal) bits.push(job.sal);
+    meta.textContent = bits.filter(Boolean).join(' · ');
     row.appendChild(meta);
     var acts = el('div', 'assist-hit-a');
     var ap = el('a', 'btn chip', t('apply') + ' ↗');
