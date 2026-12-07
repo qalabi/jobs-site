@@ -139,6 +139,19 @@ const money = (n) => new Intl.NumberFormat('en-US').format(n);
 
 let pstate = { trade: 'all', city: 'all', q: '' };
 
+
+/* علامة التوثيق للحرفي: تُمنح يدوياً فقط بعد التحقق من رقمه أو من شغله.
+   لا يستطيع الزائر منحها لنفسه: تُكتب في بيانات الدليل (providers-data.js) من فريق الموقع. */
+function verifiedMark(p, small) {
+  if (!p || !p.verified || !p.verified.at) return null;
+  const b = mk('span', 'mark verified' + (small ? ' small' : ''));
+  b.textContent = '✓ ' + (LANG === 'en' ? 'Verified' : 'موثّق');
+  b.title = LANG === 'en'
+    ? 'Checked by the site team on ' + p.verified.at + ': ' + (p.verified.method === 'phone' ? 'the number was called' : 'the work was seen') + '. This mark is set by the team, never by the visitor.'
+    : 'اتأكدنا منه بنفسنا بتاريخ ' + p.verified.at + ': ' + (p.verified.method === 'phone' ? 'اتصلنا بالرقم' : 'شوفنا الشغل') + '. العلامة بيحطها فريق الموقع، مش الزائر.';
+  return b;
+}
+
 function renderList(root) {
   root.textContent = '';
   const head = mk('header', 'head');
@@ -215,7 +228,10 @@ function renderList(root) {
       const card = mk('article', 'prov-card');
       const top = mk('div', 'prov-top');
       top.appendChild(mk('span', 'prov-badge', pt('sample_badge')));
-      top.appendChild(mk('h3', '', nameOf(tradeOf(p.trade))));
+      const h3 = mk('h3', '', nameOf(tradeOf(p.trade)));
+      top.appendChild(h3);
+      const vm = verifiedMark(p, true);
+      if (vm) top.appendChild(vm);
       card.appendChild(top);
       card.appendChild(mk('p', 'prov-meta', `${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
       const chips = mk('div', 'chips');
@@ -343,7 +359,12 @@ function renderProfile(root, id) {
   const p = PROVIDERS.find((x) => x.id === id);
 
   const head = mk('header', 'head');
-  head.appendChild(mk('h1', '', p ? `${nameOf(tradeOf(p.trade))} — ${nameOf(p.area)}` : pt('h1')));
+  const h1 = mk('h1', '', p ? `${nameOf(tradeOf(p.trade))} — ${nameOf(p.area)}` : pt('h1'));
+  if (p) {
+    const vm = verifiedMark(p);
+    if (vm) h1.appendChild(document.createTextNode(' ')), h1.appendChild(vm);
+  }
+  head.appendChild(h1);
   if (p) head.appendChild(mk('p', 'count', `${nameOf(tradeOf(p.trade))} · ${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
   root.appendChild(head);
 
