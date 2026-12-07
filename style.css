@@ -606,3 +606,8 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
 .sheet-desc-p{margin:0 0 9px;font-size:13.5px;line-height:1.8;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
 .sheet-desc-note{margin:0;font-size:13px;color:var(--ink-2)}
 .sheet-desc-src{margin:8px 0 0;font-size:12px;color:var(--ink-2)}
+
+/* علامة التوثيق: شركة (إيميل على دومينها) أو حرفي (تحقق يدوي من الفريق) */
+.mark.verified{background:var(--ok-soft);border-color:#c5e7d2;color:var(--ok);font-weight:800}
+.mark.verified.small{font-size:10.5px;padding:1px 7px}
+.employer + .mark.verified{margin-inline-start:6px}
