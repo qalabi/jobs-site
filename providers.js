@@ -377,6 +377,21 @@ function renderProfile(root, id) {
 
   /* الأفاتار والمعرض: كل ما يختاره الزائر يبقى في متصفحه على جهازه فقط.
      لا يُرفع لأي مكان ولا يظهر لأي زائر آخر، فهو معاينة لملفه لا ملف منشور. */
+  const ICONS = {
+    wrench: 'M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2 2 0 0 1-2.8 0l-2.2-2.2a2 2 0 0 1 0-2.8z',
+    bolt: 'M13 2 4 14h6l-1 8 9-12h-6z',
+    broom: 'M4 20l7-7M9 9l6 6M14 4l6 6-4 4-6-6z',
+    saw: 'M3 17l14-14 4 4-14 14zM7 13l4 4',
+    roller: 'M4 4h12v4H4zM16 6h4v6h-8v3M12 15v5',
+    snow: 'M12 2v20M4 7l16 10M20 7L4 17',
+    truck: 'M2 7h11v8H2zM13 10h5l3 3v2h-8zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+    hat: 'M3 17h18M6 17a6 6 0 0 1 12 0M10 11V7h4v4'
+  };
+  function iconSvg(name, size) {
+    const d = ICONS[name] || ICONS.wrench;
+    const s = size || 24;
+    return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
   const PROF_KEY = 'jobs:provider:' + p.id;
   let local = {};
   try { local = JSON.parse(localStorage.getItem(PROF_KEY) || '{}') || {}; } catch (e) {}
@@ -396,8 +411,8 @@ function renderProfile(root, id) {
       const im = document.createElement('img');
       im.src = local.photo; im.alt = '';
       av.appendChild(im);
-    } else if (local.emoji) {
-      av.textContent = local.emoji;
+    } else if (local.icon) {
+      av.innerHTML = iconSvg(local.icon, 40);
     } else {
       av.classList.add('pv-default');
       av.textContent = (nameOf(tradeOf(p.trade)) || '•').slice(0, 1);
@@ -406,11 +421,21 @@ function renderProfile(root, id) {
   drawAvatar();
   const avTools = mk('div', 'pv-avtools');
   const emojiRow = mk('div', 'pv-emojis');
-  ['🔧', '🔌', '🧹', '🪚', '🎨', '❄️', '🚚', '👷'].forEach((e) => {
-    const b = mk('button', 'pv-emoji', e);
+  [['wrench', 'سباك'], ['bolt', 'كهربائي'], ['broom', 'نظافة'], ['saw', 'نجار'], ['roller', 'دهان'], ['snow', 'تكييف'], ['truck', 'نقل'], ['hat', 'عامل']].forEach((it) => {
+    const b = mk('button', 'pv-emoji');
     b.type = 'button';
-    b.setAttribute('aria-label', (LANG === 'en' ? 'Use ' : 'استخدم ') + e);
-    b.addEventListener('click', () => { local.emoji = e; delete local.photo; saveLocal(); drawAvatar(); });
+    b.innerHTML = iconSvg(it[0], 22);
+    b.title = it[1];
+    b.setAttribute('aria-label', (LANG === 'en' ? 'Avatar icon: ' : 'أيقونة الصورة: ') + it[1]);
+    b.classList.toggle('on', local.icon === it[0]);
+    b.addEventListener('click', () => {
+      local.icon = it[0];
+      delete local.photo;
+      saveLocal();
+      drawAvatar();
+      emojiRow.querySelectorAll('.pv-emoji').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+    });
     emojiRow.appendChild(b);
   });
   const photoBtn = mk('label', 'btn chip pv-photobtn', LANG === 'en' ? 'Photo from device' : 'صورة من جهازك');
