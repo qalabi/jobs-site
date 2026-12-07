@@ -595,3 +595,14 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
 .pv-shot .pv-rm{align-self:flex-start;margin:6px 10px 8px;min-height:28px;font-size:12px}
 .pv-empty{margin:0;color:var(--ink-2);font-size:13px}
 .pv-add{position:relative;overflow:hidden;cursor:pointer}
+
+/* أيقونات الصورة الشخصية مرسومة (SVG) — لا تعتمد على خط إيموجي */
+.pv-emoji svg{display:block;margin:0 auto;color:var(--accent-2)}
+.pv-emoji.on{border-color:var(--accent);background:var(--soft)}
+.pv-avatar svg{color:var(--accent-2)}
+/* الوصف الكامل داخل لوحة الإعلان */
+.sheet-desc{margin:14px 0 4px;border-top:1px solid var(--line);padding-top:12px}
+.sheet-desc-h{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--accent-2)}
+.sheet-desc-p{margin:0 0 9px;font-size:13.5px;line-height:1.8;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.sheet-desc-note{margin:0;font-size:13px;color:var(--ink-2)}
+.sheet-desc-src{margin:8px 0 0;font-size:12px;color:var(--ink-2)}
