@@ -113,6 +113,10 @@
             </div>
             <button class="btn chip rail-toggle" id="rail-toggle" type="button" data-i18n="filter_btn">تصفية</button>
           </div>
+          <div class="mode-switch" id="mode-switch" role="group" aria-label="نوع البحث">
+            <button class="mode-btn selected" id="mode-jobs" type="button" data-mode="jobs">بدور على وظيفة</button>
+            <button class="mode-btn" id="mode-workers" type="button" data-mode="workers">بدور على عامل</button>
+          </div>
           <div class="chips scope-chips" id="scope-chips"></div>
           <div class="filter elig" id="elig-filter" role="group" aria-labelledby="elig-label">
             <span class="filter-label" id="elig-label" data-i18n="elig_label">يقبل متقدمين من خارج الدولة</span>
@@ -126,6 +130,24 @@
           <div class="actions">
             <button class="btn secondary" id="more" hidden></button>
           </div>
+        </section>
+
+        <section class="block" id="sec-workers" hidden>
+          <div class="sec-head">
+            <h2 class="block-label" id="workers-title">بحث عن عامل</h2>
+            <a class="btn chip" id="workers-all" href="providers.html">كل الحرفيين</a>
+          </div>
+          <p class="count" id="workers-count"></p>
+          <div class="filter">
+            <span class="filter-label" id="workers-trade-label">الخدمة</span>
+            <div class="chips" id="workers-trades"></div>
+          </div>
+          <div class="filter">
+            <span class="filter-label" id="workers-city-label">المدينة</span>
+            <div class="chips" id="workers-cities"></div>
+          </div>
+          <p class="filter-note" id="workers-note">الملفات المعروضة هنا أمثلة توضيحية موسومة «مثال»، بلا أسماء أو أرقام حقيقية.</p>
+          <div class="list" id="workers-list"></div>
         </section>
 
         <section class="block" id="sec-dollar" hidden>
@@ -200,15 +222,6 @@
   <!-- AdSense: مطفأ. لا يُحمّل أي سكربت من جوجل حتى يُشغّل في monetize.js بحساب صاحب الموقع. -->
   <div class="ad-slot" id="ad-slot" hidden aria-hidden="true"></div>
 
-  <section class="block" id="places">
-    <h2 class="block-label" data-i18n="places_title">صفحات الدول والتخصصات</h2>
-    <p class="filter-note" data-i18n="places_note">لكل دولة صفحتها، ولكل تخصص صفحته: نفس الإعلانات، بروابطها الأصلية، في صفحة مستقلة تُشارَك بسهولة.</p>
-    <p class="filter-label" data-i18n="places_countries">صفحات الدول</p>
-    <div class="chips" id="country-links"></div>
-    <p class="filter-label" data-i18n="places_specs">صفحات التخصصات</p>
-    <div class="chips" id="spec-links"></div>
-  </section>
-
   <nav class="foot-links">
     <a href="services.html" data-i18n="svc_link">خدماتنا</a>
     <a href="providers.html" data-i18n="prov_nav">الحرفيون</a>
@@ -229,5 +242,7 @@
 <script src="app.js"></script>
 <script src="account.js"></script>
 <script src="features.js"></script>
+<script src="providers-data.js"></script>
+<script src="assistant.js"></script>
 </body>
 </html>
