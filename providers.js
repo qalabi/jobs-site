@@ -375,6 +375,106 @@ function renderProfile(root, id) {
   hero.append(main, side);
   root.appendChild(hero);
 
+  /* الأفاتار والمعرض: كل ما يختاره الزائر يبقى في متصفحه على جهازه فقط.
+     لا يُرفع لأي مكان ولا يظهر لأي زائر آخر، فهو معاينة لملفه لا ملف منشور. */
+  const PROF_KEY = 'jobs:provider:' + p.id;
+  let local = {};
+  try { local = JSON.parse(localStorage.getItem(PROF_KEY) || '{}') || {}; } catch (e) {}
+  const saveLocal = () => { try { localStorage.setItem(PROF_KEY, JSON.stringify(local)); } catch (e) {} };
+
+  const pv = mk('section', 'block pv-block');
+  pv.appendChild(mk('h2', 'block-label', LANG === 'en' ? 'Your profile preview' : 'معاينة ملفك'));
+  pv.appendChild(mk('p', 'pv-note', LANG === 'en'
+    ? 'What you pick here is stored in this browser on your device only. Nothing is uploaded and nobody else sees it: this is a preview of your profile, not a published one.'
+    : 'اللي تختاره هنا بيتحفظ في المتصفح على جهازك بس. مفيش حاجة بتترفع ولا حد تاني بيشوفها: دي معاينة لملفك، مش ملف منشور.'));
+
+  const avWrap = mk('div', 'pv-avrow');
+  const av = mk('div', 'pv-avatar');
+  function drawAvatar() {
+    av.textContent = '';
+    if (local.photo) {
+      const im = document.createElement('img');
+      im.src = local.photo; im.alt = '';
+      av.appendChild(im);
+    } else if (local.emoji) {
+      av.textContent = local.emoji;
+    } else {
+      av.classList.add('pv-default');
+      av.textContent = (nameOf(tradeOf(p.trade)) || '•').slice(0, 1);
+    }
+  }
+  drawAvatar();
+  const avTools = mk('div', 'pv-avtools');
+  const emojiRow = mk('div', 'pv-emojis');
+  ['🔧', '🔌', '🧹', '🪚', '🎨', '❄️', '🚚', '👷'].forEach((e) => {
+    const b = mk('button', 'pv-emoji', e);
+    b.type = 'button';
+    b.setAttribute('aria-label', (LANG === 'en' ? 'Use ' : 'استخدم ') + e);
+    b.addEventListener('click', () => { local.emoji = e; delete local.photo; saveLocal(); drawAvatar(); });
+    emojiRow.appendChild(b);
+  });
+  const photoBtn = mk('label', 'btn chip pv-photobtn', LANG === 'en' ? 'Photo from device' : 'صورة من جهازك');
+  const photoIn = document.createElement('input');
+  photoIn.type = 'file'; photoIn.accept = 'image/*'; photoIn.className = 'pv-file';
+  photoIn.addEventListener('change', () => {
+    const f = photoIn.files && photoIn.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { local.photo = String(r.result); delete local.emoji; saveLocal(); drawAvatar(); };
+    r.readAsDataURL(f);
+  });
+  photoBtn.appendChild(photoIn);
+  avTools.appendChild(emojiRow);
+  avTools.appendChild(photoBtn);
+  avWrap.append(av, avTools);
+  pv.appendChild(avWrap);
+
+  /* معرض الأعمال */
+  pv.appendChild(mk('h2', 'block-label', LANG === 'en' ? 'Work gallery' : 'معرض شغلك'));
+  pv.appendChild(mk('p', 'pv-note', LANG === 'en'
+    ? 'Add up to six photos of your work with a one-line caption each. They stay in this browser.'
+    : 'ضيف لحد ست صور من شغلك، وكل صورة بوصف في سطر. بتفضل في المتصفح ده.'));
+  if (!Array.isArray(local.gallery)) local.gallery = [];
+  const gal = mk('div', 'pv-gallery');
+  function drawGallery() {
+    gal.textContent = '';
+    local.gallery.forEach((it, i) => {
+      const card = mk('figure', 'pv-shot');
+      const im = document.createElement('img');
+      im.src = it.src; im.alt = it.cap || '';
+      card.appendChild(im);
+      const cap = document.createElement('input');
+      cap.type = 'text'; cap.className = 'pv-cap'; cap.value = it.cap || '';
+      cap.placeholder = LANG === 'en' ? 'One line about this photo' : 'سطر واحد عن الصورة';
+      cap.addEventListener('input', () => { local.gallery[i].cap = cap.value; saveLocal(); });
+      card.appendChild(cap);
+      const rm = mk('button', 'btn ghost chip pv-rm', LANG === 'en' ? 'Remove' : 'حذف');
+      rm.type = 'button';
+      rm.addEventListener('click', () => { local.gallery.splice(i, 1); saveLocal(); drawGallery(); });
+      card.appendChild(rm);
+      gal.appendChild(card);
+    });
+    if (!local.gallery.length) {
+      gal.appendChild(mk('p', 'pv-empty', LANG === 'en' ? 'No photos yet.' : 'مفيش صور لسه.'));
+    }
+    addBtn.hidden = local.gallery.length >= 6;
+  }
+  const addBtn = mk('label', 'btn secondary pv-add', LANG === 'en' ? 'Add a work photo' : 'ضيف صورة من شغلك');
+  const addIn = document.createElement('input');
+  addIn.type = 'file'; addIn.accept = 'image/*'; addIn.className = 'pv-file';
+  addIn.addEventListener('change', () => {
+    const f = addIn.files && addIn.files[0];
+    if (!f || local.gallery.length >= 6) return;
+    const r = new FileReader();
+    r.onload = () => { local.gallery.push({ src: String(r.result), cap: '' }); saveLocal(); drawGallery(); addIn.value = ''; };
+    r.readAsDataURL(f);
+  });
+  addBtn.appendChild(addIn);
+  pv.appendChild(gal);
+  pv.appendChild(addBtn);
+  drawGallery();
+  root.appendChild(pv);
+
   const svcNames = (p.services[LANG] || p.services.ar).join(LANG === 'en' ? ', ' : '، ');
   const body = mk('section', 'block prov-body');
   const mainCol = mk('div', 'prov-body-main');
