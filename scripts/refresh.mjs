@@ -1033,6 +1033,46 @@ async function enrichCarried(jobs) {
   return stats;
 }
 
+/* ------------------------------------------------ تضارب موقع الإعلان مع نصّه
+   بعض إعلانات المصادر المجمِّعة (Jooble خصوصاً) تُوسم بدولة البحث ونصّها من دولة أخرى:
+   وظائف تجزئة أمريكية بأجر بالساعة بالدولار تظهر على صفحات مصر والبرتغال وبولندا.
+   القاعدة من داخل الإعلان نفسه، لا من الحدس:
+   1) أجر بالدولار بالساعة أو الأسبوع في بلد لا يتعامل بهذا الأسلوب = دليل واحد كافٍ
+      (يُستثنى بلدان الدولار نفسها: US, CA, AU, NZ, SG, HK وأمريكا اللاتينية الدولارية).
+   2) أو علامة أمريكية حصرية واحدة (401k، SSN، E-Verify، CDL-A، USPS)، أو علامتان أمريكيتان (W-2، تصريح عمل أمريكي...).
+   يُشترط أن يكون للإعلان دولة واحدة فقط، ومصدره مجمِّع. */
+const US_WAGE = /(?<![A-Za-z])\$\s?\d[\d,.]*(?:\s*(?:-|–|to)\s*\$?\s?\d[\d,.]*)?\s*(?:per\s+(?:hour|week)|(?:\/|an?\s+)h(?:ou)?r\b|\/wk\b|weekly)/i;
+const US_MARKERS = [
+  /\b401\s?\(k\)/i,
+  /\bW-?2\b/,
+  /\bSSN\b|social security number/i,
+  /\bE-Verify\b/i,
+  /\bUSPS\b|United States Postal Service/i,
+  /\b(?:US|U\.S\.)\s+(?:citizen|work authori[sz]ation|residen)/i,
+];
+// بلدان تتعامل بالدولار وتكتب أجرها بالساعة عادةً: لا تُحذف إعلاناتها بهذه القاعدة
+const DOLLAR_COUNTRIES = new Set(['US', 'CA', 'AU', 'NZ', 'SG', 'HK', 'PR', 'EC', 'SV', 'PA']);
+// علامات أمريكية حصرية: وجود واحدة منها في إعلان لبلد آخر دليل كافٍ
+const US_DECISIVE = [
+  /\b401\s?\(k\)/i,
+  /\bSSN\b|social security number/i,
+  /\bE-Verify\b/i,
+  /\bCDL-?A\b/i,
+  /\bUSPS\b|United States Postal Service/i,
+];
+function mislabelled(job) {
+  if (!AGG_SRC.has(job.src)) return false;
+  const m = job.m || [];
+  if (m.length !== 1) return false;
+  if (DOLLAR_COUNTRIES.has(m[0])) return false;
+  const text = `${job.t || ''} ${job.snip || ''} ${job.sal || ''}`;
+  if (US_WAGE.test(text)) return true;
+  if (US_DECISIVE.some((re) => re.test(text))) return true;
+  let hits = 0;
+  for (const re of US_MARKERS) if (re.test(text)) hits += 1;
+  return hits >= 2;
+}
+
 async function main() {
   const base = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
   const prev = Array.isArray(base.jobs) ? base.jobs : [];
@@ -1146,7 +1186,7 @@ async function main() {
     .filter(([, st]) => !st.blocked && !st.failed && !st.skipped)
     .map(([src]) => src));
   const todayIso = new Date().toISOString().slice(0, 10);
-  const pruned = { before: jobs.length, gone: 0, expired: 0, stale: 0, old: 0, dropped: 0 };
+  const pruned = { before: jobs.length, gone: 0, expired: 0, stale: 0, old: 0, mislabelled: 0, mislabelledBy: {}, dropped: 0 };
   jobs = jobs.filter((job) => {
     if (CARRY_SOURCES.includes(job.src)) {
       const age = ageDays(job.posted);
@@ -1154,17 +1194,22 @@ async function main() {
       if (ATS_LIVE.has(job.url)) return true; // مؤكد منشور على لوحة الشركة: يبقى مهما كان عمره
       if (age > CARRY_MAX_AGE_DAYS) { pruned.stale += 1; return false; }
       if (fullyChecked.has(job.src) && age > STALE_UNVERIFIED_DAYS) { pruned.stale += 1; return false; }
-    } else if (ageDays(job.posted) > AGG_MAX_AGE_DAYS) {
+    } else {
       // مصدر تجميع: لا يوجد ما يؤكد الإعلان على لوحة الشركة، فلا يبقى أكثر من 90 يوماً
-      pruned.old += 1;
-      return false;
+      if (ageDays(job.posted) > AGG_MAX_AGE_DAYS) { pruned.old += 1; return false; }
+      if (mislabelled(job)) {
+        pruned.mislabelled += 1;
+        const cc = (job.m || ['?'])[0];
+        pruned.mislabelledBy[cc] = (pruned.mislabelledBy[cc] || 0) + 1;
+        return false;
+      }
     }
     if (job.exp && job.exp < todayIso) { pruned.expired += 1; return false; }
     if (job.dl && job.dl < todayIso) { pruned.expired += 1; return false; }
     return true;
   });
   pruned.dropped = pruned.before - jobs.length;
-  console.error(`الحذف: ${pruned.dropped} من ${pruned.before} (منتهي ${pruned.expired}، محذوف من اللوحة ${pruned.gone}، قديم بلا تأكيد ${pruned.stale}، قديم من مصدر تجميع ${pruned.old})`);
+  console.error(`الحذف: ${pruned.dropped} من ${pruned.before} (منتهي ${pruned.expired}، محذوف من اللوحة ${pruned.gone}، قديم بلا تأكيد ${pruned.stale}، قديم من مصدر تجميع ${pruned.old}، دولة مخالفة لنص الإعلان ${pruned.mislabelled})`);
   for (const s of status) {
     const after = jobs.filter((j) => j.src === s.src).length;
     s.after = after;
@@ -1230,7 +1275,7 @@ async function main() {
     labels: LABELS,
     stats: { total: jobs.length, bySource, byCountry, byType },
     pruned: {
-      rule: 'gone: company board returned 404 or the posting left the board. stale: carried board posting not confirmed live today and older than 60 days, or older than 150 days. old: aggregator posting older than 90 days with no way to confirm it on the company board. expired: source gave an expiry date that passed, or a stated deadline that passed. A posting confirmed live on the company board is kept at any age.',
+      rule: 'gone: company board returned 404 or the posting left the board. stale: carried board posting not confirmed live today and older than 60 days, or older than 150 days. old: aggregator posting older than 90 days with no way to confirm it on the company board. mislabelled: aggregator posting with a single country label whose own text contradicts it, either a dollar hourly or weekly wage in a country that does not pay that way (US, CA, AU, NZ, SG, HK and dollarised economies excluded) or one exclusive US marker (401k, SSN, E-Verify, CDL-A, USPS) or two or more US markers (W-2, US work authorisation). expired: source gave an expiry date that passed, or a stated deadline that passed. A posting confirmed live on the company board is kept at any age.',
       ...pruned,
     },
     descriptions: { dir: 'desc/', shard: 'first hex character of job.k', key: 'job.k', count: descCount },
