@@ -14,7 +14,8 @@
  *   ADZUNA_APP_ID, ADZUNA_APP_KEY, JOOBLE_KEY, JOOBLE_KEYS
  */
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { promises as dns } from 'node:dns';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +26,9 @@ const { visaOf } = createRequire(import.meta.url)('../visa.js');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data.json');
+// الوصف الكامل لا يُحشى في data.json (القائمة): يُكتب في 16 ملفاً، والصفحة تجلب ملفاً واحداً عند فتح إعلان.
+const DESC_DIR = join(ROOT, 'desc');
+const jobKey = (url) => createHash('sha1').update(String(url || '')).digest('hex').slice(0, 8);
 const UA = 'jobs-site-refresh/1.0';
 const TIMEOUT_MS = 45000;
 const CARRY_MAX_AGE_DAYS = 150;
@@ -165,10 +169,17 @@ const clean = (s) => (s || '')
 
 const day = (d) => {
   if (!d) return null;
-  const t = new Date(d);
+  let t;
+  // بعض المصادر ترسل التاريخ ثواني يونكس (10 أرقام) لا نصاً؛ بدون هذا تصبح كل تواريخها فارغة.
+  if (typeof d === 'number' || /^\d{9,13}$/.test(String(d).trim())) {
+    const n = Number(d);
+    t = new Date(n > 1e12 ? n : n * 1000);
+  } else {
+    t = new Date(d);
+  }
   if (Number.isNaN(t.getTime())) return null;
   const iso = t.toISOString().slice(0, 10);
-  return iso < '2000-01-01' ? null : iso;
+  return iso < '2000-01-01' || iso > '2100-01-01' ? null : iso;
 };
 
 function resolvePlace(location, hintRemote) {
@@ -293,6 +304,8 @@ async function fromWwr() {
         url: link,
         date: day(pick('pubDate')),
         description: pick('description'),
+        category: pick('category'),
+        jobTypes: [pick('type')].filter(Boolean),
         remote: true,
       });
     }
@@ -312,6 +325,10 @@ async function fromRemoteOk() {
       date: day(j.date || j.epoch),
       description: j.description || '',
       tags: (j.tags || []).join(' '),
+      tagList: j.tags || [],
+      smin: j.salary_min,
+      smax: j.salary_max,
+      apply: j.apply_url || '',
       remote: true,
       logo: j.company_logo || j.logo || '',
     }));
@@ -319,7 +336,7 @@ async function fromRemoteOk() {
 
 async function fromArbeitnow() {
   const out = [];
-  for (let page = 1; page <= 3; page += 1) {
+  for (let page = 1; page <= 6; page += 1) {
     let data;
     try {
       data = await getJson(`https://www.arbeitnow.com/api/job-board-api?page=${page}`);
@@ -337,6 +354,9 @@ async function fromArbeitnow() {
         date: day(j.created_at),
         description: j.description || '',
         tags: (j.tags || []).join(' '),
+        tagList: j.tags || [],
+        jobTypes: j.job_types || [],
+        logo: j.company_logo || '',
         remote: Boolean(j.remote),
       });
     }
@@ -348,7 +368,7 @@ async function fromArbeitnow() {
 async function fromHimalayas() {
   const out = [];
   let offset = 0;
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < 12; i += 1) {
     let data;
     try {
       data = await getJson(`https://himalayas.app/jobs/api?limit=100&offset=${offset}`);
@@ -370,6 +390,14 @@ async function fromHimalayas() {
         date: day(j.pubDate),
         description: j.description || j.excerpt || '',
         tags: (j.categories || []).join(' '),
+        category: (j.categories || [])[0] || '',
+        tagList: j.categories || [],
+        jobTypes: j.employmentType ? [].concat(j.employmentType) : [],
+        seniority: (j.seniority || []).join(', '),
+        expires: j.expiryDate,
+        smin: j.minSalary,
+        smax: j.maxSalary,
+        cur: j.currency || j.salaryCurrency,
         remote: true,
         logo: j.companyLogo || '',
       });
@@ -390,6 +418,10 @@ async function fromRemotive() {
     date: day(j.publication_date),
     description: j.description || '',
     tags: (j.tags || []).join(' '),
+    category: j.category || '',
+    tagList: j.tags || [],
+    jobTypes: [j.job_type].filter(Boolean),
+    salary: j.salary || '',
     remote: true,
     logo: j.company_logo || '',
   }));
@@ -405,6 +437,13 @@ async function fromJobicy() {
     date: day(j.pubDate),
     description: j.jobDescription || j.jobExcerpt || '',
     tags: [].concat(j.jobIndustry || [], j.jobLevel || []).join(' '),
+    category: (j.jobIndustry || [])[0] || '',
+    tagList: [].concat(j.jobIndustry || [], j.jobLevel || []),
+    jobTypes: j.jobType ? [].concat(j.jobType) : [],
+    seniority: [].concat(j.jobLevel || []).join(', '),
+    smin: j.annualSalaryMin,
+    smax: j.annualSalaryMax,
+    cur: j.salaryCurrency,
     remote: true,
     logo: j.companyLogo || '',
   }));
@@ -420,6 +459,8 @@ async function fromWorkingNomads() {
     date: day(j.pub_date),
     description: j.description || '',
     tags: Array.isArray(j.tags) ? j.tags.join(' ') : String(j.tags || ''),
+    category: j.category_name || '',
+    tagList: Array.isArray(j.tags) ? j.tags : String(j.tags || ''),
     remote: true,
   }));
 }
@@ -438,6 +479,13 @@ const ADZUNA_MARKETS = [
 ];
 
 const ADZUNA_BUDGET = Math.max(1, Number(process.env.ADZUNA_MAX_CALLS) || ADZUNA_MARKETS.length);
+
+// رمز العملة كما يعلنه كل سوق (Adzuna لا يعيد رمزاً، بل أرقاماً فقط)
+const CUR_ISO = {
+  at: 'EUR', au: 'AUD', be: 'EUR', br: 'BRL', ca: 'CAD', ch: 'CHF', de: 'EUR', es: 'EUR',
+  fr: 'EUR', gb: 'GBP', in: 'INR', it: 'EUR', mx: 'MXN', nl: 'EUR', nz: 'NZD', pl: 'PLN',
+  sg: 'SGD', us: 'USD', za: 'ZAR',
+};
 
 function adzunaPlan() {
   const n = ADZUNA_MARKETS.length;
@@ -494,6 +542,11 @@ async function fromAdzuna() {
           date: day(j.created),
           description: j.description || '',
           tags: j.category?.label || '',
+          category: j.category?.label || '',
+          jobTypes: [j.contract_time, j.contract_type].filter(Boolean),
+          smin: j.salary_min,
+          smax: j.salary_max,
+          cur: CUR_ISO[market.cc] || '',
           remote: /remote|home[- ]?based|anywhere/i.test(`${j.title} ${j.location?.display_name || ''}`),
           cc: market.cc.toUpperCase(),
           ct: j.contract_time === 'part_time' ? 'parttime'
@@ -588,6 +641,9 @@ async function fromJooble() {
           date: day(j.updated),
           description: j.snippet || '',
           tags: j.source || '',
+          srcName: j.source || '',
+          jobTypes: [j.type].filter(Boolean),
+          updated: j.updated,
           remote: /remote/i.test(`${j.title} ${j.location || ''}`),
           cc: target.cc,
           ct: detectType(`${j.title} ${j.type || ''}`),
@@ -616,8 +672,8 @@ const COVERAGE = { adzuna: [], jooble: [] };
 const SOURCES = [
   { key: 'wwr', fn: fromWwr, cap: 260 },
   { key: 'remoteok', fn: fromRemoteOk, cap: 120 },
-  { key: 'arbeitnow', fn: fromArbeitnow, cap: 300 },
-  { key: 'himalayas', fn: fromHimalayas, cap: 200 },
+  { key: 'arbeitnow', fn: fromArbeitnow, cap: 600 },
+  { key: 'himalayas', fn: fromHimalayas, cap: 400 },
   { key: 'remotive', fn: fromRemotive, cap: 200 },
   { key: 'jobicy', fn: fromJobicy, cap: 100 },
   { key: 'workingnomads', fn: fromWorkingNomads, cap: 120 },
@@ -692,6 +748,11 @@ function durationFromText(desc) {
   return /year/i.test(m[2]) ? `${m[1]} سنة` : `${m[1]} شهراً`;
 }
 
+// أقصى طول محفوظ للوصف الكامل. الوصف يُنظَّف من HTML ويُقصّ هنا فقط إن كان أطول من الحد.
+const D_MAX = Math.max(500, Number(process.env.D_MAX) || 4000);
+const listOf = (v, max = 12, len = 40) => (Array.isArray(v) ? v : String(v || '').split(/[,;|]/))
+  .map((x) => clean(x).slice(0, len)).filter(Boolean).slice(0, max);
+
 const DESC_LEN = new Map(); // أطول وصف لكل مصدر، للسجل فقط
 function normalize(raw, src) {
   const { m, r } = resolvePlace(raw.location, raw.remote);
@@ -704,9 +765,29 @@ function normalize(raw, src) {
   const providerSalary = clean(raw.salary || '').slice(0, 40);
   const descSalary = providerSalary ? '' : salaryFromText(desc);
   // التصنيف يجري هنا على أطول وصف أعاده المصدر، ولا يُخزَّن منه إلا الحكم وعبارة قصيرة.
-  const full = clean(desc);
+  const full = clean(clean(desc)); // مرّتان: بعض المصادر ترسل HTML مُهرَّباً (&lt;p&gt;) فيظهر بعد فك الترميز
   DESC_LEN.set(src, Math.max(DESC_LEN.get(src) || 0, full.length));
   const vis = visaOf({ t: title, loc: clean(raw.location), r, snip: full, reqs: [] });
+  // كل ما يعطيه المصدر ويُحفظ كما هو (لا تقدير ولا توليد).
+  const numOr0 = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.round(n) : 0; };
+  const isoCur = (v) => { const s = String(v || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); return s.length === 3 ? s : ''; };
+  const extra = {};
+  if (raw.category) extra.cat = clean(raw.category).slice(0, 60);
+  const tg = listOf(raw.tagList, 12, 40);
+  if (tg.length) extra.tg = tg;
+  const jt = listOf(raw.jobTypes, 6, 40);
+  if (jt.length) extra.jt = jt;
+  if (raw.seniority) extra.sen = clean(raw.seniority).slice(0, 30);
+  if (numOr0(raw.smin)) extra.smin = numOr0(raw.smin);
+  if (numOr0(raw.smax)) extra.smax = numOr0(raw.smax);
+  if (isoCur(raw.cur)) extra.cur = isoCur(raw.cur);
+  const exp = day(raw.expires);
+  if (exp) extra.exp = exp;
+  const upd = day(raw.updated);
+  if (upd) extra.upd = upd;
+  if (/^https?:\/\/[^\s"'<>]{5,300}$/.test(raw.apply || '')) extra.ap = raw.apply;
+  if (raw.srcName) extra.ag = clean(raw.srcName).slice(0, 40);
+  if (full) extra.d = full.length > D_MAX ? `${full.slice(0, D_MAX).replace(/\s+\S*$/, '')}…` : full;
   return {
     t: title,
     c: clean(raw.company).slice(0, 90),
@@ -721,13 +802,15 @@ function normalize(raw, src) {
     hrs: hoursFromText(desc),
     dl: deadlineFromText(desc),
     dur: durationFromText(desc),
-    snip: reqs.length ? '' : clean(desc).slice(0, 280),
+    snip: reqs.length ? '' : full.slice(0, 280),
     lg: /^https:\/\/[^\s"'<>]{5,300}$/.test(raw.logo || '') ? raw.logo : '',
     url: raw.url,
+    k: jobKey(raw.url),
     src,
     posted: raw.date,
     vs: vis.status,
     ...(vis.phrase ? { vp: vis.phrase.slice(0, 60) } : {}),
+    ...extra,
   };
 }
 
@@ -813,7 +896,11 @@ async function verifyJobs(list) {
    (429/403 أو فشل متتابع) نتوقف عنه في هذا التشغيل. لا يُخزَّن من الوصف شيء سوى vs و vp. */
 const ATS_TIMEOUT_MS = 12000;
 const ATS_CONCURRENCY = 5;
-const ATS_BUDGET_MS = 3 * 60 * 1000;
+
+// دلائل الحالة من لوحة الشركة نفسها، تُستعمل في حذف المنتهي داخل main
+const ATS_GONE = new Set(); // اللوحة رجعت 404 أو الإعلان اختفى منها
+const ATS_LIVE = new Set(); // الإعلان ما زال منشوراً وأعاد وصفه اليوم
+const ATS_BUDGET_MS = Number(process.env.ATS_BUDGET_MS) || 3 * 60 * 1000;
 const ATS_MAX_CONSEC_FAIL = 6;
 const decodeHtml = (s) => String(s || '')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
@@ -870,10 +957,12 @@ async function enrichCarried(jobs) {
     stats[src] = st;
     console.error(`ats ${src}: بدء (${list.length})`);
     const apply = (job, text) => {
-      const full = clean(text);
+      const full = clean(clean(text));
       if (!full) { st.skipped += 1; return; }
       st.fetched += 1;
       st.longest = Math.max(st.longest, full.length);
+      ATS_LIVE.add(job.url);
+      job.d = full.length > D_MAX ? `${full.slice(0, D_MAX).replace(/\s+\S*$/, '')}…` : full;
       const v = visaOf({ t: job.t, loc: job.loc, r: job.r, snip: full, reqs: [] });
       job.vs = v.status;
       if (v.phrase) job.vp = v.phrase.slice(0, 60); else delete job.vp;
@@ -896,7 +985,7 @@ async function enrichCarried(jobs) {
             consec = 0;
             const byId = new Map((d.jobs || []).map((x) => [String(x.id).toLowerCase(), x.descriptionPlain || x.descriptionHtml || '']));
             for (const [id, job] of items) {
-              if (byId.has(id)) apply(job, byId.get(id)); else st.gone += 1;
+              if (byId.has(id)) apply(job, byId.get(id)); else { st.gone += 1; ATS_GONE.add(job.url); }
             }
           } catch (err) {
             st.failed += items.length;
@@ -917,7 +1006,7 @@ async function enrichCarried(jobs) {
               consec = 0;
               if (text == null) st.skipped += 1; else apply(job, text);
             } catch (err) {
-              if (err.status === 404) { st.gone += 1; continue; }
+              if (err.status === 404) { st.gone += 1; ATS_GONE.add(job.url); continue; }
               st.failed += 1;
               if (err.status === 429 || err.status === 403) st.blocked = `HTTP ${err.status}`;
               else if ((consec += 1) >= ATS_MAX_CONSEC_FAIL) st.blocked = 'فشل متتابع';
@@ -999,7 +1088,7 @@ async function main() {
   // دمج + إزالة التكرار
   const seenUrl = new Set();
   const seenName = new Set();
-  const jobs = [];
+  let jobs = [];
   for (const [src, list] of collected) {
     for (const job of list) {
       if (!job || !job.url) continue;
@@ -1028,6 +1117,49 @@ async function main() {
     const b = { sponsored: 0, relocation: 0, remote: 0, unstated: 0 };
     for (const j of jobs) if (j.src === src) b[j.vs] += 1;
     console.error(`ats ${src}: ${JSON.stringify({ ...st, buckets: b })}`);
+  }
+
+  /* ---------------------------------------------------------- حذف المنتهي
+     لا يُحذف إعلان إلا بدليل من حقول المصدر نفسه:
+     1) لوحة الشركة (greenhouse/smartrecruiters/ashby/lever/workable) رجعت 404 أو اختفى الإعلان
+        من اللوحة = صاحب العمل حذفه = منتهٍ، يُحذف مهما كان عمره.
+     2) إعلان لوحة شركة لم نتأكد اليوم أنه ما زال منشوراً (فشل الطلب أو حُجب) وعمره أكثر من
+        STALE_UNVERIFIED_DAYS (60 يوماً) = لا دليل أنه مفتوح، يُحذف.
+     3) أي إعلان لوحة شركة عمره أكثر من CARRY_MAX_AGE_DAYS (150 يوماً) يُحذف حتى لو تأكد.
+     4) إعلان أعاد المصدر له تاريخ انتهاء صريح (exp) وانتهى، أو آخر موعد (dl) وقع = يُحذف.
+     ما أعاده مصدر سحب اليوم يبقى مفتوحاً ما لم ينقضِ تاريخ انتهاء صريح. */
+  const STALE_UNVERIFIED_DAYS = Math.max(7, Number(process.env.STALE_DAYS) || 60);
+  // إعلان مصدر تجميع لا يمكن تأكيده على لوحة الشركة نفسها: يبقى 90 يوماً كحد أقصى.
+  const AGG_MAX_AGE_DAYS = Math.max(7, Number(process.env.AGG_DAYS) || 90);
+  // مصدر لوحة يُعتبر «مُختبَراً كاملاً» فقط إذا لم يتعثّر في هذا التشغيل: لا حجب ولا فشل ولا تخطٍّ.
+  // إذا تعثّر (429/403 أو نفد وقت الفحص) لا نحذف منه بالعمر القصير، لأن الغياب ليس دليلاً.
+  const fullyChecked = new Set(Object.entries(atsStats)
+    .filter(([, st]) => !st.blocked && !st.failed && !st.skipped)
+    .map(([src]) => src));
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const pruned = { before: jobs.length, gone: 0, expired: 0, stale: 0, old: 0, dropped: 0 };
+  jobs = jobs.filter((job) => {
+    if (CARRY_SOURCES.includes(job.src)) {
+      const age = ageDays(job.posted);
+      if (ATS_GONE.has(job.url)) { pruned.gone += 1; return false; }
+      if (ATS_LIVE.has(job.url)) return true; // مؤكد منشور على لوحة الشركة: يبقى مهما كان عمره
+      if (age > CARRY_MAX_AGE_DAYS) { pruned.stale += 1; return false; }
+      if (fullyChecked.has(job.src) && age > STALE_UNVERIFIED_DAYS) { pruned.stale += 1; return false; }
+    } else if (ageDays(job.posted) > AGG_MAX_AGE_DAYS) {
+      // مصدر تجميع: لا يوجد ما يؤكد الإعلان على لوحة الشركة، فلا يبقى أكثر من 90 يوماً
+      pruned.old += 1;
+      return false;
+    }
+    if (job.exp && job.exp < todayIso) { pruned.expired += 1; return false; }
+    if (job.dl && job.dl < todayIso) { pruned.expired += 1; return false; }
+    return true;
+  });
+  pruned.dropped = pruned.before - jobs.length;
+  console.error(`الحذف: ${pruned.dropped} من ${pruned.before} (منتهي ${pruned.expired}، محذوف من اللوحة ${pruned.gone}، قديم بلا تأكيد ${pruned.stale}، قديم من مصدر تجميع ${pruned.old})`);
+  for (const s of status) {
+    const after = jobs.filter((j) => j.src === s.src).length;
+    s.after = after;
+    s.dropped = Math.max(0, (s.count || 0) - after);
   }
 
   jobs.sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')) || a.t.localeCompare(b.t));
@@ -1064,6 +1196,23 @@ async function main() {
     .sort((a, b) => b.n - a.n)
     .map(({ n, ...r }) => r);
 
+  // ---------------------------------------------------------- فصل الوصف الكامل
+  const shards = {};
+  let descCount = 0;
+  for (const job of jobs) {
+    if (!job.d) { delete job.k; continue; }
+    if (!job.k) job.k = jobKey(job.url);
+    const ch = job.k[0];
+    (shards[ch] = shards[ch] || {})[job.k] = job.d;
+    delete job.d;
+    descCount += 1;
+  }
+  mkdirSync(DESC_DIR, { recursive: true });
+  for (const ch of '0123456789abcdef') {
+    writeFileSync(join(DESC_DIR, `${ch}.json`), JSON.stringify(shards[ch] || {}));
+  }
+  console.error(`الوصف: ${descCount} إعلاناً في ${Object.keys(shards).length} ملف من desc/`);
+
   const out = {
     generatedAt: new Date().toISOString(),
     total: jobs.length,
@@ -1071,6 +1220,11 @@ async function main() {
     regions,
     labels: LABELS,
     stats: { total: jobs.length, bySource, byCountry, byType },
+    pruned: {
+      rule: 'gone: company board returned 404 or the posting left the board. stale: carried board posting not confirmed live today and older than 60 days, or older than 150 days. old: aggregator posting older than 90 days with no way to confirm it on the company board. expired: source gave an expiry date that passed, or a stated deadline that passed. A posting confirmed live on the company board is kept at any age.',
+      ...pruned,
+    },
+    descriptions: { dir: 'desc/', shard: 'first hex character of job.k', key: 'job.k', count: descCount },
     coverage: COVERAGE,
     sources: status,
     jobs,
