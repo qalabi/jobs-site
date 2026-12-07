@@ -16,6 +16,7 @@ const A = {
     err_unconfirmed: 'لازم تأكّد بريدك أولاً قبل رفع السيرة.',
     sign_in_title: 'ادخل لحسابك', sign_in_lead: 'الحساب يحفظ تفضيلاتك وسيرتك مرة واحدة، ويرتّب لك الوظائف على مقاسك. التصفح والمحفوظات شغّالين بدون حساب زي ما هم.',
     email: 'البريد الإلكتروني', password: 'كلمة السر', name: 'الاسم',
+    phone: 'رقم الموبايل', phone_ph: 'مثال: 01012345678', phone_note: 'بنستخدمه للتواصل عن حسابك فقط، ومش بيظهر لأي شركة.', phone_on_file: 'الموبايل المسجل', err_phone: 'اكتب رقم موبايل صحيح، 7 أرقام على الأقل.',
     sign_in: 'ادخل', sign_up: 'أنشئ حساباً', forgot: 'نسيت كلمة السر؟', browse: 'تصفح بدون حساب',
     sign_up_title: 'حساب جديد', sign_up_lead: 'بريد وكلمة سر فقط. تقدر تكمّل ملفك بعدين.',
     no_account: 'ما عندك حساب؟', have_account: 'عندك حساب؟',
@@ -75,6 +76,7 @@ const A = {
     err_unconfirmed: 'Confirm your email first, then upload your CV.',
     sign_in_title: 'Sign in', sign_in_lead: 'An account keeps your preferences and CV in one place and ranks jobs for you. Browsing and saving work without an account, exactly as now.',
     email: 'Email', password: 'Password', name: 'Name',
+    phone: 'Mobile number', phone_ph: 'e.g. 01012345678', phone_note: 'Used to reach you about your account only. Never shown to a company.', phone_on_file: 'Mobile on file', err_phone: 'Enter a valid mobile number, at least 7 digits.',
     sign_in: 'Sign in', sign_up: 'Create account', forgot: 'Forgot password?', browse: 'Browse without an account',
     sign_up_title: 'New account', sign_up_lead: 'Email and password only. You can fill in your profile later.',
     no_account: 'No account yet?', have_account: 'Already have an account?',
@@ -231,6 +233,10 @@ function renderAuth(host) {
     const f2 = h('label', 'field'); f2.append(h('span', '', atr('password')), pass);
     if (mode === 'up') { pass.minLength = 6; f2.appendChild(h('span', 'hint', atr('err_short'))); }
     card.append(f1, f2);
+    // الموبايل: يُحفظ في بيانات المستخدم (user metadata) وقت التسجيل، بلا أي تغيير في قاعدة البيانات.
+    const phone = h('input'); phone.type = 'tel'; phone.dir = 'ltr'; phone.autocomplete = 'tel'; phone.inputMode = 'tel'; phone.placeholder = atr('phone_ph');
+    const f3 = h('label', 'field'); f3.append(h('span', '', atr('phone')), phone, h('span', 'hint', atr('phone_note')));
+    if (mode === 'up') card.appendChild(f3);
 
     const go = h('button', 'btn accent', mode === 'in' ? atr('sign_in') : atr('sign_up'));
     go.type = 'button'; go.style.width = '100%';
@@ -261,11 +267,13 @@ function renderAuth(host) {
       const e = email.value.trim(), p = pass.value;
       if (!e || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return msg(msgHost, atr('err_email'));
       if (p.length < 6) return msg(msgHost, atr('err_short'));
+      const ph = mode === 'up' ? phone.value.replace(/[^\d+]/g, '') : '';
+      if (mode === 'up' && ph.replace(/\D/g, '').length < 7) return msg(msgHost, atr('err_phone'));
       go.disabled = true;
       const c = client();
       const res = mode === 'in'
         ? await c.auth.signInWithPassword({ email: e, password: p })
-        : await c.auth.signUp({ email: e, password: p });
+        : await c.auth.signUp({ email: e, password: p, options: { data: { phone: ph } } });
       go.disabled = false;
       if (res.error) {
         const t = res.error.message || '';
@@ -285,6 +293,13 @@ function renderAuth(host) {
 function profilePanel() {
   const wrap = h('div');
   if (!seekerMode) wrap.appendChild(h('p', 'note', atr('p_lead')));
+  // الموبايل جاي من بيانات المستخدم وقت التسجيل، مش من جدول الملف.
+  const metaPhone = (session && session.user && session.user.user_metadata && session.user.user_metadata.phone) || '';
+  if (metaPhone) {
+    const line = h('p', 'count');
+    line.append(h('strong', '', atr('phone_on_file') + ': '), document.createTextNode(metaPhone));
+    wrap.appendChild(line);
+  }
   const p = profile || {};
   const form = h('div', 'auth-card');
   const msgHost = h('div'); form.appendChild(msgHost);
