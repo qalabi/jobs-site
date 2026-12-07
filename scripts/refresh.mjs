@@ -964,6 +964,14 @@ async function enrichCarried(jobs) {
       st.longest = Math.max(st.longest, full.length);
       ATS_LIVE.add(job.url);
       job.d = full.length > D_MAX ? `${full.slice(0, D_MAX).replace(/\s+\S*$/, '')}…` : full;
+      // الحقول المشتقة من الوصف لم تكن تُحسب لإعلانات لوحات الشركات، فكانت بلا راتب ولا نوع ولا مقتطف.
+      if (!job.ct) job.ct = detectType(`${job.t || ''} ${full}`.slice(0, 4000)) || '';
+      if (!job.sal) { const s = salaryFromText(full); if (s) { job.sal = s; job.salq = true; } }
+      if (!job.hrs) job.hrs = hoursFromText(full);
+      if (!job.dl) job.dl = deadlineFromText(full);
+      if (!job.dur) job.dur = durationFromText(full);
+      if (!job.reqs || !job.reqs.length) job.reqs = reqsFrom(full);
+      if (!job.snip && !(job.reqs || []).length) job.snip = full.slice(0, 280);
       const v = visaOf({ t: job.t, loc: job.loc, r: job.r, snip: full, reqs: [] });
       job.vs = v.status;
       if (v.phrase) job.vp = v.phrase.slice(0, 60); else delete job.vp;
