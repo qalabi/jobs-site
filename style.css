@@ -574,3 +574,24 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
 }
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .sec-head .btn{text-decoration:none}
+
+/* معاينة ملف الحرفي: الأفاتار ومعرض الأعمال (محفوظة في متصفح الزائر فقط) */
+.pv-block{margin-top:18px}
+.pv-note{margin:0 0 12px;font-size:13px;line-height:1.7;color:var(--ink-2);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pv-avrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.pv-avatar{width:76px;height:76px;flex:0 0 76px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;background:var(--soft);color:var(--accent-2);border:1px solid var(--line);overflow:hidden;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',var(--font,sans-serif)}
+.pv-avatar img{width:100%;height:100%;object-fit:cover}
+.pv-avtools{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pv-emojis{display:flex;flex-wrap:wrap;gap:6px}
+.pv-emoji{width:38px;height:38px;border-radius:10px;border:1px solid var(--line-2);background:#fff;font-size:19px;line-height:1;cursor:pointer;padding:0;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol',sans-serif}
+.pv-emoji:hover{border-color:var(--accent);background:var(--soft)}
+.pv-photobtn{position:relative;overflow:hidden;cursor:pointer}
+.pv-file{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.pv-gallery{display:grid;gap:12px;grid-template-columns:1fr;margin:4px 0 12px}
+@media(min-width:560px){.pv-gallery{grid-template-columns:1fr 1fr}}
+.pv-shot{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.pv-shot img{width:100%;height:170px;object-fit:cover;background:#eef1f4}
+.pv-cap{border:0;border-top:1px solid var(--line);padding:8px 10px;font:inherit;font-size:12.5px;color:var(--ink);background:#fff}
+.pv-shot .pv-rm{align-self:flex-start;margin:6px 10px 8px;min-height:28px;font-size:12px}
+.pv-empty{margin:0;color:var(--ink-2);font-size:13px}
+.pv-add{position:relative;overflow:hidden;cursor:pointer}
