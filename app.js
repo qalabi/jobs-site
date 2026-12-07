@@ -12,7 +12,7 @@ const I18N = {
     filter_title: 'تصفية', filter_btn: 'تصفية', how_it_works: 'كيف يعمل الموقع؟',
     kpi_jobs: 'إعلان', kpi_countries: 'دولة فيها إعلانات', kpi_sources: 'مصدر إعلانات', kpi_remote: 'عن بُعد', q_label: 'الوظيفة أو الشركة', q_ph: 'مثال: engineer، nurse، مبيعات',
     loc_label: 'المدينة أو الموقع', loc_ph: 'مثال: القاهرة، دبي، الرياض', type_label: 'نوع العقد', spec_label: 'التخصص',
-    results: 'النتائج', apply: 'قدّم', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
+    results: 'النتائج', apply: 'قدّم', verified_word: 'موثّق', verified_company_why: 'الشركة موثّقة: موقعها الرسمي على الدومين ده فيه إيميل تواصل بنفس الدومين، اتأكدنا منه. العلامة مش بتتشرى ومش بتتطلب.', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
     about_body: 'الموقع يعرض إعلانات من مصادر مفتوحة وواجهات عامة ولوحات شركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل وتُحذف الإعلانات الأقدم من 150 يوماً، مع خلاصات العمل عن بُعد. قائمة الدول تُبنى من البيانات نفسها: تظهر الدولة إذا كان فيها إعلان واحد على الأقل، فلا قوائم فارغة. مفاتيح الواجهات محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.',
     badge_label: 'تحقّقنا من رابط التقديم', badge_why: 'ما الذي تحقّقنا منه',
     badge_body: (h) => `رابط التقديم في هذا الإعلان يفتح على نطاق الشركة نفسه (${h})، واسم الشركة يطابق هذا النطاق، والنطاق يعمل. هذا تحقّق من الرابط والاسم فقط، وليس شهادة بأن الشركة جيدة أو أن الإعلان ما زال مفتوحاً.`,
@@ -87,7 +87,7 @@ const I18N = {
     filter_title: 'Filters', filter_btn: 'Filters', how_it_works: 'How the site works',
     kpi_jobs: 'listings', kpi_countries: 'countries with listings', kpi_sources: 'listing sources', kpi_remote: 'remote', q_label: 'Job title or company', q_ph: 'e.g. engineer, nurse, sales',
     loc_label: 'City or location', loc_ph: 'e.g. Cairo, Dubai, Riyadh', type_label: 'Contract type', spec_label: 'Category',
-    results: 'Results', apply: 'Apply', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
+    results: 'Results', apply: 'Apply', verified_word: 'Verified', verified_company_why: 'Verified company: its own site on this domain publishes a contact email on the same domain, and we checked it. The mark cannot be bought or requested.', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
     about_body: 'This site shows listings from open sources, public APIs and company job boards (Greenhouse, SmartRecruiters, Ashby, Lever, Workable) carried over from the last full scan with listings older than 150 days dropped, plus open remote-work feeds. The country list is built from the data itself: a country appears when it has at least one listing, so there are no empty lists. The API keys are kept as secrets in the daily refresh job and never reach your browser. We do not use LinkedIn or Indeed and do not bypass any site\'s terms. This page does not submit any application: every link takes you to the original listing.',
     badge_label: 'Apply link checked', badge_why: 'What we checked',
     badge_body: (h) => `The apply link in this listing opens on the company's own domain (${h}), the company name matches that domain, and the domain resolves. That is a check of the link and the name only, not a promise that the company is good or that the job is still open.`,
@@ -351,6 +351,29 @@ function fmtStamp(iso) {
 
 /* رمز دولة من حرفين في آخر النص بعد فاصلة فقط يُعرض بحروف كبيرة: «Maadi, eg» تصير «Maadi, EG». للعرض فقط، لا للبيانات. */
 const fmtLoc = (v) => String(v || '').replace(/(,\s*)([a-z]{2})$/, (m, c, cc) => c + cc.toUpperCase());
+
+
+/* توثيق الشركة: علامة حقيقية فقط. تُقرأ من verified.js بعد تحقق فعلي من إيميل
+   تواصل منشور على دومين الشركة نفسه. مفيش دومين موثّق = مفيش علامة. */
+function hostKey(job) {
+  try {
+    const h = new URL(job.url || '').hostname.toLowerCase().replace(/^www\./, '');
+    return h;
+  } catch (e) { return ''; }
+}
+function companyVerified(job) {
+  const list = (window.VERIFIED && window.VERIFIED.companies) || null;
+  if (!list) return null;
+  const host = hostKey(job);
+  if (host && list[host]) return list[host];
+  const name = String(job.c || '').trim().toLowerCase();
+  if (!name) return null;
+  for (const dom of Object.keys(list)) {
+    const names = list[dom].names || [];
+    if (names.indexOf(name) >= 0) return list[dom];
+  }
+  return null;
+}
 
 function cityOnly(job) {
   const city = (job.loc || '').split(',')[0].trim();
@@ -717,6 +740,14 @@ function jobCard(job, options = {}) {
   emp.className = 'employer';
   emp.textContent = job.c || tr('no_company');
   meta.appendChild(emp);
+  const vmark = companyVerified(job);
+  if (vmark) {
+    const vb = document.createElement('span');
+    vb.className = 'mark verified';
+    vb.textContent = '✓ ' + tr('verified_word');
+    vb.title = tr('verified_company_why');
+    meta.appendChild(vb);
+  }
   meta.append(' · ', specLabel(job.specAr));
   topText.append(meta, h);
   top.appendChild(topText);
@@ -1170,5 +1201,5 @@ fetch('data.json')
   });
 
 /* تكشف الواجهة ما يحتاجه ملف الحساب، دون تغيير أي سلوك قائم. */
-window.JOBS = { get DATA() { return DATA; }, jobKey, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, filtered, specLabel, CT, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
+window.JOBS = { get DATA() { return DATA; }, jobKey, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, filtered, specLabel, CT, companyVerified, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
   countryName, fmtDate, specLabel, get LANG() { return LANG; }, tr, suspicion, isFeed, badgeOk, badgeHost, hostOf };
