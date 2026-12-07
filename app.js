@@ -12,7 +12,7 @@ const I18N = {
     filter_title: 'تصفية', filter_btn: 'تصفية', how_it_works: 'كيف يعمل الموقع؟',
     kpi_jobs: 'إعلان', kpi_countries: 'دولة فيها إعلانات', kpi_sources: 'مصدر إعلانات', kpi_remote: 'عن بُعد', q_label: 'الوظيفة أو الشركة', q_ph: 'مثال: engineer، nurse، مبيعات',
     loc_label: 'المدينة أو الموقع', loc_ph: 'مثال: القاهرة، دبي، الرياض', type_label: 'نوع العقد', spec_label: 'التخصص',
-    results: 'النتائج', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
+    results: 'النتائج', apply: 'قدّم', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
     about_body: 'الموقع يعرض إعلانات من مصادر مفتوحة وواجهات عامة ولوحات شركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل وتُحذف الإعلانات الأقدم من 150 يوماً، مع خلاصات العمل عن بُعد. قائمة الدول تُبنى من البيانات نفسها: تظهر الدولة إذا كان فيها إعلان واحد على الأقل، فلا قوائم فارغة. مفاتيح الواجهات محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.',
     badge_label: 'تحقّقنا من رابط التقديم', badge_why: 'ما الذي تحقّقنا منه',
     badge_body: (h) => `رابط التقديم في هذا الإعلان يفتح على نطاق الشركة نفسه (${h})، واسم الشركة يطابق هذا النطاق، والنطاق يعمل. هذا تحقّق من الرابط والاسم فقط، وليس شهادة بأن الشركة جيدة أو أن الإعلان ما زال مفتوحاً.`,
@@ -55,7 +55,7 @@ const I18N = {
     fresh_all: 'أي تاريخ', fresh_only: 'خلال 7 أيام',
     scope_title: 'النطاق', scope_country: (c, n) => `في ${c} (${n})`, scope_remote: (n) => `عن بُعد (${n})`, scope_all: (n) => `كل العالم (${n})`,
     level_fix_title: 'المستوى حسب عنوان الإعلان', level_fix_note: 'إن كان العنوان لا يعكس المستوى، صحّحه هنا. التصحيح يبقى في هذا المتصفح.', level_fix_none: 'غير محدد', level_fix_saved: 'حُفظ التصحيح',
-    f_type: 'نوع الوظيفة', f_dur: 'مدة العقد', f_dl: 'آخر موعد للتقديم', f_sal: 'الراتب', f_hrs: 'ساعات العمل', f_loc: 'الموقع',
+    f_type: 'نوع الوظيفة', f_dur: 'مدة العقد', f_dl: 'آخر موعد للتقديم', f_sal: 'الراتب', f_hrs: 'ساعات العمل', f_loc: 'الموقع', f_ben: 'المزايا',
     from_desc: 'من الوصف', reqs: 'المتطلبات', from_desc_quote: (s) => `من الوصف: ${s}`,
     source: (s) => `المصدر: ${s}`, posted: (d) => `نُشر ${d}`,
     remove: 'إزالة', saved_on: 'محفوظ', save: 'احفظ',
@@ -87,7 +87,7 @@ const I18N = {
     filter_title: 'Filters', filter_btn: 'Filters', how_it_works: 'How the site works',
     kpi_jobs: 'listings', kpi_countries: 'countries with listings', kpi_sources: 'listing sources', kpi_remote: 'remote', q_label: 'Job title or company', q_ph: 'e.g. engineer, nurse, sales',
     loc_label: 'City or location', loc_ph: 'e.g. Cairo, Dubai, Riyadh', type_label: 'Contract type', spec_label: 'Category',
-    results: 'Results', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
+    results: 'Results', apply: 'Apply', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
     about_body: 'This site shows listings from open sources, public APIs and company job boards (Greenhouse, SmartRecruiters, Ashby, Lever, Workable) carried over from the last full scan with listings older than 150 days dropped, plus open remote-work feeds. The country list is built from the data itself: a country appears when it has at least one listing, so there are no empty lists. The API keys are kept as secrets in the daily refresh job and never reach your browser. We do not use LinkedIn or Indeed and do not bypass any site\'s terms. This page does not submit any application: every link takes you to the original listing.',
     badge_label: 'Apply link checked', badge_why: 'What we checked',
     badge_body: (h) => `The apply link in this listing opens on the company's own domain (${h}), the company name matches that domain, and the domain resolves. That is a check of the link and the name only, not a promise that the company is good or that the job is still open.`,
@@ -130,7 +130,7 @@ const I18N = {
     fresh_all: 'Any date', fresh_only: 'Last 7 days',
     scope_title: 'Scope', scope_country: (c, n) => `In ${c} (${n})`, scope_remote: (n) => `Remote (${n})`, scope_all: (n) => `Worldwide (${n})`,
     level_fix_title: 'Level read from the title', level_fix_note: 'If the title does not reflect the level, correct it here. The correction stays in this browser.', level_fix_none: 'Not stated', level_fix_saved: 'Correction saved',
-    f_type: 'Job type', f_dur: 'Contract length', f_dl: 'Application deadline', f_sal: 'Salary', f_hrs: 'Working hours', f_loc: 'Location',
+    f_type: 'Job type', f_dur: 'Contract length', f_dl: 'Application deadline', f_sal: 'Salary', f_hrs: 'Working hours', f_loc: 'Location', f_ben: 'Benefits',
     from_desc: 'from the description', reqs: 'Requirements', from_desc_quote: (s) => `From the description: ${s}`,
     source: (s) => `Source: ${s}`, posted: (d) => `Posted ${d}`,
     remove: 'Remove', saved_on: 'Saved', save: 'Save',
@@ -352,6 +352,12 @@ function fmtStamp(iso) {
 /* رمز دولة من حرفين في آخر النص بعد فاصلة فقط يُعرض بحروف كبيرة: «Maadi, eg» تصير «Maadi, EG». للعرض فقط، لا للبيانات. */
 const fmtLoc = (v) => String(v || '').replace(/(,\s*)([a-z]{2})$/, (m, c, cc) => c + cc.toUpperCase());
 
+function cityOnly(job) {
+  const city = (job.loc || '').split(',')[0].trim();
+  if (city && city.length <= 26 && !/hybrid|remote|office|onsite|on-site/i.test(city)) return city;
+  if (job.r) return tr('tag_remote');
+  return fmtLoc(job.loc) || tr('loc_unknown');
+}
 function placeText(job) {
   const names = (job.m || []).map((cc) => countryName(cc)).filter(Boolean);
   if (!names.length) return job.r ? tr('remote_many') : (fmtLoc(job.loc) || tr('loc_unknown'));
@@ -509,6 +515,7 @@ function filtered(skipElig) {
   const l = state.loc.trim().toLowerCase();
   return scoped().filter((job) => {
     if (state.match && window.ACC && window.ACC.matchFilter && !window.ACC.matchFilter(job)) return false;
+    if (window.ASSIST && window.ASSIST.extraFilter && !window.ASSIST.extraFilter(job)) return false;
     if (state.ct !== 'all' && job.ct !== state.ct) return false;
     if (state.spec !== 'all' && job.specAr !== state.spec) return false;
     if (state.remote && !job.r) return false;
@@ -643,35 +650,23 @@ function hueOf(name) {
 /* المونوغرام يظهر أولاً دائماً. الصورة (إن وفّر المصدر شعاراً حقيقياً) تُحمَّل كسولاً فوقه
    بمقاس ثابت، وإن فشلت تُزال فيبقى المونوغرام. لا نخمّن أي شعار. */
 function logoTile(job) {
-  const name = (job.c || '').trim();
+  /* شعار الشركة الحقيقي فقط. لا شعار متاح = لا مربع ولا حرف بديل. */
+  if (!job.lg || !/^https:\/\//.test(job.lg)) return null;
   const tile = document.createElement('span');
-  tile.className = 'logo';
+  tile.className = 'logo real';
   tile.setAttribute('aria-hidden', 'true');
-  const hue = hueOf(name.toLowerCase() || job.t);
-  tile.style.background = `hsl(${hue} 55% 92%)`;
-  tile.style.color = `hsl(${hue} 55% 28%)`;
-  const m = name.match(/[\p{L}\p{N}]/u);
-  if (m) {
-    tile.textContent = m[0].toUpperCase();
-  } else {
-    tile.classList.add('neutral');
-    tile.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M3 21h18M8 8h2M8 12h2M8 16h2"/></svg>';
-  }
-  if (job.lg && /^https:\/\//.test(job.lg)) {
-    const img = document.createElement('img');
-    img.alt = '';
-    img.width = 44;
-    img.height = 44;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.referrerPolicy = 'no-referrer';
-    img.addEventListener('error', () => img.remove());
-    img.src = job.lg;
-    tile.appendChild(img);
-  }
+  const img = document.createElement('img');
+  img.alt = '';
+  img.width = 44;
+  img.height = 44;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => tile.remove());
+  img.src = job.lg;
+  tile.appendChild(img);
   return tile;
 }
-
 
 /* الأرقام والنطاقات (راتب، نسبة، مدى) تُعزل LTR حتى لا يقلب اتجاه الصفحة ترتيبها. */
 const NUM_LTR = /[€$£₹¥₪]\s?\d|\d\s?[-–—]\s?[€$£₹¥₪]?\d|\d\s?%|\d[\d,.]*\s?(k|K)\b/;
@@ -709,7 +704,8 @@ function jobCard(job, options = {}) {
 
   const top = document.createElement('div');
   top.className = 'card-top';
-  top.appendChild(logoTile(job));
+  const tile = logoTile(job);
+  if (tile) top.appendChild(tile);
   const topText = document.createElement('div');
   topText.className = 'card-top-text';
   const h = document.createElement('h3');
@@ -734,11 +730,18 @@ function jobCard(job, options = {}) {
     b.textContent = tr('badge_label');
     marks.appendChild(b);
   }
-  const ats = !isFeed(job) && !!(job.v && job.v.kind === 'ats');
-  const sm = document.createElement('span');
-  sm.className = 'mark ' + ((isFeed(job) || ats) ? 'feed' : 'direct');
-  sm.textContent = isFeed(job) ? tr('src_mark_feed') : (ats ? tr('src_mark_ats') : tr('src_mark_direct'));
-  marks.appendChild(sm);
+  if (job.ct && CT[LANG][job.ct]) {
+    const ctMark = document.createElement('span');
+    ctMark.className = 'mark type';
+    ctMark.textContent = CT[LANG][job.ct];
+    marks.appendChild(ctMark);
+  }
+  if (job.r) {
+    const rmMark = document.createElement('span');
+    rmMark.className = 'mark remote';
+    rmMark.textContent = tr('tag_remote');
+    marks.appendChild(rmMark);
+  }
   if (isFresh(job)) {
     const fr = document.createElement('span');
     fr.className = 'mark fresh';
@@ -801,7 +804,8 @@ function jobCard(job, options = {}) {
   if (salState(job) === 'stated') row(tr('f_sal'), localizeDerived('sal', job.sal), job.salq ? fd : '');
   else row(tr('f_sal'), tr('sal_unstated'));
   row(tr('f_hrs'), localizeDerived('hrs', job.hrs), fd);
-  row(tr('f_loc'), placeText(job));
+  const benRaw = Array.isArray(job.benefits) ? job.benefits.filter(Boolean).join(tr('sep')) : (job.benefits || '');
+  if (benRaw) row(tr('f_ben'), benRaw);
   card.appendChild(dl);
 
   let clampTarget = null;
@@ -838,9 +842,6 @@ function jobCard(job, options = {}) {
 
   const foot = document.createElement('div');
   foot.className = 'card-foot';
-  const src = document.createElement('span');
-  src.textContent = tr('source', DATA.labels[job.src] || job.src);
-  foot.appendChild(src);
   if (job.src === 'adzuna') {
     const at = document.createElement('a');
     at.className = 'attrib';
@@ -897,11 +898,12 @@ function jobCard(job, options = {}) {
   }
 
   const a = document.createElement('a');
-  a.className = 'btn secondary open';
+  a.className = 'btn secondary open apply';
   a.href = (aff && aff.url) ? aff.url : job.url;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
-  a.textContent = tr('open_job');
+  a.textContent = tr('apply') + ' ↗';
+  a.setAttribute('aria-label', tr('apply') + ' — ' + titleOf(job));
   actions.appendChild(a);
 
   foot.appendChild(actions);
@@ -1168,5 +1170,5 @@ fetch('data.json')
   });
 
 /* تكشف الواجهة ما يحتاجه ملف الحساب، دون تغيير أي سلوك قائم. */
-window.JOBS = { get DATA() { return DATA; }, jobKey, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
+window.JOBS = { get DATA() { return DATA; }, jobKey, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, filtered, specLabel, CT, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
   countryName, fmtDate, specLabel, get LANG() { return LANG; }, tr, suspicion, isFeed, badgeOk, badgeHost, hostOf };
