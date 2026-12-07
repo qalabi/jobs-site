@@ -749,7 +749,16 @@ function openJob(job) {
   close.addEventListener('click', closeJob);
   head.append(title, close);
   sheet.appendChild(head);
-  sheet.appendChild(h('p', 'sheet-company', `${job.c || atr('no_company')} · ${window.JOBS ? window.JOBS.placeText(job) : ''}`));
+  const compLine = h('p', 'sheet-company', `${job.c || atr('no_company')} · ${window.JOBS ? window.JOBS.placeText(job) : ''}`);
+  if (window.JOBS && window.JOBS.companyVerified && window.JOBS.companyVerified(job)) {
+    const vb = h('span', 'mark verified', '✓ ' + (document.documentElement.dir === 'ltr' ? 'Verified' : 'موثّق'));
+    vb.title = document.documentElement.dir === 'ltr'
+      ? 'Verified company: its own site on this domain publishes a contact email on the same domain, and we checked it.'
+      : 'الشركة موثّقة: موقعها الرسمي على الدومين ده فيه إيميل تواصل بنفس الدومين، اتأكدنا منه.';
+    compLine.appendChild(document.createTextNode(' '));
+    compLine.appendChild(vb);
+  }
+  sheet.appendChild(compLine);
 
   const marks = h('div', 'marks');
   const affJ = (window.MONETIZE_API && window.MONETIZE_API.affiliateFor) ? window.MONETIZE_API.affiliateFor(job) : null;
