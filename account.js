@@ -715,6 +715,26 @@ function scoreFor(job) {
 /* ---------------------------------------------------------- نافذة الإعلان */
 let sheetJob = null;
 
+
+const DESC_CACHE = new Map();
+const DESC_PENDING = new Map();
+function loadDesc(job) {
+  const k = job && job.k;
+  if (!k) return Promise.resolve('');
+  if (DESC_CACHE.has(k)) return Promise.resolve(DESC_CACHE.get(k));
+  if (DESC_PENDING.has(k)) return DESC_PENDING.get(k);
+  const pr = fetch('desc/' + k[0] + '.json', { cache: 'force-cache' })
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((o) => {
+      const v = (o && typeof o[k] === 'string') ? o[k] : '';
+      DESC_CACHE.set(k, v);
+      return v;
+    })
+    .catch(() => '');
+  DESC_PENDING.set(k, pr);
+  return pr;
+}
+
 function openJob(job) {
   sheetJob = job;
   const wrap = document.getElementById('sheet-wrap');
@@ -744,6 +764,26 @@ function openJob(job) {
   if (sc && sc.total >= 45) marks.appendChild(h('span', 'mark match', window.JOBS.tr('match_chip', sc.total)));
   if (affJ) marks.appendChild(h('span', 'mark', atr('aff_mark')));
   sheet.appendChild(marks);
+
+  /* الوصف الكامل: يُطلب مرة واحدة عند فتح الإعلان من desc/<أول حرف من k>.json */
+  if (job.k) {
+    const EN = document.documentElement.dir === 'ltr';
+    const box = h('section', 'sheet-desc');
+    box.appendChild(h('p', 'sheet-desc-note', EN ? 'Loading the full description…' : 'بحمّل الوصف الكامل…'));
+    sheet.appendChild(box);
+    loadDesc(job).then((txt) => {
+      box.textContent = '';
+      if (!txt) { box.remove(); return; }
+      box.appendChild(h('h3', 'sheet-desc-h', EN ? 'About this job' : 'عن الوظيفة'));
+      txt.split(/\n{2,}/).forEach((para) => {
+        const line = para.trim();
+        if (!line) return;
+        box.appendChild(h('p', 'sheet-desc-p', line));
+      });
+      box.appendChild(h('p', 'sheet-desc-src', EN ? 'From the original posting. Read it there before you apply.' : 'من نص الإعلان الأصلي. راجعه هناك قبل التقديم.'));
+    });
+  }
+
 
   if (window.JOBS && window.JOBS.badgeOk(job)) {
     const d = h('details', 'why');
