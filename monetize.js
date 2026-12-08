@@ -27,7 +27,7 @@ const MONETIZE = {
   },
   requests: {
     // مفتاح Web3Forms العام؛ عنوان الاستلام في حساب الخدمة، لا في هذا الملف.
-    key: '5540ae43-bff3-4137-b36d-840a585f30c6',
+    key: '8169150d-bd31-4844-a226-1fa0f63580bf',
     subjects: {
       services: 'طلب خدمة من موقع الوظائف',
       promote: 'طلب ترويج إعلان',
@@ -106,7 +106,7 @@ async function requestSend(kind, lines) {
   });
   let data = null;
   try { data = await res.json(); } catch { data = null; }
-  if (!res.ok || (data && data.success === false)) throw new Error('request failed');
+  if (!res.ok || !data || data.success !== true) throw new Error('request failed');
   return true;
 }
 
