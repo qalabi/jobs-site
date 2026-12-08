@@ -12,7 +12,7 @@ const tr = (k, ...a) => {
 
 const T = {
   ar: {
-    brand: 'وظائف',
+    brand: 'قطاف',
     back: 'رجوع للوظائف',
     foot: 'الصفحة لا ترسل شيئاً عنك: زر الطلب يفتح رسالة في بريدك جاهزة للإرسال.',
     price_label: 'السعر',
@@ -73,7 +73,7 @@ const T = {
     prm_job: 'الإعلان'
   },
   en: {
-    brand: 'Jobs',
+    brand: 'Qitaf',
     back: 'Back to jobs',
     foot: 'This page sends nothing for you: the request button opens a message in your own mail app, ready to send.',
     price_label: 'Price',

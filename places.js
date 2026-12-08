@@ -9,7 +9,7 @@
   const SPEC_EN = {};
   const T = {
     ar: {
-      brand: 'وظائف', back: 'رجوع للوظائف', dir: 'rtl', langBtn: 'EN',
+      brand: 'قطاف', back: 'رجوع للوظائف', dir: 'rtl', langBtn: 'EN',
       country_page: 'وظائف', spec_page: 'وظائف تخصص',
       count: (n, name) => `${n} إعلان في ${name}`,
       count_none: (name) => `لا يوجد إعلان في ${name} الآن.`,
@@ -28,7 +28,7 @@
       updated: (d) => `آخر تحديث للبيانات: ${d}`,
     },
     en: {
-      brand: 'Jobs', back: 'Back to jobs', dir: 'ltr', langBtn: 'عربي',
+      brand: 'Qitaf', back: 'Back to jobs', dir: 'ltr', langBtn: 'عربي',
       country_page: 'Jobs in', spec_page: 'Jobs in field',
       count: (n, name) => `${n} listings in ${name}`,
       count_none: (name) => `No listings in ${name} right now.`,

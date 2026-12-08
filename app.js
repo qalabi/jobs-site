@@ -5,7 +5,7 @@ const LANG_KEY = 'jobs:lang:v1';
 
 const I18N = {
   ar: {
-    title: 'وظائف من كل العالم في مكان واحد', brand: 'وظائف', tab_jobs: 'الوظائف', tab_saved: 'محفوظاتي',
+    title: 'قطاف — وظائف من كل العالم في مكان واحد', brand: 'قطاف', tab_jobs: 'الوظائف', tab_saved: 'محفوظاتي',
     h1: 'وظائف من كل العالم، في مكان واحد',
     intro: 'إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
     pick_title: 'اختر الدولة', pick_search: 'ابحث عن دولة', pick_ph: 'مثال: مصر، الإمارات، ألمانيا',
@@ -81,7 +81,7 @@ const I18N = {
     load_fail: 'تعذّر تحميل البيانات. شغّل الصفحة من خادم محلي (python3 -m http.server) وليس بفتح الملف مباشرة.',
   },
   en: {
-    title: 'Jobs from around the world, in one place', brand: 'Jobs', tab_jobs: 'Jobs', tab_saved: 'Saved',
+    title: 'Qitaf — jobs from around the world, in one place', brand: 'Qitaf', tab_jobs: 'Jobs', tab_saved: 'Saved',
     h1: 'Jobs from around the world, in one place',
     intro: 'Real listings from open sources and company job boards worldwide. Pick a country: Egypt first, then the rest of the Arab countries, then the rest of the world, or search across all countries. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
     pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Egypt, UAE, Germany',

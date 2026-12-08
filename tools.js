@@ -11,7 +11,7 @@ const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) 
 const T = {
   ar: {
     all: 'الكل',
-    title: 'أدوات مجانية للباحثين عن شغل', brand: 'وظائف', back: 'رجوع للوظائف', to_employers: 'أدوات أصحاب العمل',
+    title: 'أدوات مجانية للباحثين عن شغل', brand: 'قطاف', back: 'رجوع للوظائف', to_employers: 'أدوات أصحاب العمل',
     h1: 'أدوات مجانية، بلا حساب',
     intro: 'أربع أدوات تعمل في متصفحك ولا تُرسل ما تلصقه إلى أي مكان: فحص سيرتك كما يقرأها نظام التتبع، وماسح كلمات الوظيفة، ومولّد عنوان LinkedIn، ومكتبة أسئلة المقابلة، مع دليل تنسيق السيرة حسب الدولة. القواعد ثابتة، لا ذكاء اصطناعي، والنص نفسه يعطي النتيجة نفسها كل مرة.',
     foot_note: 'لا شيء مما تلصقه هنا يُرسل إلى خادم. الصفحة تعمل بقواعد ثابتة في المتصفح، ولا تحفظ شيئاً بعد إغلاقها.',
@@ -53,7 +53,7 @@ const T = {
   },
   en: {
     all: 'All',
-    title: 'Free job-seeker tools', brand: 'Jobs', back: 'Back to jobs', to_employers: 'Employer tools',
+    title: 'Free job-seeker tools', brand: 'Qitaf', back: 'Back to jobs', to_employers: 'Employer tools',
     h1: 'Free tools, no account',
     intro: 'Four tools that run in your browser and send nothing you paste anywhere: a check of your CV the way tracking software reads it, a job-ad keyword scanner, a LinkedIn headline writer, and an interview question library, plus a guide to CV format by country. Fixed rules, no AI, and the same text always gets the same result.',
     foot_note: 'Nothing you paste here is sent to a server. The page runs fixed rules in your browser and keeps nothing after you close it.',
