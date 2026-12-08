@@ -63,8 +63,9 @@ const P = {
     submit: 'أرسل الطلب',
     sending: 'جارٍ الإرسال...',
     ok: 'وصلنا طلبك. نراجعه ونرد عليك قبل النشر.',
-    fail: 'لم يصل الطلب. جرّب مرة أخرى، أو أرسله بالبريد من الرابط التالي.',
-    fail_link: 'أرسله بالبريد',
+    fail: 'لم يصل الطلب. جرّب مرة أخرى، أو انسخ نص الطلب.',
+    fail_link: 'انسخ نص الطلب',
+    copied: 'تم النسخ',
     pick_trade: 'اختر خدمة',
     need: 'اكتب اسمك ورقم التواصل والخدمة والمدينة.',
     rules: 'لا نعرض أرقاماً أو أسماء لم نتحقق منها، ولا نعرض أسماء عملاء.',
@@ -116,8 +117,9 @@ const P = {
     submit: 'Send the request',
     sending: 'Sending...',
     ok: 'We received your request. We review it and reply before publishing.',
-    fail: 'The request did not go through. Try again, or send it by email from this link.',
-    fail_link: 'Send by email',
+    fail: 'The request did not go through. Try again, or copy the request text.',
+    fail_link: 'Copy the request text',
+    copied: 'Copied',
     pick_trade: 'Choose a service',
     need: 'Write your name, contact, service and city.',
     rules: 'We show no numbers or names we have not checked, and no client names.',
@@ -345,11 +347,14 @@ function registerBlock() {
     }
     msg.hidden = false;
     msg.textContent = pt('fail') + ' ';
-    const mail = mk('a', '', pt('fail_link'));
-    mail.href = (window.MONETIZE_API)
-      ? window.MONETIZE_API.requestMailto('provider', lines.map(([k, v]) => k + ': ' + v))
-      : 'mailto:?body=' + encodeURIComponent(lines.map(([k, v]) => k + ': ' + v).join('\n'));
-    msg.appendChild(mail);
+    const copy = mk('button', '', pt('fail_link'));
+    copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      const text = lines.map(([k, v]) => k + ': ' + v).join('\n');
+      try { await navigator.clipboard.writeText(text); copy.textContent = pt('copied'); }
+      catch { copy.textContent = pt('fail_link'); }
+    });
+    msg.appendChild(copy);
   });
 
   card.appendChild(form);

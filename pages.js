@@ -1,5 +1,5 @@
 /* صفحات الخدمات والترويج: الترجمة والتبديل بين العربية والإنجليزية،
-   وبناء نص الطلب الذي يفتح في بريد الزائر. لا يُرسل شيء من هنا إلى أي خادم. */
+   وبناء نص الطلب وإرساله إلى خدمة النماذج (Web3Forms) بالمفتاح العام. */
 const LANG_KEY = 'jobs:lang:v1';
 let LANG = 'ar';
 try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') LANG = v; } catch { /* التخزين غير متاح */ }
@@ -14,15 +14,18 @@ const T = {
   ar: {
     brand: 'قطاف',
     back: 'رجوع للوظائف',
-    foot: 'الصفحة لا ترسل شيئاً عنك: زر الطلب يفتح رسالة في بريدك جاهزة للإرسال.',
+    foot: 'الطلب بيتبعت من الصفحة على طول، ومفيش دفع على الموقع.',
     price_label: 'السعر',
     price_value: 'بالطلب',
-    send: 'افتح رسالة الطلب',
+    send: 'ابعت الطلب',
     copy: 'انسخ نص الطلب',
     copied: 'تم النسخ',
     need: 'اكتب اسمك ووسيلة تواصل واحدة على الأقل.',
     req_out: 'نص الطلب',
-    mail_fail: 'إذا لم يفتح بريدك، انسخ النص من المربع وأرسله إلى العنوان المكتوب في الرسالة.',
+    mail_fail: 'لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.',
+    sending: 'بنبعت...',
+    sent: 'وصلنا طلبك، وهنرد على وسيلة التواصل اللي كتبتها.',
+    fail: 'الطلب ما وصلش. جرّب تاني، أو انسخ النص من المربع.',
     f_name: 'اسمك',
     f_contact: 'بريدك أو رقم واتساب',
     f_details: 'تفاصيل قصيرة',
@@ -46,7 +49,7 @@ const T = {
     svc_s2_i4: 'نرسل لك الرابط لتراجعه قبل النشر',
     svc_s2_note: 'بدون بوابة دفع وبدون حساب عندنا: الموقع يعرض معلوماتك ووسيلة تواصل فقط.',
     svc_form_title: 'اطلب الخدمة',
-    svc_form_lead: 'اكتب طلبك ثم اضغط الزر: تفتح رسالة في بريدك جاهزة للإرسال. نحن لا نرسل شيئاً عنك، ولا نطلب دفعاً من الموقع.',
+    svc_form_lead: 'اكتب طلبك ثم اضغط الزر: بنستلمه على طول، ونرد على وسيلة التواصل اللي تكتبها. مفيش دفع على الموقع.',
     svc_opt1: 'تجهيز السيرة الذاتية',
     svc_opt2: 'موقع بسيط',
     svc_opt3: 'لست متأكداً بعد',
@@ -63,7 +66,7 @@ const T = {
     prm_i4: 'المدة والسعر نتفق عليها في الرد',
     prm_note: 'لا نضمن عدد تقديمات ولا نتيجة توظيف. الأعداد المعروضة في الصفحة الرئيسية هي أعداد الإعلانات فقط، لا زوّار ولا تقديمات.',
     prm_form_title: 'اطلب الترويج',
-    prm_form_lead: 'اكتب بيانات الإعلان ثم اضغط الزر: تفتح رسالة في بريدك جاهزة للإرسال. نرد بالتفاصيل والسعر.',
+    prm_form_lead: 'اكتب بيانات الإعلان ثم اضغط الزر: بنستلمها على طول، ونرد بالتفاصيل والسعر.',
     f_company: 'اسم الشركة',
     f_link: 'رابط الإعلان',
     f_country: 'الدولة أو المدينة',
@@ -75,15 +78,18 @@ const T = {
   en: {
     brand: 'Qitaf',
     back: 'Back to jobs',
-    foot: 'This page sends nothing for you: the request button opens a message in your own mail app, ready to send.',
+    foot: 'The page sends your request for you, and there is no payment on this site.',
     price_label: 'Price',
     price_value: 'On request',
-    send: 'Open the request message',
+    send: 'Send the request',
     copy: 'Copy the request text',
     copied: 'Copied',
     need: 'Write your name and one way to reach you.',
     req_out: 'Request text',
-    mail_fail: 'If your mail app does not open, copy the text and send it to the address in the message.',
+    mail_fail: 'If the request did not go through, try again or copy the text from the box.',
+    sending: 'Sending...',
+    sent: 'We received your request and reply on the contact you wrote.',
+    fail: 'The request did not go through. Try again, or copy the text from the box.',
     f_name: 'Your name',
     f_contact: 'Your email or WhatsApp number',
     f_details: 'Short details',
@@ -107,7 +113,7 @@ const T = {
     svc_s2_i4: 'You see the link and approve it before it goes live',
     svc_s2_note: 'No payment gateway and no account with us: the page shows your details and a way to contact you.',
     svc_form_title: 'Request a service',
-    svc_form_lead: 'Write your request, then press the button: a message opens in your own mail app, ready to send. We send nothing for you, and we take no payment on this site.',
+    svc_form_lead: 'Write your request, then press the button: we receive it straight away and reply on the contact you write. We take no payment on this site.',
     svc_opt1: 'CV preparation',
     svc_opt2: 'A simple website',
     svc_opt3: 'Not sure yet',
@@ -124,7 +130,7 @@ const T = {
     prm_i4: 'Duration and price are agreed in the reply',
     prm_note: 'We promise no number of applications and no hiring outcome. The counts on the home page are listing counts only, not visitors or applications.',
     prm_form_title: 'Request a feature',
-    prm_form_lead: 'Write the listing details, then press the button: a message opens in your own mail app, ready to send. We reply with the details and the price.',
+    prm_form_lead: 'Write the listing details, then press the button: we receive them straight away and reply with the details and the price.',
     f_company: 'Company name',
     f_link: 'Listing link',
     f_country: 'Country or city',
@@ -179,7 +185,9 @@ function wireForm(form) {
 
   const fail = (text) => { if (msg) { msg.hidden = !text; msg.textContent = text || ''; } };
 
-  form.addEventListener('submit', (e) => {
+  const sendBtn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = (form.querySelector('[name="name"]') || {}).value || '';
     const contact = (form.querySelector('[name="contact"]') || {}).value || '';
@@ -188,10 +196,17 @@ function wireForm(form) {
     lastLines = buildText(form, kind);
     if (area) area.value = lastLines.join('\n');
     if (out) out.hidden = false;
-    const href = (window.MONETIZE_API)
-      ? window.MONETIZE_API.requestMailto(kind, lastLines)
-      : 'mailto:?body=' + encodeURIComponent(lastLines.join('\n'));
-    window.location.href = href;
+    if (!(window.MONETIZE_API && window.MONETIZE_API.requestSend)) { fail(tr('fail')); return; }
+    const label = sendBtn ? sendBtn.textContent : '';
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = tr('sending'); }
+    try {
+      await window.MONETIZE_API.requestSend(kind, lastLines);
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = tr('sent'); }
+      fail(tr('sent'));
+    } catch {
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = label; }
+      fail(tr('fail'));
+    }
   });
 
   if (copyBtn) copyBtn.addEventListener('click', async () => {

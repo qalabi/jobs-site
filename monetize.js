@@ -26,7 +26,8 @@ const MONETIZE = {
     slots: { home: '' }
   },
   requests: {
-    email: 'contact@example.invalid',
+    // مفتاح Web3Forms العام؛ عنوان الاستلام في حساب الخدمة، لا في هذا الملف.
+    key: '5540ae43-bff3-4137-b36d-840a585f30c6',
     subjects: {
       services: 'طلب خدمة من موقع الوظائف',
       promote: 'طلب ترويج إعلان',
@@ -90,11 +91,23 @@ function mountAds(host, slotKey) {
   return true;
 }
 
-function requestMailto(kind, lines) {
-  const email = MONETIZE.requests.email;
+/* يبعت الطلب لخدمة النماذج بالمفتاح العام؛ مفيش بريد شخصي في الصفحة. */
+async function requestSend(kind, lines) {
   const subject = (MONETIZE.requests.subjects[kind] || '') + ' — ' + location.hostname;
-  const body = lines.join('\n');
-  return 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  const res = await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      access_key: MONETIZE.requests.key,
+      from_name: 'موقع وظائف',
+      subject: subject,
+      message: lines.join('\n')
+    })
+  });
+  let data = null;
+  try { data = await res.json(); } catch { data = null; }
+  if (!res.ok || (data && data.success === false)) throw new Error('request failed');
+  return true;
 }
 
 window.MONETIZE_API = {
@@ -103,5 +116,5 @@ window.MONETIZE_API = {
   partnerCards,
   adsenseEnabled,
   mountAds,
-  requestMailto
+  requestSend
 };
