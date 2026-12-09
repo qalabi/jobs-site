@@ -1,6 +1,6 @@
 /* فهرس التحميل السريع.
    الموقع كان بينزّل data.json كامل (حوالي 4.7 ميجا، 1.1 ميجا مضغوط) قبل ما يعرض
-   أي إعلان. السكربت ده بيطلّع ملفين من نفس البيانات:
+   أي إعلان. الملف ده بيطلّع ملفين من نفس البيانات:
 
    - idx.json: كل حقول data.json ما عدا الوظائف، وزوّد عليه counts (عدد الإعلانات
      لكل دولة) — حجمه كيلوبايتات.
@@ -8,13 +8,13 @@
 
    المنطق هنا نسخة من نفس منطق app.js (jobCountry) بالحرف: الدولة بتتقرأ من نص
    الموقع، وبعدها من رمز واحد في m. الوظائف عن بُعد مش في أي دولة.
-   لو السكربت فشل، الموقع بيرجع لـ data.json زي الأول، فمفيش خطر. */
+   لو الملفات دي مش موجودة أو قديمة، الصفحة بترجع لـ data.json زي الأول. */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let en = null;
 let ar = null;
@@ -47,36 +47,43 @@ function jobCountry(job, idx) {
   return code;
 }
 
-const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data.json'), 'utf8'));
-const jobs = Array.isArray(data.jobs) ? data.jobs : [];
-const idx = ccIndex(data.country);
+export function buildIndex(ROOT = HERE) {
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data.json'), 'utf8'));
+  const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+  const idx = ccIndex(data.country);
 
-const counts = {};
-const groups = new Map();
-for (const job of jobs) {
-  if (job.r) continue;
-  const cc = jobCountry(job, idx);
-  if (!cc) continue;
-  counts[cc] = (counts[cc] || 0) + 1;
-  if (!groups.has(cc)) groups.set(cc, []);
-  groups.get(cc).push(job);
+  const counts = {};
+  const groups = new Map();
+  for (const job of jobs) {
+    if (job.r) continue;
+    const cc = jobCountry(job, idx);
+    if (!cc) continue;
+    counts[cc] = (counts[cc] || 0) + 1;
+    if (!groups.has(cc)) groups.set(cc, []);
+    groups.get(cc).push(job);
+  }
+
+  const meta = { ...data, counts, indexBuiltAt: data.generatedAt };
+  delete meta.jobs;
+  fs.writeFileSync(path.join(ROOT, 'idx.json'), JSON.stringify(meta));
+
+  const dir = path.join(ROOT, 'c');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [cc, list] of groups) {
+    fs.writeFileSync(path.join(dir, `${cc}.json`), JSON.stringify({ generatedAt: data.generatedAt, cc, jobs: list }));
+  }
+
+  /* ملفات دول مالهاش إعلانات النهاردة تتشال، عشان مافيش ملفات قديمة معلّقة. */
+  const keep = new Set([...groups.keys()].map((cc) => `${cc}.json`));
+  for (const f of fs.readdirSync(dir)) {
+    if (/^[A-Z]{2}\.json$/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(dir, f));
+  }
+
+  const biggest = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 5);
+  return `idx.json + ${groups.size} ملف دولة · ${jobs.length} إعلان · أكبر الدول: ${biggest.map(([cc, l]) => `${cc} ${l.length}`).join(', ')}`;
 }
 
-const meta = { ...data, counts };
-delete meta.jobs;
-fs.writeFileSync(path.join(ROOT, 'idx.json'), JSON.stringify(meta));
-
-const dir = path.join(ROOT, 'c');
-fs.mkdirSync(dir, { recursive: true });
-for (const [cc, list] of groups) {
-  fs.writeFileSync(path.join(dir, `${cc}.json`), JSON.stringify({ generatedAt: data.generatedAt, cc, jobs: list }));
+/* لما يشتغل لوحده: node scripts/build-index.mjs */
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+  console.log(buildIndex());
 }
-
-/* ملفات دول مالهاش إعلانات النهاردة تتشال، عشان مافيش ملفات قديمة معلّقة. */
-const keep = new Set([...groups.keys()].map((cc) => `${cc}.json`));
-for (const f of fs.readdirSync(dir)) {
-  if (/^[A-Z]{2}\.json$/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(dir, f));
-}
-
-const biggest = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 5);
-console.log(`idx.json + ${groups.size} ملف دولة · ${jobs.length} إعلان · أكبر الدول: ${biggest.map(([cc, l]) => `${cc} ${l.length}`).join(', ')}`);

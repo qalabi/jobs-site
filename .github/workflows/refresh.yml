@@ -36,19 +36,15 @@ jobs:
           JOOBLE_KEYS: ${{ secrets.JOOBLE_KEYS }}
         run: node scripts/refresh.mjs
 
-      - name: بناء فهرس التحميل السريع
-        continue-on-error: true
-        run: node scripts/build-index.mjs
-
       - name: حفظ التغييرات
         run: |
-          if ! git status --porcelain -- data.json idx.json c | grep -q .; then
+          if git diff --quiet -- data.json; then
             echo "لا تغيير في البيانات اليوم"
             exit 0
           fi
           git config user.name "jobs-refresh-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.json idx.json c
+          git add data.json
           git commit -m "تحديث بيانات الوظائف $(date -u +%Y-%m-%d)"
           git push
 

@@ -14,13 +14,14 @@
  *   ADZUNA_APP_ID, ADZUNA_APP_KEY, JOOBLE_KEY, JOOBLE_KEYS
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { promises as dns } from 'node:dns';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
+import { buildIndex } from './build-index.mjs';
 
 // نفس المصنِّف الذي تستعمله الصفحة (visa.js): قواعد واحدة وصارمة في الجهتين.
 const { visaOf } = createRequire(import.meta.url)('../visa.js');
@@ -1286,11 +1287,24 @@ async function main() {
 
   writeFileSync(OUT, `${JSON.stringify(out)}\n`);
 
+  // فهرس التحميل السريع: idx.json + c/<CC>.json، عشان الصفحة تفتح بإعلانات بلد الزائر بس
+  // بدل ما تستنى الملف الكامل. لو فشل، الصفحة بترجع لـ data.json زي الأول.
+  try {
+    console.error(buildIndex(ROOT));
+  } catch (err) {
+    // الفهرس ما ينفعش يبقى قديم والبيانات جديدة: نشيله، والصفحة ترجع لـ data.json كامل.
+    console.error(`تعذّر بناء الفهرس: ${err.message}`);
+    try {
+      rmSync(join(ROOT, 'idx.json'), { force: true });
+      rmSync(join(ROOT, 'c'), { recursive: true, force: true });
+    } catch (e) { console.error(`تعذّر حذف الفهرس: ${e.message}`); }
+  }
+
   // داخل GitHub Actions فقط: جهّز ملفات الوصف للالتزام. خطوة الحفظ في refresh.yml تعمل git add data.json
   // ثم git commit، فتدخل معها كل الملفات المُجهّزة. (تعديل refresh.yml نفسه يحتاج رمزاً بصلاحية workflow.)
   if (process.env.GITHUB_ACTIONS) {
     try {
-      execSync('git add -A -- desc', { stdio: 'inherit', cwd: ROOT });
+      execSync('git add -A -- desc idx.json c', { stdio: 'inherit', cwd: ROOT });
     } catch (err) {
       console.error(`تعذّر تجهيز desc/ للالتزام: ${err.message}`);
     }
