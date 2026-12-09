@@ -627,3 +627,7 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
 .why-list li::before{content:"✓";position:absolute;inset-inline-start:0;top:0;color:var(--accent);font-weight:700}
 @media (max-width:640px){.why{padding:14px}.why-list li{font-size:14px}}
 #export-csv{margin-inline-start:auto}
+
+/* زرار تحميل كل الإعلانات: بيظهر بس لما نأجّل تحميل الملف الكبير */
+.load-all{margin:8px 0 0;padding:8px 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
+.load-all:disabled{opacity:.6;cursor:progress}

@@ -86,6 +86,8 @@ const I18N = {
     refresh_ok: 'كل المصادر تحدّثت في آخر تشغيل.',
     closing: (s) => `آخر تحديث للبيانات: ${s} بتوقيت جهازك. الأعداد كما وردت لحظة السحب، وقد تُغلق بعض الإعلانات أو تُحدَّث بعد ذلك. القائمة تعرض الدول التي فيها إعلانات فقط. الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.`,
     closing_short: 'الصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي في نافذة جديدة.',
+    load_all: 'حمّل كل الإعلانات (١٫١ ميجا)',
+    load_all_hint: 'إعلانات الدولة دي بس اللي اتحمّلت. اضغط لتحميل الباقي.',
     load_fail: 'تعذّر تحميل البيانات. شغّل الصفحة من خادم محلي (python3 -m http.server) وليس بفتح الملف مباشرة.',
   },
   en: {
@@ -170,6 +172,8 @@ const I18N = {
     refresh_ok: 'All sources were updated in the last run.',
     closing: (s) => `Data last updated: ${s} (your device time). Counts are as returned at fetch time; some listings may close or change afterwards. The list shows only countries that have listings. This page does not submit any application: every link opens the original listing in a new tab.`,
     closing_short: 'This page does not submit any application: every link opens the original listing in a new tab.',
+    load_all: 'Load all jobs (1.1 MB)',
+    load_all_hint: 'Only this country is loaded. Load the rest.',
     load_fail: 'Could not load the data. Run the page from a local server (python3 -m http.server), not by opening the file directly.',
   },
 };
@@ -662,6 +666,7 @@ function chooseCountry(cc) {
 function pickCountry(cc) {
   state.country = cc;
   saveCountry(cc);
+  if (cc === 'all' && DATA && DATA.partial) loadAll().catch(() => {});
   state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE;
   el('q').value = ''; el('loc').value = '';
   switchView('jobs');
@@ -1190,7 +1195,7 @@ function switchView(view) {
   if (view === 'saved') window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-el('q').addEventListener('input', (e) => { state.query = e.target.value; state.shown = PAGE; render(); });
+el('q').addEventListener('input', (e) => { state.query = e.target.value; state.shown = PAGE; if (DATA && DATA.partial) loadAll().catch(() => {}); render(); });
 el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.shown = PAGE; render(); });
 el('country-q').addEventListener('input', renderPicker);
 el('more').addEventListener('click', () => { state.shown += PAGE; render(); });
@@ -1328,10 +1333,39 @@ function loadAll() {
   return FULL;
 }
 
+function showLoadAllBtn() {
+  if (document.getElementById('loadAllBtn')) return;
+  const anchor = el('count');
+  if (!anchor || !anchor.parentNode) return;
+  const b = document.createElement('button');
+  b.id = 'loadAllBtn';
+  b.type = 'button';
+  b.className = 'load-all';
+  b.textContent = tr('load_all');
+  b.title = tr('load_all_hint');
+  b.addEventListener('click', () => {
+    b.disabled = true;
+    b.textContent = tr('loading');
+    loadAll().then(() => b.remove()).catch(() => { b.disabled = false; b.textContent = tr('load_all'); });
+  });
+  anchor.parentNode.insertBefore(b, anchor.nextSibling);
+}
+
+/* ملف كل الإعلانات ١٫١ ميجا مضغوط. قبل كده كان بيتحمّل لكل زائر بعد ٦٠٠ مللي،
+   فبيزاحم أول قراءة وبيستهلك بيانات على الشبكات البطيئة. دلوقتي: بعد ما الصفحة
+   تخلص تحميل وبعد وقفة، ولو الشبكة موفّرة للبيانات أو بطيئة بنسيب القرار للزائر. */
 function loadRestInBackground() {
-  const go = () => { loadAll().catch(() => { /* بيفضل على إعلانات الدولة */ }); };
-  if (typeof requestIdleCallback === 'function') setTimeout(() => requestIdleCallback(go, { timeout: 5000 }), 600);
-  else setTimeout(go, 1800);
+  const conn = (typeof navigator !== 'undefined' && navigator.connection) || {};
+  const et = String(conn.effectiveType || '');
+  const metered = conn.saveData === true || et === 'slow-2g' || et === '2g' || et === '3g';
+  if (metered) { showLoadAllBtn(); return; }
+  const go = () => { loadAll().catch(() => { showLoadAllBtn(); }); };
+  const later = () => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 8000 });
+    else setTimeout(go, 2500);
+  };
+  if (document.readyState === 'complete') setTimeout(later, 1500);
+  else window.addEventListener('load', () => setTimeout(later, 1500), { once: true });
 }
 
 el('count').textContent = tr('loading');
