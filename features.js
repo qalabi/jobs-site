@@ -207,13 +207,18 @@
     const host = el('kpis');
     const D = J() && J().DATA;
     if (!host || !D) return;
-    const countries = new Set();
-    for (const j of D.jobs) { if (j.r) continue; const c = J().jobCountry(j); if (c) countries.add(c); }
+    /* الأرقام دي بتاعة الموقع كله، مش الصفحة المفلترة: من stats بتاعة idx.json
+       (نفس اللي بيتحسب في scripts/refresh.mjs) عشان ما تتناقضش مع سطر النتائج. */
+    const st = D.stats || {};
+    /* عدد الدول = نفس قائمة الدولة اللي الزائر بيختار منها (counts)، مش byCountry
+       اللي بيعدّ أزواج إعلان×دولة وبيطلع أكبر من الحقيقة. */
+    const countries = Object.keys(D.counts || st.byCountry || {}).length;
+    const remote = (typeof st.remote === 'number') ? st.remote : J().remoteCount();
     const tiles = [
-      [num(D.stats.total), J().tr('kpi_jobs')],
-      [num(countries.size), J().tr('kpi_countries')],
-      [num(Object.keys(D.stats.bySource || {}).length), J().tr('kpi_sources')],
-      [num(J().remoteCount()), J().tr('kpi_remote')],
+      [num(st.total || D.jobs.length), J().tr('kpi_jobs')],
+      [num(countries), J().tr('kpi_countries')],
+      [num(Object.keys(st.bySource || {}).length), J().tr('kpi_sources')],
+      [num(remote), J().tr('kpi_remote')],
     ];
     host.textContent = '';
     for (const [v, label] of tiles) {

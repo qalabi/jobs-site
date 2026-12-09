@@ -1274,7 +1274,7 @@ async function main() {
     country,
     regions,
     labels: LABELS,
-    stats: { total: jobs.length, bySource, byCountry, byType },
+    stats: { total: jobs.length, bySource, byCountry, byType, countries: Object.keys(byCountry).length, remote: jobs.filter((j) => j.r).length },
     pruned: {
       rule: 'gone: company board returned 404 or the posting left the board. stale: carried board posting not confirmed live today and older than 60 days, or older than 150 days. old: aggregator posting older than 90 days with no way to confirm it on the company board. mislabelled: aggregator posting with a single country label whose own text contradicts it, either a dollar hourly or weekly wage in a country that does not pay that way (US, CA, AU, NZ, SG, HK and dollarised economies excluded) or one exclusive US marker (401k, SSN, E-Verify, CDL-A, USPS) or two or more US markers (W-2, US work authorisation). expired: source gave an expiry date that passed, or a stated deadline that passed. A posting confirmed live on the company board is kept at any age.',
       ...pruned,
