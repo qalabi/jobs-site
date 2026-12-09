@@ -1370,7 +1370,7 @@ function loadRestInBackground() {
 
 el('count').textContent = tr('loading');
 
-getJSON('idx.json')
+getJSON('idx.json?d=' + new Date().toISOString().slice(0, 10))
   .then((meta) => {
     meta.partial = true;
     meta.jobs = [];
