@@ -618,3 +618,12 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
 
 /* صفحات الأدوات: بطاقة بعرض الصفحة بدل 480px */
 .auth-card.wide{max-width:100%}
+
+/* سطر «إيه اللي بيميّزنا»: أربع نقاط بأرقام حقيقية من البيانات، فوق قسم اختيار الدولة. */
+.why{margin:18px 0 4px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.why-title{margin:0 0 10px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--accent-2)}
+.why-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.why-list li{position:relative;padding-inline-start:22px;font-size:14.5px;line-height:1.65;color:var(--ink)}
+.why-list li::before{content:"✓";position:absolute;inset-inline-start:0;top:0;color:var(--accent);font-weight:700}
+@media (max-width:640px){.why{padding:14px}.why-list li{font-size:14px}}
+#export-csv{margin-inline-start:auto}

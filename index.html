@@ -14,6 +14,7 @@
 <link rel="preload" href="brand/fonts/plex-ar-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/fonts/plex-lat-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css" />
+<link rel="preload" href="idx.json" as="fetch" type="application/json" crossorigin />
 <meta name="description" content="وظائف من كل العالم في مكان واحد: إعلانات حقيقية من مصادر متعددة، بحث بالدولة والتخصص، وأدوات مجانية للسيرة الذاتية."><link rel="canonical" href="https://qalabi.github.io/jobs-site/"><meta property="og:title" content="وظائف من كل العالم في مكان واحد"><meta property="og:description" content="وظائف من كل العالم في مكان واحد: إعلانات حقيقية من مصادر متعددة، بحث بالدولة والتخصص، وأدوات مجانية للسيرة الذاتية."><meta property="og:url" content="https://qalabi.github.io/jobs-site/"><meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="الوظائف"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "الوظائف", "url": "https://qalabi.github.io/jobs-site/", "inLanguage": "ar", "description": "وظائف من كل العالم في مكان واحد: إعلانات حقيقية من مصادر متعددة، بحث بالدولة والتخصص، وأدوات مجانية للسيرة الذاتية.", "applicationCategory": "WebApplication", "operatingSystem": "Any"}</script>
 </head>
 <body class="app">
@@ -44,6 +45,11 @@
       <p class="intro" data-i18n="intro">إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
     </details>
   </header>
+
+  <section class="why" id="why" hidden>
+    <h2 class="why-title" data-i18n="why_title">إيه اللي بيميّز الصفحة دي</h2>
+    <ul class="why-list" id="why-list"></ul>
+  </section>
 
   <section class="block" id="view-picker" hidden>
     <h2 class="block-label" data-i18n="pick_title">اختر الدولة</h2>
@@ -114,6 +120,7 @@
               <p class="count" id="count"></p>
             </div>
             <button class="btn chip rail-toggle" id="rail-toggle" type="button" data-i18n="filter_btn">تصفية</button>
+            <button class="btn chip" id="export-csv" type="button" data-i18n="export_csv">نزّل النتائج (CSV)</button>
           </div>
           <div class="mode-switch" id="mode-switch" role="group" aria-label="نوع البحث">
             <button class="mode-btn selected" id="mode-jobs" type="button" data-mode="jobs">بدور على وظيفة</button>

@@ -58,6 +58,14 @@ const I18N = {
     level_fix_title: 'المستوى حسب عنوان الإعلان', level_fix_note: 'إن كان العنوان لا يعكس المستوى، صحّحه هنا. التصحيح يبقى في هذا المتصفح.', level_fix_none: 'غير محدد', level_fix_saved: 'حُفظ التصحيح',
     f_type: 'نوع الوظيفة', f_dur: 'مدة العقد', f_dl: 'آخر موعد للتقديم', f_sal: 'الراتب', f_hrs: 'ساعات العمل', f_loc: 'الموقع', f_ben: 'المزايا',
     from_desc: 'من الوصف', reqs: 'المتطلبات', from_desc_quote: (s) => `من الوصف: ${s}`,
+    why_title: 'إيه اللي بيميّز الصفحة دي',
+    why_a: (j, s, c) => `${j} إعلان من ${s} مصدر في ${c} دولة، وكل إعلان برابطه الأصلي — مش إعلانات مكتوبة عندنا`,
+    why_b: 'بدون تسجيل ولا حساب: المحفوظات والتنبيهات وملفك كله في متصفحك إنت',
+    why_c: 'بتفتح بإعلانات بلدك الأول، وباقي العالم بينزل في الخلفية — مش لازم تستنى كل البيانات',
+    why_d: 'مافيش إعلان مخترع: كل إعلان جاي من مصدر معلن ومكتوب بالاسم في آخر الصفحة',
+    export_csv: 'نزّل النتائج (CSV)',
+    export_empty: 'مفيش نتائج تتنزّل',
+    loading: 'بنجيب الإعلانات…',
     source: (s) => `المصدر: ${s}`, posted: (d) => `نُشر ${d}`,
     remove: 'إزالة', saved_on: 'محفوظ', save: 'احفظ',
     aria_remove: (t) => `إزالة «${t}» من محفوظاتي`, aria_save: (t) => `احفظ «${t}» في محفوظاتي`,
@@ -134,6 +142,14 @@ const I18N = {
     level_fix_title: 'Level read from the title', level_fix_note: 'If the title does not reflect the level, correct it here. The correction stays in this browser.', level_fix_none: 'Not stated', level_fix_saved: 'Correction saved',
     f_type: 'Job type', f_dur: 'Contract length', f_dl: 'Application deadline', f_sal: 'Salary', f_hrs: 'Working hours', f_loc: 'Location', f_ben: 'Benefits',
     from_desc: 'from the description', reqs: 'Requirements', from_desc_quote: (s) => `From the description: ${s}`,
+    why_title: 'What makes this page different',
+    why_a: (j, s, c) => `${j} listings from ${s} sources across ${c} countries, each linking to its original ad — not ads we wrote`,
+    why_b: 'No sign-up, no account: your saved jobs, alerts and profile stay in your browser',
+    why_c: 'It opens with your own country first and loads the rest of the world in the background',
+    why_d: 'No invented listings: every ad comes from a named source listed at the bottom of the page',
+    export_csv: 'Download results (CSV)',
+    export_empty: 'Nothing to download',
+    loading: 'Fetching listings…',
     source: (s) => `Source: ${s}`, posted: (d) => `Posted ${d}`,
     remove: 'Remove', saved_on: 'Saved', save: 'Save',
     aria_remove: (t) => `Remove "${t}" from saved`, aria_save: (t) => `Save "${t}"`,
@@ -573,6 +589,11 @@ const countryName = (cc) => {
 
 function countryCounts() {
   const counts = new Map();
+  /* في التحميل التدريجي: الأعداد بتيجي من idx.json قبل ما الإعلانات كلها توصل. */
+  if (DATA && DATA.counts && DATA.partial) {
+    for (const [cc, n] of Object.entries(DATA.counts)) if (n) counts.set(cc, n);
+    return counts;
+  }
   for (const j of DATA.jobs) {
     if (j.r) continue;
     const cc = jobCountry(j);
@@ -609,7 +630,7 @@ function renderPicker() {
     const all = document.createElement('button');
     all.type = 'button';
     all.className = 'btn chip';
-    all.textContent = `${tr('all_world')} (${num(DATA.jobs.length)})`;
+    all.textContent = `${tr('all_world')} (${num(DATA.partial ? DATA.stats.total : DATA.jobs.length)})`;
     all.addEventListener('click', () => chooseCountry('all'));
     host.appendChild(all);
   }
@@ -629,6 +650,16 @@ function renderPicker() {
 }
 
 function chooseCountry(cc) {
+  /* «كل العالم» محتاج الإعلانات كلها؛ في التحميل التدريجي بنجيبها الأول. */
+  if (cc === 'all' && DATA && DATA.partial) {
+    el('count').textContent = tr('loading');
+    loadAll().then(() => pickCountry(cc)).catch(() => pickCountry(cc));
+    return;
+  }
+  pickCountry(cc);
+}
+
+function pickCountry(cc) {
   state.country = cc;
   saveCountry(cc);
   state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE;
@@ -1056,7 +1087,65 @@ function render() {
 
   renderSavedCount();
   renderSaved();
+  renderWhy();
   if (window.FEAT) window.FEAT.afterRender();
+}
+
+/* سطر «إيه اللي بيميّزنا» بأرقام حقيقية من البيانات نفسها، مش شعارات. */
+function renderWhy() {
+  const host = el('why-list');
+  if (!host || !DATA) return;
+  const stats = DATA.stats || {};
+  const total = stats.total || DATA.total || DATA.jobs.length;
+  const sources = stats.bySource ? Object.keys(stats.bySource).length : (DATA.sources || []).length;
+  const countries = DATA.partial && DATA.counts ? Object.keys(DATA.counts).length : Object.keys(stats.byCountry || DATA.counts || {}).length;
+  const items = [
+    tr('why_a', num(total), num(sources), num(countries)),
+    tr('why_b'),
+    tr('why_c'),
+    tr('why_d'),
+  ];
+  host.textContent = '';
+  for (const text of items) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    host.appendChild(li);
+  }
+  const box = el('why');
+  if (box) box.hidden = false;
+}
+
+/* تصدير النتائج الحالية (كل المصفّى، مش المعروض بس) لملف CSV يفتح في Excel. */
+function csvCell(v) {
+  const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function exportCSV() {
+  if (!DATA) return;
+  const rows = filtered();
+  if (!rows.length) { el('count').textContent = tr('export_empty'); return; }
+  const head = LANG === 'en'
+    ? ['Title', 'Company', 'Location', 'Country', 'Remote', 'Contract', 'Specialty', 'Salary', 'Posted', 'Source', 'Link']
+    : ['العنوان', 'الشركة', 'الموقع', 'الدولة', 'عن بُعد', 'نوع العقد', 'التخصص', 'الراتب', 'تاريخ النشر', 'المصدر', 'الرابط'];
+  const lines = [head.map(csvCell).join(',')];
+  for (const job of rows) {
+    const cc = job.r ? '' : jobCountry(job);
+    lines.push([
+      titleOf(job), job.c || '', job.loc || '', cc ? countryName(cc) : '', job.r ? '1' : '',
+      job.ct ? (CT[LANG][job.ct] || job.ct) : '', specLabel(job.specAr) || '', job.salq && job.sal ? job.sal : '',
+      job.posted || '', DATA.labels && DATA.labels[job.src] ? DATA.labels[job.src] : job.src || '', job.url || '',
+    ].map(csvCell).join(','));
+  }
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `jobs-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 function renderSources() {
@@ -1105,6 +1194,8 @@ el('q').addEventListener('input', (e) => { state.query = e.target.value; state.s
 el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.shown = PAGE; render(); });
 el('country-q').addEventListener('input', renderPicker);
 el('more').addEventListener('click', () => { state.shown += PAGE; render(); });
+const exportBtn = el('export-csv');
+if (exportBtn) exportBtn.addEventListener('click', exportCSV);
 el('reset').addEventListener('click', () => {
   state.query = ''; state.loc = ''; state.ct = 'all'; state.spec = 'all'; state.shown = PAGE; state.match = false; state.remote = false; state.level = ''; state.special = ''; state.salary = ''; state.fresh = false; state.elig = '';
   el('q').value = ''; el('loc').value = '';
@@ -1171,34 +1262,100 @@ function setLang(next) {
 el('lang-btn').addEventListener('click', () => setLang(LANG === 'en' ? 'ar' : 'en'));
 applyStatic();
 
-fetch('data.json')
-  .then((r) => r.json())
-  .then((d) => {
-    const before = (d.jobs || []).length;
-    d.jobs = dedupeJobs(d.jobs || []);
-    d.dupRemoved = before - d.jobs.length;
-    if (d.stats) d.stats.total = d.jobs.length;
-    DATA = d;
-    migrateSaved();
-    renderClosing();
-    renderSources();
-    const remembered = loadCountry();
-    const counts = countryCounts();
-    const fallback = (counts.get('EG') || 0) > 0 ? 'EG' : 'all';
-    state.country = remembered && (remembered === 'all' || DATA.country[remembered]) ? remembered : fallback;
-    /* روابط قابلة للمشاركة: ?c=EG&remote=1&spec=… */
-    try {
-      const qs = new URLSearchParams(location.search);
-      const c = (qs.get('c') || '').toUpperCase();
-      if (c === 'ALL') state.country = 'all';
-      else if (c && DATA.country[c]) state.country = c;
-      if (qs.get('remote') === '1') state.remote = true;
-      const sp = qs.get('spec');
-      if (sp) state.spec = sp;
-    } catch { /* لا معاملات */ }
-    render();
-    switchView('jobs');
+/* ---------------------------------------------------------- التحميل التدريجي
+   قبل كده: الصفحة كانت بتستنى data.json كامل (4.7 ميجا، 1.1 ميجا مضغوط) قبل ما
+   تعرض أي إعلان. دلوقتي: idx.json صغير (بيانات الوصف وأعداد الدول) ← ملف
+   الدولة المختارة بس (c/EG.json، حوالي 9 كيلوبايت مضغوط) ← والباقي بينزل في
+   الخلفية ويدخل من غير ما الزائر يعمل حاجة. لو الملفات دي مش موجودة (تحديث فشل)
+   بترجع لـ data.json زي الأول. */
+const getJSON = (url) => fetch(url, { cache: 'no-store' }).then((r) => {
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  return r.json();
+});
+
+function adopt(d) {
+  const before = (d.jobs || []).length;
+  d.jobs = dedupeJobs(d.jobs || []);
+  d.dupRemoved = before - d.jobs.length;
+  if (d.stats && !d.partial) d.stats.total = d.jobs.length;
+  return d;
+}
+
+function hydrate(d) {
+  DATA = adopt(d);
+  migrateSaved();
+  renderClosing();
+  renderSources();
+}
+
+let QS = null;
+try { QS = new URLSearchParams(location.search); } catch { QS = new URLSearchParams(''); }
+
+function qsCountry() {
+  const c = (QS.get('c') || '').toUpperCase();
+  if (c === 'ALL') return 'all';
+  return c && DATA.country[c] ? c : '';
+}
+
+function initialCountry() {
+  const fromUrl = qsCountry();
+  if (fromUrl) return fromUrl;
+  const remembered = loadCountry();
+  if (remembered && (remembered === 'all' || DATA.country[remembered])) return remembered;
+  const counts = countryCounts();
+  return (counts.get('EG') || 0) > 0 ? 'EG' : 'all';
+}
+
+function startWith(cc) {
+  state.country = cc;
+  if (QS.get('remote') === '1') state.remote = true;
+  const sp = QS.get('spec');
+  if (sp) state.spec = sp;
+  render();
+  switchView('jobs');
+}
+
+let FULL = null;
+function loadAll() {
+  if (!DATA || !DATA.partial) return Promise.resolve();
+  if (!FULL) {
+    FULL = getJSON('data.json').then((d) => {
+      d.partial = false;
+      hydrate(d);
+      if (state.view === 'jobs' || state.view === 'saved') { render(); switchView(state.view); }
+    }).catch((err) => { FULL = null; throw err; });
+  }
+  return FULL;
+}
+
+function loadRestInBackground() {
+  const go = () => { loadAll().catch(() => { /* بيفضل على إعلانات الدولة */ }); };
+  if (typeof requestIdleCallback === 'function') setTimeout(() => requestIdleCallback(go, { timeout: 5000 }), 600);
+  else setTimeout(go, 1800);
+}
+
+el('count').textContent = tr('loading');
+
+getJSON('idx.json')
+  .then((meta) => {
+    meta.partial = true;
+    meta.jobs = [];
+    hydrate(meta);
+    const cc = initialCountry();
+    if (!cc || cc === 'all') return loadAll().then(() => startWith('all'));
+    return getJSON(`c/${cc}.json`)
+      .then((d) => {
+        DATA.jobs = adopt({ jobs: d.jobs || [] }).jobs;
+        startWith(cc);
+        loadRestInBackground();
+      })
+      .catch(() => loadAll().then(() => startWith(cc)));
   })
+  .catch(() => getJSON('data.json').then((d) => {
+    d.partial = false;
+    hydrate(d);
+    startWith(initialCountry());
+  }))
   .catch((err) => {
     el('closing').textContent = tr('load_fail');
     console.error(err);
