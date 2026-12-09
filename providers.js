@@ -128,6 +128,51 @@ const P = {
   }
 };
 
+Object.assign(P.ar, {
+  empty_title: 'الدليل لسه فاضي',
+  empty_body: 'مفيش حرفي مسجل هنا لحد الآن. مفيش أسماء ولا أسعار ولا أرقام على الصفحة، ومش هنحط أمثلة مخترعة عشان نملأ المكان. سجّل خدمتك تحت، ولما نراجعها تظهر للناس.',
+  empty_cta: 'سجّل خدمتك',
+  filter_area: 'المنطقة اللي محتاج فيها الخدمة',
+  area_ph: 'اكتب الحي أو المنطقة (اختياري)',
+  area_note: 'لما تكتب منطقتك، اللي بيشتغل فيها يظهر الأول.',
+  drafts_title: 'مسودات محفوظة على جهازك',
+  drafts_note: 'دي ملفات كتبتها أنت في المتصفح ده، ومحفوظة على جهازك بس، ومش منشورة للناس ولا حد تاني شايفها.',
+  draft_badge: 'مسودة على جهازك',
+  draft_del: 'امسح',
+  saved_local: 'التسجيل مش بيتبعت لسيرفر لسه: بياناتك اتحفظت على جهازك بس، وظهرت تحت كمسودة عشان تشوف شكل ملفك. زرار النسخ بياخد نسخة تبعتها بنفسك.',
+  req_title: 'محتاج حد يشتغل؟',
+  req_lead: 'اكتب إيه الشغل اللي محتاجه وفين، والطلب بيتحفظ على جهازك وبيظهر تحت. مش منشور للناس لسه.',
+  req_need: 'الشغل اللي محتاجه',
+  req_when: 'امتى (اختياري)',
+  req_submit: 'احفظ الطلب',
+  req_list_title: 'طلبات محفوظة على جهازك',
+  req_none: 'مفيش طلبات محفوظة.',
+  req_saved: 'الطلب اتحفظ على جهازك.',
+  local_only: 'على جهازك بس'
+});
+Object.assign(P.en, {
+  empty_title: 'The directory is empty',
+  empty_body: 'No tradesperson is listed here yet. There are no names, rates or numbers on this page, and we will not fill the space with invented examples. List your service below and it appears once we review it.',
+  empty_cta: 'List your service',
+  filter_area: 'The area you need the work in',
+  area_ph: 'Type the neighbourhood or area (optional)',
+  area_note: 'When you type your area, people who work there show first.',
+  drafts_title: 'Drafts saved on your device',
+  drafts_note: 'These are profiles you typed in this browser. They are saved on your device only, not published, and nobody else sees them.',
+  draft_badge: 'Draft on your device',
+  draft_del: 'Delete',
+  saved_local: 'This is not sent to a server yet: your details were saved on your device only and shown below as a draft so you can see how your card looks. The copy button gives you the text to send yourself.',
+  req_title: 'Need someone to do the work?',
+  req_lead: 'Write what you need done and where. The request is saved on your device and listed below. It is not published yet.',
+  req_need: 'The work you need',
+  req_when: 'When (optional)',
+  req_submit: 'Save the request',
+  req_list_title: 'Requests saved on your device',
+  req_none: 'No saved requests.',
+  req_saved: 'The request was saved on your device.',
+  local_only: 'on your device only'
+});
+
 const pt = (k, ...a) => {
   const v = (P[LANG] || P.ar)[k];
   return typeof v === 'function' ? v(...a) : (v == null ? k : v);
@@ -139,7 +184,15 @@ const cityOf = (id) => CITIES.find((c) => c.id === id) || null;
 const nameOf = (item) => (item ? (item[LANG] || item.ar) : '');
 const money = (n) => new Intl.NumberFormat('en-US').format(n);
 
-let pstate = { trade: 'all', city: 'all', q: '' };
+let pstate = { trade: 'all', city: 'all', q: '', area: '' };
+
+/* مسودات المتصفح: ملف الحرفي وطلبات الشغل بتتحفظ على جهاز الزائر بس،
+   لحد ما يبقى في سيرفر بيستقبل التسجيلات. مفيش بيانات مخترعة بتتحط هنا. */
+const LS_DRAFTS = 'hiraf-drafts';
+const LS_REQS = 'hiraf-requests';
+function lsRead(k){ try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e){ return []; } }
+function lsWrite(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function allProviders(){ return PROVIDERS.concat(lsRead(LS_DRAFTS).map(x => Object.assign({ local: true }, x))); }
 
 
 /* علامة التوثيق للحرفي: تُمنح يدوياً فقط بعد التحقق من رقمه أو من شغله.
@@ -159,12 +212,25 @@ function verifiedMark(p, small) {
 
 function renderList(root) {
   root.textContent = '';
+  const bb = document.getElementById('back-btn');
+  if (bb) bb.textContent = pt('back');
+  const bn = document.querySelector('.topbar .brand span[data-i18n]');
+  if (bn) bn.textContent = LANG === 'en' ? 'Jobs' : 'الوظائف';
   const head = mk('header', 'head');
   head.appendChild(mk('h1', '', pt('h1')));
   head.appendChild(mk('p', 'intro', pt('intro')));
   root.appendChild(head);
 
-  root.appendChild(mk('p', 'callout warn', pt('sample_banner')));
+  if (!PROVIDERS.length) {
+    const box = mk('div', 'prov-panel');
+    box.style.margin = '0 0 18px';
+    box.appendChild(mk('h2', '', pt('empty_title')));
+    box.appendChild(mk('p', '', pt('empty_body')));
+    const cta = mk('a', 'btn accent', pt('empty_cta'));
+    cta.href = '#register';
+    box.appendChild(cta);
+    root.appendChild(box);
+  }
 
   const filters = mk('section', 'block');
   const panel = mk('div', 'prov-panel');
@@ -196,6 +262,20 @@ function renderList(root) {
   cityWrap.appendChild(cityChips);
   filters.appendChild(cityWrap);
 
+  const areaWrap = mk('div', 'filter');
+  areaWrap.appendChild(mk('span', 'filter-label', pt('filter_area')));
+  const areaIn = mk('input');
+  areaIn.type = 'text';
+  areaIn.dir = 'auto';
+  areaIn.placeholder = pt('area_ph');
+  areaIn.value = pstate.area;
+  areaIn.style.width = '100%';
+  areaIn.style.maxWidth = '420px';
+  areaIn.addEventListener('input', () => { pstate.area = areaIn.value; drawGrid(); });
+  areaWrap.appendChild(areaIn);
+  areaWrap.appendChild(mk('span', 'filter-label', pt('area_note')));
+  filters.appendChild(areaWrap);
+
   const search = mk('label', 'search');
   search.appendChild(mk('span', '', pt('search')));
   const q = mk('input');
@@ -209,6 +289,10 @@ function renderList(root) {
   root.appendChild(filters);
 
   const results = mk('section', 'block');
+  if (lsRead(LS_DRAFTS).length) {
+    results.appendChild(mk('h2', '', pt('drafts_title')));
+    results.appendChild(mk('p', 'note', pt('drafts_note')));
+  }
   const count = mk('p', 'count');
   const grid = mk('div', 'prov-grid');
   results.append(count, grid);
@@ -224,15 +308,26 @@ function renderList(root) {
     return hay.includes(t);
   }
 
+  function areaScore(p) {
+    const want = pstate.area.trim().toLowerCase();
+    if (!want) return 0;
+    const a = nameOf(p.area).toLowerCase();
+    if (a && (a.includes(want) || want.includes(a))) return 2;
+    if (pstate.city !== 'all' && p.city === pstate.city) return 1;
+    return 0;
+  }
+
   function drawGrid() {
     grid.textContent = '';
-    const list = PROVIDERS.filter(matches);
-    count.textContent = pt('count', list.length, PROVIDERS.length);
+    const all = allProviders();
+    const list = all.filter(matches).sort((a, b) => areaScore(b) - areaScore(a));
+    count.textContent = all.length ? pt('count', list.length, all.length) : '';
+    if (!all.length) return;
     if (!list.length) { grid.appendChild(mk('p', 'rev-none', pt('none'))); return; }
     for (const p of list) {
       const card = mk('article', 'prov-card');
       const top = mk('div', 'prov-top');
-      top.appendChild(mk('span', 'prov-badge', pt('sample_badge')));
+      top.appendChild(mk('span', 'prov-badge', p.local ? pt('draft_badge') : pt('local_only')));
       const h3 = mk('h3', '', nameOf(tradeOf(p.trade)));
       top.appendChild(h3);
       const vm = verifiedMark(p, true);
@@ -243,15 +338,98 @@ function renderList(root) {
       for (const s of (p.services[LANG] || p.services.ar)) chips.appendChild(mk('span', 'chip', s));
       card.appendChild(chips);
       card.appendChild(mk('p', 'prov-price', `${money(p.price)} ${pt('per_hour')}`));
-      const link = mk('a', 'btn line', pt('open'));
-      link.href = 'provider.html?id=' + encodeURIComponent(p.id);
-      card.appendChild(link);
+      if (p.local) {
+        const del = mk('button', 'btn line', pt('draft_del'));
+        del.type = 'button';
+        del.addEventListener('click', () => {
+          lsWrite(LS_DRAFTS, lsRead(LS_DRAFTS).filter((x) => x.id !== p.id));
+          render();
+        });
+        card.appendChild(del);
+      } else {
+        const link = mk('a', 'btn line', pt('open'));
+        link.href = 'provider.html?id=' + encodeURIComponent(p.id);
+        card.appendChild(link);
+      }
       grid.appendChild(card);
     }
   }
   drawGrid();
 
   root.appendChild(registerBlock());
+  root.appendChild(requestsBlock());
+}
+
+
+/* طلبات الشغل: ناس محتاجة حد يشتغل. بتتحفظ على جهازهم وبس، ومفيش نشر تلقائي. */
+function requestsBlock() {
+  const section = mk('section', 'block');
+  section.id = 'requests';
+  const card = mk('div', 'req-card');
+  card.appendChild(mk('h2', '', pt('req_title')));
+  card.appendChild(mk('p', 'lead', pt('req_lead')));
+
+  const form = mk('form', 'prov-form');
+  form.noValidate = true;
+  const field = (label, node) => { const f = mk('label', 'field'); f.appendChild(mk('span', '', label)); f.appendChild(node); return f; };
+  const grid = mk('div', 'grid2');
+  const trade = mk('select'); trade.name = 'trade';
+  trade.appendChild(new Option(pt('pick_trade'), ''));
+  for (const t of TRADES) trade.appendChild(new Option(t[LANG] || t.ar, t[LANG] || t.ar));
+  const where = mk('input'); where.name = 'where'; where.dir = 'auto'; where.required = true;
+  grid.append(field(pt('f_trade'), trade), field(pt('filter_area'), where));
+  form.appendChild(grid);
+
+  const need = mk('textarea'); need.name = 'need'; need.rows = 3; need.dir = 'auto'; need.required = true;
+  form.appendChild(field(pt('req_need'), need));
+
+  const when = mk('input'); when.name = 'when'; when.dir = 'auto';
+  form.appendChild(field(pt('req_when'), when));
+
+  const msg = mk('p', 'msg err'); msg.hidden = true; form.appendChild(msg);
+  const actions = mk('div', 'actions');
+  const send = mk('button', 'btn accent', pt('req_submit')); send.type = 'submit';
+  actions.appendChild(send); form.appendChild(actions);
+  form.appendChild(mk('p', 'note', pt('no_pay')));
+
+  const list = mk('div', 'prov-grid');
+  const drawReqs = () => {
+    list.textContent = '';
+    const rows = lsRead(LS_REQS);
+    if (!rows.length) { list.appendChild(mk('p', 'rev-none', pt('req_none'))); return; }
+    for (const r of rows) {
+      const c = mk('article', 'prov-card');
+      const top = mk('div', 'prov-top');
+      top.appendChild(mk('span', 'prov-badge', pt('local_only')));
+      top.appendChild(mk('h3', '', r.trade || pt('req_title')));
+      c.appendChild(top);
+      if (r.where) c.appendChild(mk('p', 'prov-meta', r.where));
+      c.appendChild(mk('p', '', r.need));
+      if (r.when) c.appendChild(mk('p', 'prov-meta', r.when));
+      const del = mk('button', 'btn line', pt('draft_del')); del.type = 'button';
+      del.addEventListener('click', () => { lsWrite(LS_REQS, lsRead(LS_REQS).filter((x) => x.id !== r.id)); drawReqs(); });
+      c.appendChild(del);
+      list.appendChild(c);
+    }
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!where.value.trim() || !need.value.trim()) { msg.hidden = false; msg.textContent = pt('need'); return; }
+    msg.hidden = false; msg.className = 'msg ok'; msg.textContent = pt('req_saved');
+    const rows = lsRead(LS_REQS);
+    rows.push({ id: 'r' + Date.now(), trade: trade.value, where: where.value.trim(), need: need.value.trim(), when: when.value.trim() });
+    lsWrite(LS_REQS, rows);
+    need.value = ''; when.value = '';
+    drawReqs();
+  });
+
+  card.appendChild(form);
+  card.appendChild(mk('h3', '', pt('req_list_title')));
+  card.appendChild(list);
+  drawReqs();
+  section.appendChild(card);
+  return section;
 }
 
 function registerBlock() {
@@ -326,35 +504,31 @@ function registerBlock() {
     send.disabled = true;
     const label = send.textContent;
     send.textContent = pt('sending');
-    const payload = { access_key: W3F_KEY, from_name: 'موقع وظائف — ملف خدمة جديد', subject: `${pt('email_subject')} — ${trade.value} — ${city.value.trim()}` };
-    for (const [k, v] of lines) payload[k] = v;
-    let ok = false;
-    try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      ok = res.ok;
-    } catch { ok = false; }
-    send.disabled = false;
-    send.textContent = label;
-    if (ok) {
-      const done = mk('p', 'msg ok', pt('ok'));
-      form.textContent = '';
-      form.appendChild(done);
-      return;
-    }
-    msg.hidden = false;
-    msg.textContent = pt('fail') + ' ';
+    const draft = {
+      id: 'd' + Date.now(),
+      trade: (TRADES.find((t) => (t[LANG] || t.ar) === trade.value) || {}).id || '',
+      city: (CITIES.find((c) => (c[LANG] || c.ar) === city.value.trim() || c.ar === city.value.trim() || c.en === city.value.trim()) || {}).id || 'all',
+      area: { ar: city.value.trim(), en: city.value.trim() },
+      price: price.value.trim() ? Number(price.value) : 0,
+      services: { ar: services.value.split('\n').map((x) => x.trim()).filter(Boolean), en: services.value.split('\n').map((x) => x.trim()).filter(Boolean) },
+      avail: { ar: avail.value.trim(), en: avail.value.trim() },
+      site: site.value.trim()
+    };
+    const list = lsRead(LS_DRAFTS);
+    list.push(draft);
+    lsWrite(LS_DRAFTS, list);
+    const done = mk('p', 'msg ok', pt('saved_local') + ' ');
     const copy = mk('button', '', pt('fail_link'));
     copy.type = 'button';
     copy.addEventListener('click', async () => {
       const text = lines.map(([k, v]) => k + ': ' + v).join('\n');
-      try { await navigator.clipboard.writeText(text); copy.textContent = pt('copied'); }
-      catch { copy.textContent = pt('fail_link'); }
+      try { await navigator.clipboard.writeText(text); copy.textContent = pt('copied'); } catch { copy.textContent = pt('fail_link'); }
     });
-    msg.appendChild(copy);
+    done.appendChild(copy);
+    form.textContent = '';
+    form.appendChild(done);
+    const grid2b = document.getElementById('prov-root');
+    if (grid2b) render();
   });
 
   card.appendChild(form);
