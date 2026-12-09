@@ -9,7 +9,7 @@
   const SPEC_EN = {};
   const T = {
     ar: {
-      brand: 'قطاف', back: 'رجوع للوظائف', dir: 'rtl', langBtn: 'EN',
+      brand: 'الوظائف', back: 'رجوع للوظائف', dir: 'rtl', langBtn: 'EN',
       country_page: 'وظائف', spec_page: 'وظائف تخصص',
       count: (n, name) => `${n} إعلان في ${name}`,
       count_none: (name) => `لا يوجد إعلان في ${name} الآن.`,

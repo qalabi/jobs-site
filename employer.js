@@ -23,7 +23,7 @@ function copyBtn(getText, labelKey) {
 
 const T = {
   title: { ar: 'أدوات مجانية لأصحاب العمل', en: 'Free tools for employers' },
-  brand: { ar: 'قطاف', en: 'Qitaf' },
+  brand: { ar: 'الوظائف', en: 'Qitaf' },
   back: { ar: 'رجوع للوظائف', en: 'Back to jobs' },
   to_seekers: { ar: 'أدوات الباحثين عن شغل', en: 'Tools for job seekers' },
   h1: { ar: 'أدوات لأصحاب العمل، بلا حساب', en: 'Employer tools, no account' },
