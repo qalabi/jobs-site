@@ -7,7 +7,7 @@ const I18N = {
   ar: {
     title: 'الوظائف — وظائف من كل العالم في مكان واحد', brand: 'الوظائف', tab_jobs: 'الوظائف', tab_saved: 'محفوظاتي',
     h1: 'وظائف من كل العالم، في مكان واحد',
-    intro: 'إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
+    intro: 'إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: الدول العربية أولاً، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
     pick_title: 'اختر الدولة', pick_search: 'ابحث عن دولة', pick_ph: 'مثال: مصر، الإمارات، ألمانيا',
     filter_title: 'تصفية', filter_btn: 'تصفية', how_it_works: 'كيف يعمل الموقع؟',
     kpi_jobs: 'إعلان في الموقع', kpi_countries: 'دولة في الموقع', kpi_sources: 'مصدر إعلانات', kpi_remote: 'عن بُعد في الموقع', q_label: 'الوظيفة أو الشركة', q_ph: 'مثال: engineer، nurse، مبيعات',
@@ -46,7 +46,7 @@ const I18N = {
     match_filter: (n) => `وظائف تناسبك (${n})`,
     match_none: '<strong>لا شيء يطابق ملفك الآن</strong><p>ما فيه إعلان في هذه الدولة يطابق وظيفتك أو تخصصك في الوقت الحالي. جرّب دولة أخرى، أو أطفئ «وظائف تناسبك» لتشوف كل الإعلانات.</p>',
     all_world: 'كل العالم', all_specs: 'كل التخصصات', all_types: 'كل الأنواع',
-    g_egypt: 'مصر', g_gulf: 'الخليج', g_levant: 'المشرق', g_na: 'شمال أفريقيا', g_horn: 'القرن الأفريقي', g_rest: 'بقية العالم', pick_lead: 'مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم. تظهر فقط الدول التي فيها إعلانات.',
+    g_egypt: 'مصر', g_gulf: 'الخليج', g_levant: 'المشرق', g_na: 'شمال أفريقيا', g_horn: 'القرن الأفريقي', g_rest: 'بقية العالم', pick_lead: 'الدول العربية أولاً، ثم بقية العالم. تظهر فقط الدول التي فيها إعلانات.',
     less: 'أقل', more_n: (n) => `المزيد (${n})`,
     remote_many: 'عن بُعد، دول كثيرة', loc_unknown: 'موقع غير محدد', and_n_other: (a, n) => `${a} و${n} دول أخرى`,
     and2: (a, b) => `${a} و${b}`, remote_from: (x) => `عن بُعد — متاح من ${x}`, remote_from_n: (n) => `عن بُعد — متاح من ${n} دول`,
@@ -93,7 +93,7 @@ const I18N = {
   en: {
     title: 'Qitaf — jobs from around the world, in one place', brand: 'Qitaf', tab_jobs: 'Jobs', tab_saved: 'Saved',
     h1: 'Jobs from around the world, in one place',
-    intro: 'Real listings from open sources and company job boards worldwide. Pick a country: Egypt first, then the rest of the Arab countries, then the rest of the world, or search across all countries. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
+    intro: 'Real listings from open sources and company job boards worldwide. Pick a country: Arab countries first, then the rest of the world, or search across all countries. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
     pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Egypt, UAE, Germany',
     filter_title: 'Filters', filter_btn: 'Filters', how_it_works: 'How the site works',
     kpi_jobs: 'listings on the site', kpi_countries: 'countries on the site', kpi_sources: 'listing sources', kpi_remote: 'remote listings', q_label: 'Job title or company', q_ph: 'e.g. engineer, nurse, sales',
@@ -132,7 +132,7 @@ const I18N = {
     match_filter: (n) => `Jobs that fit me (${n})`,
     match_none: '<strong>Nothing matches your profile right now</strong><p>No listing in this country fits your role or field at the moment. Try another country, or switch off "Jobs that fit me" to see every listing.</p>',
     all_world: 'All countries', all_specs: 'All categories', all_types: 'All types',
-    g_egypt: 'Egypt', g_gulf: 'The Gulf', g_levant: 'The Levant', g_na: 'North Africa', g_horn: 'Horn of Africa', g_rest: 'Rest of the world', pick_lead: 'Egypt first, then the rest of the Arab countries, then the rest of the world. Only countries with listings are shown.',
+    g_egypt: 'Egypt', g_gulf: 'The Gulf', g_levant: 'The Levant', g_na: 'North Africa', g_horn: 'Horn of Africa', g_rest: 'Rest of the world', pick_lead: 'Arab countries first, then the rest of the world. Only countries with listings are shown.',
     less: 'Less', more_n: (n) => `More (${n})`,
     remote_many: 'Remote, many countries', loc_unknown: 'Location not specified', and_n_other: (a, n) => `${a} and ${n} other countries`,
     and2: (a, b) => `${a} and ${b}`, remote_from: (x) => `Remote, available from ${x}`, remote_from_n: (n) => `Remote, available from ${n} countries`,
@@ -219,14 +219,13 @@ function localizeDerived(kind, v) {
 }
 
 const PAGE = 24;
-/* عالمي: مصر أولاً، ثم بقية الدول العربية، ثم بقية العالم بترتيب عدد الإعلانات.
+/* عالمي: الدول العربية أولاً، ثم بقية العالم بترتيب عدد الإعلانات.
    تظهر فقط الدولة التي فيها إعلان واحد على الأقل. */
 const ARAB = ['EG','SA','AE','KW','QA','BH','OM','YE','JO','LB','SY','PS','IQ','MA','DZ','TN','LY','SD','MR','SO','DJ','KM'];
 const ARAB_GROUPS = [
-  { key: 'g_egypt', ccs: ['EG'] },
   { key: 'g_gulf', ccs: ['SA','AE','KW','QA','BH','OM','YE'] },
   { key: 'g_levant', ccs: ['JO','LB','SY','PS','IQ'] },
-  { key: 'g_na', ccs: ['MA','DZ','TN','LY','SD','MR'] },
+  { key: 'g_na', ccs: ['EG','MA','DZ','TN','LY','SD','MR'] },
   { key: 'g_horn', ccs: ['SO','DJ','KM'] },
 ];
 const SAVED_KEY = 'jobs:saved:v1';
@@ -1308,7 +1307,7 @@ function initialCountry() {
   const remembered = loadCountry();
   if (remembered && (remembered === 'all' || DATA.country[remembered])) return remembered;
   const counts = countryCounts();
-  return (counts.get('EG') || 0) > 0 ? 'EG' : 'all';
+  return 'all';
 }
 
 function startWith(cc) {
