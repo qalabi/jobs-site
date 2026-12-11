@@ -632,4 +632,25 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
 .load-all{margin:8px 0 0;padding:8px 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}
 .load-all:disabled{opacity:.6;cursor:progress}
 
-/* TEMP disabled for a layout test */
+/* ---- phones: the header and the eligibility chips were eating the first screen ---- */
+@media (max-width: 820px) {
+  nav.topbar { flex-wrap: wrap; }
+  nav.topbar .chip-scroll {
+    order: 3; flex: 1 1 100%; min-width: 0; max-width: 100%;
+    display: flex; gap: 8px; align-items: center;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding: 2px 0 4px; scrollbar-width: none;
+  }
+  nav.topbar .chip-scroll::-webkit-scrollbar { display: none; }
+  nav.topbar .chip-scroll > * { flex: 0 0 auto; }
+  nav.topbar .tabs { order: 4; min-width: 0; }
+  .filter.elig .chips {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 4px;
+  }
+  .filter.elig .chips::-webkit-scrollbar { display: none; }
+  .filter.elig .chips > * { flex: 0 0 auto; }
+}
+
+/* ---- long unbreakable text (URLs in ad requirements) must not widen the page on phones */
+.card, .card p, .card li, .reqs, .reqs li { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
