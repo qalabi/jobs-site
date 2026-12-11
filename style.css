@@ -643,7 +643,7 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
   }
   nav.topbar .chip-scroll::-webkit-scrollbar { display: none; }
   nav.topbar .chip-scroll > * { flex: 0 0 auto; }
-  nav.topbar .tabs { order: 4; flex: 1 1 100%; }
+  nav.topbar .tabs { order: 4; min-width: 0; }
   .filter.elig .chips {
     flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
     scrollbar-width: none; padding-bottom: 4px;
