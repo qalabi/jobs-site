@@ -13,7 +13,7 @@
 <link rel="preload" href="brand/fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/fonts/plex-ar-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/fonts/plex-lat-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=10" />
+<link rel="stylesheet" href="style.css?v=11" />
 <link rel="preload" href="idx.json" as="fetch" type="application/json" crossorigin />
 <meta name="description" content="وظائف من كل العالم في مكان واحد: إعلانات حقيقية من مصادر متعددة، بحث بالدولة والتخصص، وأدوات مجانية للسيرة الذاتية."><link rel="canonical" href="https://qalabi.github.io/jobs-site/"><meta property="og:title" content="وظائف من كل العالم في مكان واحد"><meta property="og:description" content="وظائف من كل العالم في مكان واحد: إعلانات حقيقية من مصادر متعددة، بحث بالدولة والتخصص، وأدوات مجانية للسيرة الذاتية."><meta property="og:url" content="https://qalabi.github.io/jobs-site/"><meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="الوظائف"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "الوظائف", "url": "https://qalabi.github.io/jobs-site/", "inLanguage": "ar", "description": "وظائف من كل العالم في مكان واحد: إعلانات حقيقية من مصادر متعددة، بحث بالدولة والتخصص، وأدوات مجانية للسيرة الذاتية.", "applicationCategory": "WebApplication", "operatingSystem": "Any"}</script>
 </head>
@@ -266,6 +266,21 @@
     var why=document.getElementById('why'), vj=document.getElementById('view-jobs'), kpis=document.getElementById('kpis');
     if(why && vj && why.parentNode===vj.parentNode) vj.parentNode.insertBefore(why, vj.nextSibling);
     if(kpis && vj && kpis.parentNode===vj) vj.appendChild(kpis);
+  }catch(e){}
+})();
+</script>
+<script>
+/* phones: put the header chips in one scrolling row so the top bar stops taking 179px */
+(function(){
+  try{
+    if(!window.matchMedia || !window.matchMedia('(max-width:820px)').matches) return;
+    var nav=document.querySelector('nav.topbar'); if(!nav) return;
+    var tabs=nav.querySelector('.tabs'), wrap=document.createElement('div');
+    wrap.className='chip-scroll';
+    var chips=Array.prototype.slice.call(nav.querySelectorAll('.chip'));
+    if(!chips.length || !tabs) return;
+    nav.insertBefore(wrap, tabs);
+    chips.forEach(function(c){ wrap.appendChild(c); });
   }catch(e){}
 })();
 </script>
