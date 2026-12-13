@@ -1,3 +1,38 @@
+/* QFORM — نقطة استقبال طلبات المواقع.
+   كل طلب بيتحفظ في شيت عند صاحب المواقع، وبيوصله بريد من حسابه هو نفسه.
+   مفيش وسيط بريد تالت طرف، فمفيش سبام. */
+var QFORM = (function () {
+  var URL = 'https://script.google.com/macros/s/AKfycbw3fU9VHVd9YzD7nPCxQSh5SZqvLqXXOEkNzSjlmUiDmdhr5C62ba9LsJzamLESYcUy/exec';
+  var T = 'qf-2026-9c41d7b2';
+  function send(site, form, fields) {
+    var f = {}, k;
+    fields = fields || {};
+    for (k in fields) {
+      if (!Object.prototype.hasOwnProperty.call(fields, k)) continue;
+      if (k === 'access_key' || k === 'from_name' || k === 'subject') continue;
+      f[k] = fields[k];
+    }
+    var name = form || fields.subject || 'طلب جديد';
+    return fetch(URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ t: T, site: site, form: name, fields: f })
+    }).then(function (r) {
+      if (!r.ok) return bad(r.status);
+      return r.json().then(function (j) {
+        var ok = !!(j && j.ok);
+        return { ok: ok, status: r.status, json: function () { return Promise.resolve({ success: ok }); } };
+      }, function () {
+        return { ok: true, status: r.status, json: function () { return Promise.resolve({ success: true }); } };
+      });
+    }).catch(function () { return bad(0); });
+  }
+  function bad(status) {
+    return { ok: false, status: status, json: function () { return Promise.resolve({ success: false }); } };
+  }
+  return { send: send };
+})();
+
 /* ------------------------------------------------------------------
    إعدادات الربح في موقع الوظائف.
    كل شيء هنا مطفأ في الأصل: لا روابط شريك ولا إعلانات، حتى نضيف
@@ -94,16 +129,12 @@ function mountAds(host, slotKey) {
 /* يبعت الطلب لخدمة النماذج بالمفتاح العام؛ مفيش بريد شخصي في الصفحة. */
 async function requestSend(kind, lines) {
   const subject = (MONETIZE.requests.subjects[kind] || '') + ' — ' + location.hostname;
-  const res = await fetch('https://api.web3forms.com/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
+  const res = await QFORM.send('jobs-site', null, {
       access_key: MONETIZE.requests.key,
       from_name: 'موقع وظائف',
       subject: subject,
       message: lines.join('\n')
-    })
-  });
+    });
   let data = null;
   try { data = await res.json(); } catch { data = null; }
   if (!res.ok || !data || data.success !== true) throw new Error('request failed');
