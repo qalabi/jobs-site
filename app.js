@@ -8,10 +8,10 @@ const I18N = {
     title: 'الوظائف — وظائف من كل العالم في مكان واحد', brand: 'الوظائف', tab_jobs: 'الوظائف', tab_saved: 'محفوظاتي',
     h1: 'وظائف من كل العالم، في مكان واحد',
     intro: 'إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: الدول العربية أولاً، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
-    pick_title: 'اختر الدولة', pick_search: 'ابحث عن دولة', pick_ph: 'مثال: مصر، الإمارات، ألمانيا',
+    pick_title: 'اختر الدولة', pick_search: 'ابحث عن دولة', pick_ph: 'مثال: كندا، الإمارات، ألمانيا',
     filter_title: 'تصفية', filter_btn: 'تصفية', how_it_works: 'كيف يعمل الموقع؟',
     kpi_jobs: 'إعلان في الموقع', kpi_countries: 'دولة في الموقع', kpi_sources: 'مصدر إعلانات', kpi_remote: 'عن بُعد في الموقع', q_label: 'الوظيفة أو الشركة', q_ph: 'مثال: engineer، nurse، مبيعات',
-    loc_label: 'المدينة أو الموقع', loc_ph: 'مثال: القاهرة، دبي، الرياض', type_label: 'نوع العقد', spec_label: 'التخصص',
+    loc_label: 'المدينة أو الموقع', loc_ph: 'مثال: تورونتو، دبي، الرياض', type_label: 'نوع العقد', spec_label: 'التخصص',
     results: 'النتائج', apply: 'قدّم', verified_word: 'موثوق', verified_company_why: 'الشركة موثّقة: موقعها الرسمي على الدومين ده فيه إيميل تواصل بنفس الدومين، اتأكدنا منه. العلامة مش بتتشرى ومش بتتطلب.', reset: 'إعادة ضبط التصفية', src_title: 'من أين تأتي الإعلانات', about_src: 'عن المصادر',
     about_body: 'الموقع يعرض إعلانات من مصادر مفتوحة وواجهات عامة ولوحات شركات (Greenhouse وSmartRecruiters وAshby وLever وWorkable) تُنقل من آخر مسح كامل وتُحذف الإعلانات الأقدم من 150 يوماً، مع خلاصات العمل عن بُعد. قائمة الدول تُبنى من البيانات نفسها: تظهر الدولة إذا كان فيها إعلان واحد على الأقل، فلا قوائم فارغة. مفاتيح الواجهات محفوظة كأسرار في خدمة التحديث اليومي ولا تصل إلى متصفحك. لا نستخدم LinkedIn أو Indeed ولا نتجاوز شروط أي موقع، والصفحة لا ترسل أي طلب وظيفة: كل رابط ينقلك إلى الإعلان الأصلي.',
     badge_label: 'تحقّقنا من رابط التقديم', badge_why: 'ما الذي تحقّقنا منه',
@@ -46,7 +46,7 @@ const I18N = {
     match_filter: (n) => `وظائف تناسبك (${n})`,
     match_none: '<strong>لا شيء يطابق ملفك الآن</strong><p>ما فيه إعلان في هذه الدولة يطابق وظيفتك أو تخصصك في الوقت الحالي. جرّب دولة أخرى، أو أطفئ «وظائف تناسبك» لتشوف كل الإعلانات.</p>',
     all_world: 'كل العالم', all_specs: 'كل التخصصات', all_types: 'كل الأنواع',
-    g_egypt: 'مصر', g_gulf: 'الخليج', g_levant: 'المشرق', g_na: 'شمال أفريقيا', g_horn: 'القرن الأفريقي', g_rest: 'بقية العالم', pick_lead: 'الدول العربية أولاً، ثم بقية العالم. تظهر فقط الدول التي فيها إعلانات.',
+    g_gulf: 'الخليج', g_levant: 'المشرق', g_na: 'شمال أفريقيا', g_horn: 'القرن الأفريقي', g_rest: 'بقية العالم', pick_lead: 'الدول العربية أولاً، ثم بقية العالم. تظهر فقط الدول التي فيها إعلانات.',
     less: 'أقل', more_n: (n) => `المزيد (${n})`,
     remote_many: 'عن بُعد، دول كثيرة', loc_unknown: 'موقع غير محدد', and_n_other: (a, n) => `${a} و${n} دول أخرى`,
     and2: (a, b) => `${a} و${b}`, remote_from: (x) => `عن بُعد — متاح من ${x}`, remote_from_n: (n) => `عن بُعد — متاح من ${n} دول`,
@@ -94,10 +94,10 @@ const I18N = {
     title: 'Qitaf — jobs from around the world, in one place', brand: 'Qitaf', tab_jobs: 'Jobs', tab_saved: 'Saved',
     h1: 'Jobs from around the world, in one place',
     intro: 'Real listings from open sources and company job boards worldwide. Pick a country: Arab countries first, then the rest of the world, or search across all countries. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
-    pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Egypt, UAE, Germany',
+    pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Canada, UAE, Germany',
     filter_title: 'Filters', filter_btn: 'Filters', how_it_works: 'How the site works',
     kpi_jobs: 'listings on the site', kpi_countries: 'countries on the site', kpi_sources: 'listing sources', kpi_remote: 'remote listings', q_label: 'Job title or company', q_ph: 'e.g. engineer, nurse, sales',
-    loc_label: 'City or location', loc_ph: 'e.g. Cairo, Dubai, Riyadh', type_label: 'Contract type', spec_label: 'Category',
+    loc_label: 'City or location', loc_ph: 'e.g. Toronto, Dubai, Riyadh', type_label: 'Contract type', spec_label: 'Category',
     results: 'Results', apply: 'Apply', verified_word: 'Verified', verified_company_why: 'Verified company: its own site on this domain publishes a contact email on the same domain, and we checked it. The mark cannot be bought or requested.', reset: 'Reset filters', src_title: 'Where the listings come from', about_src: 'About the sources',
     about_body: 'This site shows listings from open sources, public APIs and company job boards (Greenhouse, SmartRecruiters, Ashby, Lever, Workable) carried over from the last full scan with listings older than 150 days dropped, plus open remote-work feeds. The country list is built from the data itself: a country appears when it has at least one listing, so there are no empty lists. The API keys are kept as secrets in the daily refresh job and never reach your browser. We do not use LinkedIn or Indeed and do not bypass any site\'s terms. This page does not submit any application: every link takes you to the original listing.',
     badge_label: 'Apply link checked', badge_why: 'What we checked',
@@ -132,7 +132,7 @@ const I18N = {
     match_filter: (n) => `Jobs that fit me (${n})`,
     match_none: '<strong>Nothing matches your profile right now</strong><p>No listing in this country fits your role or field at the moment. Try another country, or switch off "Jobs that fit me" to see every listing.</p>',
     all_world: 'All countries', all_specs: 'All categories', all_types: 'All types',
-    g_egypt: 'Egypt', g_gulf: 'The Gulf', g_levant: 'The Levant', g_na: 'North Africa', g_horn: 'Horn of Africa', g_rest: 'Rest of the world', pick_lead: 'Arab countries first, then the rest of the world. Only countries with listings are shown.',
+    g_gulf: 'The Gulf', g_levant: 'The Levant', g_na: 'North Africa', g_horn: 'Horn of Africa', g_rest: 'Rest of the world', pick_lead: 'Arab countries first, then the rest of the world. Only countries with listings are shown.',
     less: 'Less', more_n: (n) => `More (${n})`,
     remote_many: 'Remote, many countries', loc_unknown: 'Location not specified', and_n_other: (a, n) => `${a} and ${n} other countries`,
     and2: (a, b) => `${a} and ${b}`, remote_from: (x) => `Remote, available from ${x}`, remote_from_n: (n) => `Remote, available from ${n} countries`,
@@ -225,7 +225,7 @@ const ARAB = ['EG','SA','AE','KW','QA','BH','OM','YE','JO','LB','SY','PS','IQ','
 const ARAB_GROUPS = [
   { key: 'g_gulf', ccs: ['SA','AE','KW','QA','BH','OM','YE'] },
   { key: 'g_levant', ccs: ['JO','LB','SY','PS','IQ'] },
-  { key: 'g_na', ccs: ['EG','MA','DZ','TN','LY','SD','MR'] },
+  { key: 'g_na', ccs: ['DZ','MA','TN','EG','LY','SD','MR'] },
   { key: 'g_horn', ccs: ['SO','DJ','KM'] },
 ];
 const SAVED_KEY = 'jobs:saved:v1';
@@ -370,7 +370,7 @@ function fmtStamp(iso) {
   }).format(d);
 }
 
-/* رمز دولة من حرفين في آخر النص بعد فاصلة فقط يُعرض بحروف كبيرة: «Maadi, eg» تصير «Maadi, EG». للعرض فقط، لا للبيانات. */
+/* رمز دولة من حرفين في آخر النص بعد فاصلة فقط يُعرض بحروف كبيرة: «Oslo, no» تصير «Oslo, NO». للعرض فقط، لا للبيانات. */
 const fmtLoc = (v) => String(v || '').replace(/(,\s*)([a-z]{2})$/, (m, c, cc) => c + cc.toUpperCase());
 
 
@@ -1269,7 +1269,7 @@ applyStatic();
 /* ---------------------------------------------------------- التحميل التدريجي
    قبل كده: الصفحة كانت بتستنى data.json كامل (4.7 ميجا، 1.1 ميجا مضغوط) قبل ما
    تعرض أي إعلان. دلوقتي: idx.json صغير (بيانات الوصف وأعداد الدول) ← ملف
-   الدولة المختارة بس (c/EG.json، حوالي 9 كيلوبايت مضغوط) ← والباقي بينزل في
+   الدولة المختارة بس (c/AE.json، حوالي 9 كيلوبايت مضغوط) ← والباقي بينزل في
    الخلفية ويدخل من غير ما الزائر يعمل حاجة. لو الملفات دي مش موجودة (تحديث فشل)
    بترجع لـ data.json زي الأول. */
 const getJSON = (url) => fetch(url, { cache: 'no-store' }).then((r) => {

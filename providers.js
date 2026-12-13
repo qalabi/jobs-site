@@ -21,7 +21,7 @@ const P = {
     search: 'ابحث في الخدمات أو المدن',
     count: (n, t) => `${n} من ${t} ملف`,
     none: 'لا يوجد ملف مطابق. جرّب خدمة أو مدينة أخرى.',
-    per_hour: 'جنيه/ساعة',
+    per_hour: 'لكل ساعة',
     sample_badge: 'مثال',
     open: 'افتح الملف',
     services: 'الخدمات',
@@ -40,7 +40,7 @@ const P = {
     profile_note: 'هذا ملف مثال لعرض شكل الصفحة. لا يمثل شخصاً حقيقياً، ولا يُستخدم للتواصل.',
     profile_cta: 'اعرض خدمتك أنت',
     about_service: 'عن الخدمة',
-    intro_line: (trade, area, city, services, price) => `${trade} يعمل في ${area}، ${city}. الخدمات المعلنة: ${services}. الأجر المعلن ${price} جنيه للساعة.`,
+    intro_line: (trade, area, city, services, price) => `${trade} يعمل في ${area}، ${city}. الخدمات المعلنة: ${services}. الأجر المعلن ${price} في الساعة.`,
     svc_title: 'الخدمات والسعر',
     svc_note: 'السعر المعلن أجر ساعة، وكل خدمة تُحسب عليه. التفاصيل بينك وبين صاحب الخدمة.',
     avail_title: 'أوقات العمل',
@@ -57,7 +57,7 @@ const P = {
     f_trade: 'الخدمة',
     f_city: 'المدينة والحي',
     f_services: 'خدماتك (حتى ثلاث خدمات، كل واحدة في سطر)',
-    f_price: 'سعرك بالساعة (بالجنيه)',
+    f_price: 'سعرك بالساعة', f_currency: 'العملة (اختياري)',
     f_site: 'موقعك إن وُجد (اختياري)',
     f_note: 'أي تفاصيل أخرى',
     submit: 'أرسل الطلب',
@@ -86,7 +86,7 @@ const P = {
     search: 'Search services or cities',
     count: (n, t) => `${n} of ${t} profiles`,
     none: 'No profile matches. Try another service or city.',
-    per_hour: 'EGP/hour',
+    per_hour: 'per hour',
     sample_badge: 'Sample',
     open: 'Open profile',
     services: 'Services',
@@ -111,7 +111,7 @@ const P = {
     f_trade: 'Service',
     f_city: 'City and area',
     f_services: 'Your services (up to three, one per line)',
-    f_price: 'Your hourly rate (EGP)',
+    f_price: 'Your hourly rate', f_currency: 'Currency (optional)',
     f_site: 'Your website, if any (optional)',
     f_note: 'Anything else',
     submit: 'Send the request',
@@ -182,7 +182,7 @@ const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const tradeOf = (id) => TRADES.find((t) => t.id === id) || null;
 const cityOf = (id) => CITIES.find((c) => c.id === id) || null;
 const nameOf = (item) => (item ? (item[LANG] || item.ar) : '');
-const money = (n) => new Intl.NumberFormat('en-US').format(n);
+const money = (n, currency) => [new Intl.NumberFormat('en-US').format(n), currency].filter(Boolean).join(' ');
 
 let pstate = { trade: 'all', city: 'all', q: '', area: '' };
 
@@ -337,7 +337,7 @@ function renderList(root) {
       const chips = mk('div', 'chips');
       for (const s of (p.services[LANG] || p.services.ar)) chips.appendChild(mk('span', 'chip', s));
       card.appendChild(chips);
-      card.appendChild(mk('p', 'prov-price', `${money(p.price)} ${pt('per_hour')}`));
+      card.appendChild(mk('p', 'prov-price', `${money(p.price, p.currency)} ${pt('per_hour')}`));
       if (p.local) {
         const del = mk('button', 'btn line', pt('draft_del'));
         del.type = 'button';
@@ -462,7 +462,10 @@ function registerBlock() {
   const grid3 = mk('div', 'grid2');
   const price = mk('input'); price.name = 'price'; price.type = 'number'; price.min = '0'; price.inputMode = 'numeric';
   const site = mk('input'); site.name = 'site'; site.type = 'text'; site.dir = 'ltr';
-  grid3.append(field(pt('f_price'), price), field(pt('f_site'), site));
+  const currency = mk('select'); currency.name = 'currency';
+  currency.appendChild(new Option('', ''));
+  for (const code of ['USD','EUR','GBP','CAD','AUD','AED','SAR','QAR','KWD','SGD','JPY','MYR','KES']) currency.appendChild(new Option(code, code));
+  grid3.append(field(pt('f_price'), price), field(pt('f_currency'), currency), field(pt('f_site'), site));
   form.appendChild(grid3);
 
   const avail = mk('input'); avail.name = 'avail'; avail.dir = 'auto';
@@ -493,6 +496,7 @@ function registerBlock() {
       [pt('f_city'), city.value.trim()],
       [pt('f_services'), services.value.trim()],
       [pt('f_price'), price.value.trim()],
+      [pt('f_currency'), currency.value],
       [pt('f_site'), site.value.trim()],
       [pt('f_avail'), avail.value.trim()],
       [pt('f_note'), note.value.trim()]
@@ -510,6 +514,7 @@ function registerBlock() {
       city: (CITIES.find((c) => (c[LANG] || c.ar) === city.value.trim() || c.ar === city.value.trim() || c.en === city.value.trim()) || {}).id || 'all',
       area: { ar: city.value.trim(), en: city.value.trim() },
       price: price.value.trim() ? Number(price.value) : 0,
+      currency: currency.value,
       services: { ar: services.value.split('\n').map((x) => x.trim()).filter(Boolean), en: services.value.split('\n').map((x) => x.trim()).filter(Boolean) },
       avail: { ar: avail.value.trim(), en: avail.value.trim() },
       site: site.value.trim()
@@ -569,7 +574,7 @@ function renderProfile(root, id) {
   main.appendChild(mk('p', 'prov-meta', `${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
   const side = mk('div', 'prov-hero-side');
   const price = mk('div', 'prov-price-big');
-  price.appendChild(mk('strong', '', money(p.price)));
+  price.appendChild(mk('strong', '', money(p.price, p.currency)));
   price.appendChild(mk('span', '', pt('per_hour')));
   side.appendChild(price);
   const cta = mk('a', 'btn accent', pt('profile_cta'));
@@ -708,14 +713,14 @@ function renderProfile(root, id) {
   const mainCol = mk('div', 'prov-body-main');
 
   mainCol.appendChild(mk('h2', 'block-label', pt('about_service')));
-  mainCol.appendChild(mk('p', 'prov-intro', pt('intro_line', nameOf(tradeOf(p.trade)), nameOf(p.area), nameOf(cityOf(p.city)), svcNames, money(p.price))));
+  mainCol.appendChild(mk('p', 'prov-intro', pt('intro_line', nameOf(tradeOf(p.trade)), nameOf(p.area), nameOf(cityOf(p.city)), svcNames, money(p.price, p.currency))));
 
   mainCol.appendChild(mk('h2', 'block-label', pt('svc_title')));
   const svcList = mk('ul', 'prov-svc');
   for (const sv of (p.services[LANG] || p.services.ar)) {
     const li = mk('li');
     li.appendChild(mk('span', 'svc-name', sv));
-    li.appendChild(mk('span', 'svc-price', `${money(p.price)} ${pt('per_hour')}`));
+    li.appendChild(mk('span', 'svc-price', `${money(p.price, p.currency)} ${pt('per_hour')}`));
     svcList.appendChild(li);
   }
   mainCol.appendChild(svcList);
@@ -735,7 +740,7 @@ function renderProfile(root, id) {
   fact(pt('name_label'), pt('name_sample'));
   fact(pt('city_label'), nameOf(cityOf(p.city)));
   fact(pt('area_label'), nameOf(p.area));
-  fact(pt('price'), `${money(p.price)} ${pt('per_hour')}`);
+  fact(pt('price'), `${money(p.price, p.currency)} ${pt('per_hour')}`);
   fact(pt('site'), p.site || pt('no_site'));
   fact(pt('contact'), pt('contact_sample'));
   mainCol.appendChild(facts);

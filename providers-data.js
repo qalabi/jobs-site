@@ -15,12 +15,11 @@ TRADES: [
   ],
 
 CITIES: [
-  { id: 'cairo', ar: 'القاهرة', en: 'Cairo' },
-  { id: 'giza', ar: 'الجيزة', en: 'Giza' },
-  { id: 'alex', ar: 'الإسكندرية', en: 'Alexandria' },
-  { id: 'mansoura', ar: 'المنصورة', en: 'Mansoura' },
-  { id: 'tanta', ar: 'طنطا', en: 'Tanta' },
-  { id: 'assiut', ar: 'أسيوط', en: 'Assiut' }
+  { id: 'dubai', ar: 'دبي', en: 'Dubai' },
+  { id: 'toronto', ar: 'تورونتو', en: 'Toronto' },
+  { id: 'berlin', ar: 'برلين', en: 'Berlin' },
+  { id: 'kuala-lumpur', ar: 'كوالالمبور', en: 'Kuala Lumpur' },
+  { id: 'nairobi', ar: 'نيروبي', en: 'Nairobi' }
   ],
 
 PROVIDERS: [

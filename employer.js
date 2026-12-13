@@ -275,9 +275,9 @@ const ROLES = [
 ];
 
 const SAMPLE_AD_AR = `مطلوب فني تكييف
-شركة التبريد الحديثة — القاهرة، مدينة نصر
+شركة التبريد الحديثة — المدينة (مثال)
 دوام كامل، 8 ساعات يومياً، 6 أيام في الأسبوع
-الراتب: 9,000 جنيه شهرياً + بدل مواصلات 500 جنيه
+الراتب: 2,500 دولار شهرياً + بدل مواصلات 150 دولار
 المهام:
 - تركيب وصيانة وحدات التكييف المنفصلة والمركزية
 - تشخيص الأعطال وتحديد القطع المطلوبة
@@ -287,12 +287,12 @@ const SAMPLE_AD_AR = `مطلوب فني تكييف
 - خبرة سنتان على الأقل في التكييف
 - رخصة قيادة سارية
 - القدرة على رفع 20 كجم والوقوف 6 ساعات
-للتقديم: أرسل اسمك وخبرتك على hr@example.com أو واتساب 01000000000`;
+للتقديم: أرسل اسمك وخبرتك على hr@example.com`;
 
 const SAMPLE_AD_EN = `AC Technician wanted
-Modern Cooling — Cairo, Nasr City
+Modern Cooling — example city
 Full time, 8 hours a day, 6 days a week
-Salary: 9,000 EGP a month plus 500 EGP transport
+Salary: 2,500 USD a month plus 150 USD transport
 Duties:
 - Install and service split and central AC units
 - Diagnose faults and identify the parts needed
@@ -302,7 +302,7 @@ Requirements:
 - Two years of AC experience
 - A valid driving licence
 - Able to lift 20 kg and stand for 6 hours
-To apply: send your name and experience to hr@example.com or WhatsApp 01000000000`;
+To apply: send your name and experience to hr@example.com`;
 
 const MSGS = [
   { id: 'invite', body: {

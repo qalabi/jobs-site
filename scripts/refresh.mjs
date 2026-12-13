@@ -575,9 +575,9 @@ async function fromAdzuna() {
 // مفتاح الولايات المتحدة يُستعمل أيضاً مع باراميتر location لدول بلا مفتاح خاص (يعمل عملياً، لكن Jooble لا تضمنه).
 const JOOBLE_KEYWORDS = ['', 'developer', 'data analyst', 'designer', 'sales', 'accountant', 'customer support', 'nurse'];
 const JOOBLE_EXTRA_KEYWORDS = ['', 'engineer'];
-// دول الأولوية (مصر أولاً): كلمات أكثر، منها بالعربي، وسقف أعلى. الزيادة كلها ~8 طلبات من حد الـ100 اليومي.
+// كلمات بحث إضافية للأسواق التي نستخدم فيها استعلامات عربية أو محلية.
 const JOOBLE_PRIORITY = {
-  EG: { keywords: ['', 'engineer', 'مهندس', 'محاسب', 'مبيعات', 'خدمة عملاء', 'مطور', 'مصمم'], cap: 100 },
+  EG: { keywords: ['', 'engineer', 'مهندس'], cap: 60 },
   SA: { keywords: ['', 'engineer', 'مهندس'], cap: 60 },
   AE: { keywords: ['', 'engineer', 'sales'], cap: 60 },
 };
@@ -1237,7 +1237,7 @@ async function main() {
 
   const regionsRaw = base.regions && base.regions.length ? base.regions : [
     { key: 'gulf', ar: 'الخليج', ccs: ['SA', 'AE', 'QA', 'KW', 'BH', 'OM'] },
-    { key: 'mena', ar: 'الشرق الأوسط وأفريقيا', ccs: ['EG', 'JO', 'LB', 'IQ', 'MA', 'TN', 'DZ', 'LY', 'IL', 'NG', 'KE', 'ZA'] },
+    { key: 'mena', ar: 'الشرق الأوسط وأفريقيا', ccs: ['JO', 'LB', 'IQ', 'MA', 'TN', 'DZ', 'EG', 'LY', 'IL', 'NG', 'KE', 'ZA'] },
     { key: 'europe', ar: 'أوروبا', ccs: ['GB', 'DE', 'FR', 'NL', 'ES', 'PT', 'IE', 'IT', 'PL', 'CH', 'AT', 'SE', 'DK', 'NO', 'FI', 'BE', 'TR'] },
     { key: 'asia', ar: 'آسيا', ccs: ['ID', 'MY', 'CN', 'SG', 'TH', 'VN', 'PH', 'IN', 'PK', 'BD', 'HK', 'TW', 'JP', 'KR'] },
     { key: 'northamerica', ar: 'الولايات المتحدة', ccs: ['US'] },

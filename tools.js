@@ -220,8 +220,8 @@ const CHECKS = [
 ];
 
 const SAMPLE_AR = `سارة محمد
-مهندسة برمجيات — القاهرة
-sara@example.com | +20 100 000 0000
+مهندسة برمجيات — فريق دولي
+sara@example.com
 
 الملخص
 مهندسة برمجيات بخبرة خمس سنوات في بناء تطبيقات ويب.
@@ -240,11 +240,11 @@ sara@example.com | +20 100 000 0000
 JavaScript، TypeScript، React، Node.js، SQL، Git
 
 التعليم
-بكالوريوس هندسة حاسبات، جامعة القاهرة، 2019`;
+بكالوريوس هندسة حاسبات، جامعة نموذجية، 2019`;
 
 const SAMPLE_EN = `Sara Mohamed
-Software engineer — Cairo
-sara@example.com | +20 100 000 0000
+Software engineer — international team
+sara@example.com
 
 Summary
 Software engineer with five years building web applications.
@@ -263,7 +263,7 @@ Skills
 JavaScript, TypeScript, React, Node.js, SQL, Git
 
 Education
-BSc Computer Engineering, Cairo University, 2019`;
+BSc Computer Engineering, Example University, 2019`;
 
 /* ---------------------------------------------------------------- رسم */
 let TAB = 'ats';

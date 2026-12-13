@@ -19,8 +19,8 @@
     ar: {
       title: 'المساعد', open: 'المساعد', close: 'إغلاق',
       tab_search: 'بحث', tab_cv: 'سيرتي',
-      hello: 'اكتب طلبك في سطر واحد، وأنا أضبط البحث على الموقع: «وظائف برمجة في مصر عن بُعد»، «مبيعات خبير في السعودية»، «تصميم براتب مذكور».',
-      ph: 'مثال: وظائف برمجة في مصر عن بُعد',
+      hello: 'اكتب طلبك في سطر واحد، وأنا أضبط البحث على الموقع: «وظائف برمجة عن بُعد»، «مبيعات خبير في السعودية»، «تصميم براتب مذكور».',
+      ph: 'مثال: وظائف برمجة عن بُعد',
       send: 'ابحث', reset: 'ابدأ من جديد',
       understood: 'فهمت', found: 'إعلان مطابق', nores: 'مفيش إعلان مطابق بالشروط دي. جرّب تشيل شرط أو تغيّر الدولة.',
       top: 'أعلى النتائج', refine: 'عدّل', apply: 'قدّم', letter: 'خطاب التقديم',
@@ -44,8 +44,8 @@
       note_no_send: 'الموقع مش بيقدّم بدل عنك: زر «قدّم» بيفتح الإعلان الأصلي في تاب جديد، والخطاب جاهز للنسخ.',
       mode_jobs: 'بدور على وظيفة', mode_workers: 'بدور على عامل', remote_word: 'عن بُعد',
       jobs_word: 'إعلان',
-      whello: 'اكتب مين محتاجه: «محتاج سباك في القاهرة»، «كهربائي في الجيزة»، وأنا أدوّر في دليل الحرفيين.',
-      wph: 'مثال: محتاج سباك في القاهرة',
+      whello: 'اكتب مين محتاجه: «محتاج سباك في دبي»، «كهربائي في تورونتو»، وأنا أدوّر في دليل الحرفيين.',
+      wph: 'مثال: محتاج سباك في دبي',
       worker_found: 'حرفي مطابق', worker_none: 'مفيش حرفي مطابق للشروط دي. جرّب خدمة تانية أو مدينة تانية.',
       worker_any: 'كل الخدمات', worker_all: 'كل الحرفيين', workers_tab: 'بحث عن عامل',
       worker_note: 'الملفات في الدليل أمثلة توضيحية موسومة «مثال»، بلا أسماء أو أرقام حقيقية.',
@@ -54,8 +54,8 @@
     en: {
       title: 'Assistant', open: 'Assistant', close: 'Close',
       tab_search: 'Search', tab_cv: 'My CV',
-      hello: 'Type your request in one line and I will set the site filters: "remote software jobs in Egypt", "senior sales in Saudi Arabia", "design jobs with a stated salary".',
-      ph: 'e.g. remote software jobs in Egypt',
+      hello: 'Type your request in one line and I will set the site filters: "remote software jobs", "senior sales in Saudi Arabia", "design jobs with a stated salary".',
+      ph: 'e.g. remote software jobs',
       send: 'Search', reset: 'Start over',
       understood: 'Understood', found: 'matching listings', nores: 'No listing matches all of that. Drop one condition or change the country.',
       top: 'Top results', refine: 'Narrow down', apply: 'Apply', letter: 'Cover letter',
@@ -79,8 +79,8 @@
       note_no_send: 'This site never applies for you: Apply opens the original posting in a new tab and the letter is ready to paste.',
       mode_jobs: 'Find a job', mode_workers: 'Find a worker', remote_word: 'Remote',
       jobs_word: 'listings',
-      whello: 'Say what you need: "need a plumber in Cairo", "electrician in Giza", and I search the trades directory.',
-      wph: 'e.g. need a plumber in Cairo',
+      whello: 'Say what you need: "need a plumber in Dubai", "electrician in Toronto", and I search the trades directory.',
+      wph: 'e.g. need a plumber in Dubai',
       worker_found: 'matching tradespeople', worker_none: 'No tradesperson matches that. Try another trade or city.',
       worker_any: 'All trades', worker_all: 'All tradespeople', workers_tab: 'Find a worker',
       worker_note: 'Directory entries are illustrative examples marked "example", with no real names or numbers.',
@@ -567,7 +567,6 @@
 
     /* عدّل: ما الذي ينقص ليقترح الخطوة التالية */
     var next = [];
-    if (!f.country) next.push({ label: isEn() ? 'Egypt' : 'مصر', go: isEn() ? 'Egypt' : 'مصر' });
     if (!f.remote) next.push({ label: isEn() ? 'Remote' : 'عن بُعد', go: isEn() ? 'remote' : 'عن بُعد' });
     if (!f.level) next.push({ label: isEn() ? 'Senior' : 'خبير', go: isEn() ? 'senior' : 'خبير' });
     if (!f.salary) next.push({ label: isEn() ? 'Salary stated' : 'راتب مذكور', go: isEn() ? 'salary stated' : 'راتب مذكور' });
@@ -657,7 +656,7 @@
     title.href = 'provider.html?id=' + encodeURIComponent(p.id);
     row.appendChild(title);
     var meta = el('div', 'assist-hit-m');
-    meta.textContent = [tx(ci), (p.price ? num(p.price) + (isEn() ? ' EGP / visit' : ' ج.م / زيارة') : ''), tx(p.avail)].filter(Boolean).join(' · ');
+    meta.textContent = [tx(ci), (p.price ? num(p.price) + (' ' + (p.currency || '') + (isEn() ? ' / hour' : ' / ساعة')) : ''), tx(p.avail)].filter(Boolean).join(' · ');
     row.appendChild(meta);
     var acts = el('div', 'assist-hit-a');
     var open = el('a', 'btn chip', isEn() ? 'Profile ↗' : 'الملف ↗');
@@ -716,7 +715,7 @@
       top.appendChild(h3);
       card.appendChild(top);
       card.appendChild(el('p', 'wcard-meta', [tx(cityOf(p.city)), tx(p.area)].filter(Boolean).join(' · ')));
-      if (p.price) card.appendChild(el('p', 'wcard-price', num(p.price) + (isEn() ? ' EGP / visit' : ' ج.م / زيارة')));
+      if (p.price) card.appendChild(el('p', 'wcard-price', num(p.price) + (' ' + (p.currency || '') + (isEn() ? ' / hour' : ' / ساعة'))));
       card.appendChild(el('p', 'wcard-meta', (isEn() ? 'Available: ' : 'المتاح: ') + tx(p.avail)));
       var svc = el('p', 'wcard-meta', (p.services ? (isEn() ? p.services.en : p.services.ar).join(' · ') : ''));
       card.appendChild(svc);
