@@ -1191,6 +1191,12 @@ function switchView(view) {
   el('tab-jobs').setAttribute('aria-selected', view === 'jobs' ? 'true' : 'false');
   el('tab-saved').setAttribute('aria-selected', view === 'saved' ? 'true' : 'false');
   if (picking) renderPicker();
+  /* محفوظاتي تُرسم من المتصفح نفسه، فتعرض المحفوظات قبل وصول أي بيانات. */
+  if (view === 'saved') { renderSavedCount(); renderSaved(); }
+  /* الرابط يعكس الصفحة المفتوحة، فتقدر تحفظ رابط محفوظاتي أو تفتحه من رابط مباشر. */
+  if (view === 'jobs' || view === 'saved') {
+    try { history.replaceState(null, '', view === 'saved' ? '#saved' : '#jobs'); } catch { /* بلا تاريخ */ }
+  }
   if (view === 'saved') window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1208,6 +1214,7 @@ el('reset').addEventListener('click', () => {
 el('country-btn').addEventListener('click', () => { state.country = null; switchView('jobs'); render(); });
 el('tab-jobs').addEventListener('click', () => switchView('jobs'));
 el('tab-saved').addEventListener('click', () => switchView('saved'));
+window.addEventListener('hashchange', () => { if (location.hash === '#saved') switchView('saved'); });
 
 function applyStatic() {
   const root = document.documentElement;
@@ -1310,13 +1317,16 @@ function initialCountry() {
   return 'all';
 }
 
+/* #saved يفتح محفوظاتي مباشرة، فتقدر تحفظ الرابط أو تشاركه. */
+const START_VIEW = (() => { try { return location.hash === '#saved' ? 'saved' : 'jobs'; } catch { return 'jobs'; } })();
+
 function startWith(cc) {
   state.country = cc;
   if (QS.get('remote') === '1') state.remote = true;
   const sp = QS.get('spec');
   if (sp) state.spec = sp;
   render();
-  switchView('jobs');
+  switchView(START_VIEW === 'saved' ? 'saved' : 'jobs');
 }
 
 let FULL = null;
@@ -1375,7 +1385,11 @@ getJSON('idx.json?d=' + new Date().toISOString().slice(0, 10))
     meta.jobs = [];
     hydrate(meta);
     const cc = initialCountry();
-    if (!cc || cc === 'all') return loadAll().then(() => startWith('all'));
+    if (!cc || cc === 'all') {
+      /* من يفتح محفوظاتي لا ينتظر تنزيل ملف كل الإعلانات. */
+      if (START_VIEW === 'saved') { startWith('all'); loadAll().catch(() => {}); return; }
+      return loadAll().then(() => startWith('all'));
+    }
     return getJSON(`c/${cc}.json`)
       .then((d) => {
         DATA.jobs = adopt({ jobs: d.jobs || [] }).jobs;
