@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { buildIndex } from './build-index.mjs';
+import { fromBoards, tokenOf } from './boards.mjs';
 
 // نفس المصنِّف الذي تستعمله الصفحة (visa.js): قواعد واحدة وصارمة في الجهتين.
 const { visaOf } = createRequire(import.meta.url)('../visa.js');
@@ -954,7 +955,7 @@ async function enrichCarried(jobs) {
   const stats = {};
   const deadline = Date.now() + ATS_BUDGET_MS;
   for (const src of CARRY_SOURCES) {
-    const list = jobs.filter((j) => j.src === src);
+    const list = jobs.filter((j) => j.src === src && !j.d);
     const st = { listings: list.length, fetched: 0, failed: 0, gone: 0, skipped: 0, longest: 0, blocked: '' };
     stats[src] = st;
     console.error(`ats ${src}: بدء (${list.length})`);
@@ -1086,11 +1087,49 @@ async function main() {
   const collected = new Map(); // src -> jobs
   const status = [];
 
-  // لوحات الشركات: تُنقل كما هي (لا واجهة سحب عامة هنا)
+  // لوحات الشركات: تُسحب اليوم من واجهات اللوحات العامة (scripts/boards.mjs).
+  // ما تعرضه اللوحة الآن هو المعروض؛ وإعلان لوحة سُحبت بنجاح ولم يعد فيها = صاحبه حذفه.
+  // لوحة فشل سحبها = إعلاناتها السابقة تبقى كما هي (الغياب ليس دليلاً).
   for (const src of CARRY_SOURCES) {
     const kept = (baseBySource.get(src) || []).filter((j) => ageDays(j.posted) <= CARRY_MAX_AGE_DAYS);
-    collected.set(src, kept);
-    status.push({ src, ok: true, carried: true, count: kept.length, note: 'نُقلت من التشغيل السابق' });
+    let res = { rows: [], ok: [], failed: [] };
+    try {
+      res = await fromBoards(src);
+    } catch (err) {
+      console.error(`boards ${src}: ${err.message}`);
+    }
+    const fresh = res.rows.map((row) => normalize(row, src)).filter(Boolean);
+    if (!fresh.length) {
+      collected.set(src, kept);
+      status.push({ src, ok: false, carried: true, count: kept.length, note: 'تعذّر سحب اللوحات اليوم، نسخة سابقة' });
+      continue;
+    }
+    for (const job of fresh) ATS_LIVE.add(job.url);
+    const okBoards = new Set(res.ok.map((t) => String(t).toLowerCase()));
+    const stale = kept.filter((j) => {
+      const tk = tokenOf(src, j.url).toLowerCase();
+      return !tk || !okBoards.has(tk); // لوحة فشلت أو رابط غير معروف: يبقى
+    });
+    const seenUrl = new Set();
+    const seenName = new Set();
+    const merged = [];
+    for (const job of [...fresh, ...stale]) {
+      const u = job.url.split('#')[0].replace(/\/$/, '').toLowerCase();
+      const nk = `${(job.t || '').toLowerCase()}|${(job.c || '').toLowerCase()}|${(job.loc || '').toLowerCase()}`;
+      if (seenUrl.has(u)) continue;
+      if (job.c && seenName.has(nk)) continue;
+      seenUrl.add(u);
+      if (job.c) seenName.add(nk);
+      merged.push(job);
+    }
+    collected.set(src, merged);
+    status.push({
+      src,
+      ok: true,
+      count: merged.length,
+      boards: res.ok.length,
+      note: res.failed.length ? `${res.ok.length} لوحة سُحبت اليوم، ${res.failed.length} تعذّرت` : `${res.ok.length} لوحة سُحبت اليوم`,
+    });
   }
 
   for (const source of SOURCES.filter((x) => !(ARAB_ONLY && x.key === 'adzuna'))) {
@@ -1264,7 +1303,12 @@ async function main() {
   }
   mkdirSync(DESC_DIR, { recursive: true });
   for (const ch of '0123456789abcdef') {
-    writeFileSync(join(DESC_DIR, `${ch}.json`), JSON.stringify(shards[ch] || {}));
+    // مفاتيح مرتّبة: ملف الوصف ما تتغيّرش بايتاته لمجرد اختلاف ترتيب الإعلانات،
+    // فما يتضخّمش تاريخ المستودع بمئات الميجابايت كل شهر.
+    const part = shards[ch] || {};
+    const ordered = {};
+    for (const k of Object.keys(part).sort()) ordered[k] = part[k];
+    writeFileSync(join(DESC_DIR, `${ch}.json`), JSON.stringify(ordered));
   }
   console.error(`الوصف: ${descCount} إعلاناً في ${Object.keys(shards).length} ملف من desc/`);
 
