@@ -91,7 +91,7 @@ const I18N = {
     load_fail: 'تعذّر تحميل البيانات. شغّل الصفحة من خادم محلي (python3 -m http.server) وليس بفتح الملف مباشرة.',
   },
   en: {
-    title: 'Qitaf — jobs from around the world, in one place', brand: 'Qitaf', tab_jobs: 'Jobs', tab_saved: 'Saved',
+    title: 'Wazaef — jobs from around the world, in one place', brand: 'Wazaef', tab_jobs: 'Jobs', tab_saved: 'Saved',
     h1: 'Jobs from around the world, in one place',
     intro: 'Real listings from open sources and company job boards worldwide. Pick a country: Arab countries first, then the rest of the world, or search across all countries. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',
     pick_title: 'Choose a country', pick_search: 'Search for a country', pick_ph: 'e.g. Canada, UAE, Germany',

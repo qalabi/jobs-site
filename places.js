@@ -28,7 +28,7 @@
       updated: (d) => `آخر تحديث للبيانات: ${d}`,
     },
     en: {
-      brand: 'Qitaf', back: 'Back to jobs', dir: 'ltr', langBtn: 'عربي',
+      brand: 'Wazaef', back: 'Back to jobs', dir: 'ltr', langBtn: 'عربي',
       country_page: 'Jobs in', spec_page: 'Jobs in field',
       count: (n, name) => `${n} listings in ${name}`,
       count_none: (name) => `No listings in ${name} right now.`,

@@ -76,7 +76,7 @@ const T = {
     prm_job: 'الإعلان'
   },
   en: {
-    brand: 'Qitaf',
+    brand: 'Wazaef',
     back: 'Back to jobs',
     foot: 'The page sends your request for you, and there is no payment on this site.',
     price_label: 'Price',
