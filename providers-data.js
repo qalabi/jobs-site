@@ -95,19 +95,6 @@ CITIES: [
   ],
 
 PROVIDERS: [
-  /* ملف اختبار مؤقت: بيتحط للتحقق من شكل الملف على اللايف، وبيتشال بعد التأكد. */
-  { id: 'test-artisan-1', test: true,
-    name: 'حرفي تجريبي (اختبار الموقع)',
-    trade: 'carpenter', country: 'eg', city: 'cairo',
-    area: { ar: 'مدينة نصر', en: 'Nasr City' },
-    years: 8,
-    scope: { ar: 'القاهرة والجيزة', en: 'Cairo and Giza' },
-    price: 150, priceUnit: 'hour', currency: 'EGP',
-    contact: '01000000000',
-    photos: ['hero.jpg'],
-    services: { ar: ['تركيب أبواب', 'دواليب ووحدات', 'صيانة خشب'], en: ['Door fitting', 'Wardrobes', 'Wood repair'] },
-    avail: { ar: 'من ٩ صباحًا لـ٦ مساءً', en: '9am to 6pm' }
-  },
   /* مفيش ملفات حقيقية لسه: الدليل بيفضل فاضي لحد ما يوصل تسجيل حقيقي ويراجَع.
      ممنوع نضيف أمثلة بأسماء أو أسعار أو أرقام مخترعة. الشكل اللي بيتوقع هنا:
      { id, name, trade, country, city, area:{ar,en}, years, scope:{ar,en},
