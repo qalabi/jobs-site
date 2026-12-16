@@ -5,14 +5,30 @@
 const W3F_KEY = '5540ae43-bff3-4137-b36d-840a585f30c6';
 
 const { TRADES, CITIES, PROVIDERS } = window.PROVIDERS_DATA;
+const COUNTRIES = window.PROVIDERS_DATA.COUNTRIES || [];
+
+/* نفس نقطة استقبال طلبات الموقع: التسجيل بيروح لنفس الشيت اللي بتوصل عليه
+   إعلانات الوظائف، مش نظام جديد. */
+const QFORM_URL = 'https://script.google.com/macros/s/AKfycbw3fU9VHVd9YzD7nPCxQSh5SZqvLqXXOEkNzSjlmUiDmdhr5C62ba9LsJzamLESYcUy/exec';
+const QFORM_T = 'qf-2026-9c41d7b2';
+function qformSend(form, fields) {
+  return fetch(QFORM_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ t: QFORM_T, site: 'jobs-site', form: form, fields: fields })
+  }).then(function (r) {
+    if (!r.ok) return false;
+    return r.json().then(function (j) { return !!(j && j.ok); }, function () { return true; });
+  }).catch(function () { return false; });
+}
 
 const P = {
   ar: {
-    title: 'الحرفيون — دليل الخدمات: عمال ومهنيون',
+    title: 'الحرفيون — مهن مهارية وحرفية ودليل حرفيين',
     nav: 'الحرفيون',
     back_dir: 'رجوع للدليل',
     back: 'رجوع للوظائف',
-    h1: 'دليل الخدمات',
+    h1: 'الحرفيون — مهن مهارية وحرفية',
     intro: 'سباك، كهربائي، عامل نظافة، نجار، أو أي عامل خدمة: هنا يعرض كل واحد خدماته وسعره وطريقة الوصول إليه، وأنت تختار وتتواصل معه مباشرة. الموقع لا ينسّق ولا يستلم أي مبلغ.',
     sample_banner: 'كل الملفات المعروضة الآن أمثلة توضيحية: لا أسماء حقيقية ولا أرقام ولا مواقع. تُستبدل بملفات حقيقية بعد المراجعة.',
     filter_trade: 'الخدمة',
@@ -67,17 +83,17 @@ const P = {
     fail_link: 'انسخ نص الطلب',
     copied: 'تم النسخ',
     pick_trade: 'اختر خدمة',
-    need: 'اكتب اسمك ورقم التواصل والخدمة والمدينة.',
+    need: 'اكتب اسمك والصنعة والبلد والمدينة ونطاق شغلك (أو خدماتك).',
     rules: 'لا نعرض أرقاماً أو أسماء لم نتحقق منها، ولا نعرض أسماء عملاء.',
     no_pay: 'لا يوجد دفع على الصفحة: الاتفاق بينك وبين صاحب الخدمة مباشرة.',
     email_subject: 'طلب نشر خدمة'
   },
   en: {
-    title: 'Tradespeople — service directory',
+    title: 'Tradespeople — skilled trades and directory',
     nav: 'Tradespeople',
     back_dir: 'Back to the directory',
     back: 'Back to jobs',
-    h1: 'Service directory',
+    h1: 'Tradespeople — skilled trades',
     intro: 'A plumber, electrician, cleaner, carpenter or any service worker lists what they do, their rate and how to reach them. You pick and contact them directly. The site takes no cut and no payment.',
     sample_banner: 'Every profile here is a sample: no real names, numbers or websites. Real profiles replace them after review.',
     filter_trade: 'Service',
@@ -121,7 +137,7 @@ const P = {
     fail_link: 'Copy the request text',
     copied: 'Copied',
     pick_trade: 'Choose a service',
-    need: 'Write your name, contact, service and city.',
+    need: 'Write your name, trade, country, city and where you work (or your services).',
     rules: 'We show no numbers or names we have not checked, and no client names.',
     no_pay: 'No payment on this page: you and the provider agree directly.',
     email_subject: 'Service listing request'
@@ -129,6 +145,31 @@ const P = {
 };
 
 Object.assign(P.ar, {
+  trades_title: 'الصنعات',
+  trades_lead: 'اختار صنعة وتشوف اللي بيعرضها، أو سجّل صنعتك إنت. كل صنعة ليها لينكها الخاص.',
+  trade_count: (n) => (n === 1 ? 'حرفي واحد' : n + ' حرفي'),
+  trade_empty: 'لسه مفيش حد مسجل',
+  filter_country: 'البلد',
+  f_country: 'البلد',
+  f_area: 'المنطقة أو الحي (اختياري)',
+  f_years: 'سنوات الخبرة',
+  f_scope: 'نطاق عملك (المدن أو المناطق اللي بتشتغل فيها)',
+  f_photo: 'لينك صورة من شغلك',
+  photos_hint: 'ارفع صورك على درايف أو أي مكان عام والصق اللينك هنا (لحد ٣ صور). الصور بتراجع مع الطلب قبل النشر.',
+  pick_country: 'اختر البلد',
+  pick_city: 'اختر المدينة',
+  sent_ok: 'وصلنا طلبك، واتحفظ في نفس مكان طلبات الوظائف. هنراجعه ونرد عليك قبل النشر، ولحد ساعتها ملفك ظاهر تحت كمسودة على جهازك بس.',
+  sent_fail: 'الطلب ما وصلش. جرّب تاني، أو انسخ نص الطلب وابعته لنا.',
+  see_draft: 'شوف ملفك زي ما هيبان',
+  years_line: (n) => n + ' سنة خبرة',
+  photos_line: (n) => (n === 1 ? 'صورة واحدة من الشغل' : n + ' صور من الشغل'),
+  years_label: 'سنوات الخبرة',
+  scope_label: 'نطاق العمل',
+  photos_label: 'صور من الشغل',
+  contact_hidden: 'التواصل بيظهر بعد مراجعة الطلب.',
+  draft_note: 'دي مسودة على جهازك إنت، مش ملف منشور: مفيش حد تاني شايفها، وبتفضل في المتصفح ده.',
+  profile_real_note: 'الملف ده اتراجع قبل النشر. البيانات مكتوبة من صاحب الشغل، والسعر والاتفاق بينك وبينه مباشرة.',
+  trade_page_note: (t) => 'دي صفحة صنعة ' + t + ': كل اللي بيعرضوها في الدليل.',
   empty_title: 'الدليل لسه فاضي',
   empty_body: 'مفيش حرفي مسجل هنا لحد الآن. مفيش أسماء ولا أسعار ولا أرقام على الصفحة، ومش هنحط أمثلة مخترعة عشان نملأ المكان. سجّل خدمتك تحت، ولما نراجعها تظهر للناس.',
   empty_cta: 'سجّل خدمتك',
@@ -151,6 +192,31 @@ Object.assign(P.ar, {
   local_only: 'على جهازك بس'
 });
 Object.assign(P.en, {
+  trades_title: 'Trades',
+  trades_lead: 'Pick a trade to see who lists it, or list your own. Every trade has its own link.',
+  trade_count: (n) => (n === 1 ? '1 tradesperson' : n + ' tradespeople'),
+  trade_empty: 'Nobody listed yet',
+  filter_country: 'Country',
+  f_country: 'Country',
+  f_area: 'Area or neighbourhood (optional)',
+  f_years: 'Years of experience',
+  f_scope: 'Where you work (cities or areas)',
+  f_photo: 'Link to a photo of your work',
+  photos_hint: 'Upload your photos to Drive or any public place and paste the link here (up to 3). Photos are reviewed with the request before publishing.',
+  pick_country: 'Choose the country',
+  pick_city: 'Choose the city',
+  sent_ok: 'We received your request, and it is saved in the same place as job posts. We review it and reply before publishing; until then your profile shows below as a draft on your device only.',
+  sent_fail: 'The request did not go through. Try again, or copy the text and send it to us.',
+  see_draft: 'See how your profile looks',
+  years_line: (n) => n + ' years of experience',
+  photos_line: (n) => (n === 1 ? '1 work photo' : n + ' work photos'),
+  years_label: 'Years of experience',
+  scope_label: 'Where they work',
+  photos_label: 'Work photos',
+  contact_hidden: 'Contact details appear once the request is reviewed.',
+  draft_note: 'This is a draft on your device, not a published profile: nobody else sees it, and it stays in this browser.',
+  profile_real_note: 'This profile was reviewed before publishing. The details come from the tradesperson, and the price and the agreement are between you and them.',
+  trade_page_note: (t) => 'This is the ' + t + ' page: everyone listing that trade in the directory.',
   empty_title: 'The directory is empty',
   empty_body: 'No tradesperson is listed here yet. There are no names, rates or numbers on this page, and we will not fill the space with invented examples. List your service below and it appears once we review it.',
   empty_cta: 'List your service',
@@ -184,7 +250,15 @@ const cityOf = (id) => CITIES.find((c) => c.id === id) || null;
 const nameOf = (item) => (item ? (item[LANG] || item.ar) : '');
 const money = (n, currency) => [new Intl.NumberFormat('en-US').format(n), currency].filter(Boolean).join(' ');
 
-let pstate = { trade: 'all', city: 'all', q: '', area: '' };
+const countryOf = (id) => COUNTRIES.find((c) => c.id === id) || null;
+
+let pstate = { trade: 'all', country: 'all', city: 'all', q: '', area: '' };
+try {
+  const usp = new URLSearchParams(location.search);
+  if (usp.get('trade') && TRADES.some((t) => t.id === usp.get('trade'))) pstate.trade = usp.get('trade');
+  if (usp.get('country') && COUNTRIES.some((c) => c.id === usp.get('country'))) pstate.country = usp.get('country');
+  if (usp.get('city') && CITIES.some((c) => c.id === usp.get('city'))) pstate.city = usp.get('city');
+} catch (e) {}
 
 /* مسودات المتصفح: ملف الحرفي وطلبات الشغل بتتحفظ على جهاز الزائر بس،
    لحد ما يبقى في سيرفر بيستقبل التسجيلات. مفيش بيانات مخترعة بتتحط هنا. */
@@ -210,18 +284,37 @@ function verifiedMark(p, small) {
   return b;
 }
 
+function tradeCount(id) { return PROVIDERS.filter((x) => x.trade === id).length; }
+
 function renderList(root) {
   root.textContent = '';
   const bb = document.getElementById('back-btn');
   if (bb) bb.textContent = pt('back');
   const bn = document.querySelector('.topbar .brand span[data-i18n]');
   if (bn) bn.textContent = LANG === 'en' ? 'Jobs' : 'الوظائف';
+
   const head = mk('header', 'head');
   head.appendChild(mk('h1', '', pt('h1')));
   head.appendChild(mk('p', 'intro', pt('intro')));
   root.appendChild(head);
 
-  if (!PROVIDERS.length) {
+  /* الصنعات: كل صنعة ليها لينكها وفلترها */
+  const tSec = mk('section', 'block');
+  tSec.appendChild(mk('h2', 'block-label', pt('trades_title')));
+  tSec.appendChild(mk('p', 'note', pt('trades_lead')));
+  const tgrid = mk('div', 'trade-grid');
+  for (const t of TRADES) {
+    const a = mk('a', 'trade-tile' + (pstate.trade === t.id ? ' on' : ''));
+    a.href = 'providers.html?trade=' + encodeURIComponent(t.id);
+    a.appendChild(mk('b', '', t[LANG] || t.ar));
+    const n = tradeCount(t.id);
+    a.appendChild(mk('span', '', n ? pt('trade_count', n) : pt('trade_empty')));
+    tgrid.appendChild(a);
+  }
+  tSec.appendChild(tgrid);
+  root.appendChild(tSec);
+
+  if (!allProviders().length) {
     const box = mk('div', 'prov-panel');
     box.style.margin = '0 0 18px';
     box.appendChild(mk('h2', '', pt('empty_title')));
@@ -234,6 +327,7 @@ function renderList(root) {
 
   const filters = mk('section', 'block');
   const panel = mk('div', 'prov-panel');
+
   const tradeWrap = mk('div', 'filter');
   tradeWrap.appendChild(mk('span', 'filter-label', pt('filter_trade')));
   const tradeChips = mk('div', 'chips');
@@ -248,33 +342,46 @@ function renderList(root) {
   tradeWrap.appendChild(tradeChips);
   filters.appendChild(tradeWrap);
 
-  const cityWrap = mk('div', 'filter');
-  cityWrap.appendChild(mk('span', 'filter-label', pt('filter_city')));
-  const cityChips = mk('div', 'chips');
-  const cityBtn = (id, label) => {
-    const b = mk('button', 'btn chip' + (pstate.city === id ? ' selected' : ''), label);
-    b.type = 'button';
-    b.addEventListener('click', () => { pstate.city = id; render(); });
-    return b;
-  };
-  cityChips.appendChild(cityBtn('all', pt('all')));
-  for (const c of CITIES) cityChips.appendChild(cityBtn(c.id, c[LANG] || c.ar));
-  cityWrap.appendChild(cityChips);
-  filters.appendChild(cityWrap);
+  /* البلد والمدينة: المدينة بتتغير حسب البلد المختار */
+  const locRow = mk('div', 'loc-row');
+  const countryWrap = mk('label', 'field');
+  countryWrap.appendChild(mk('span', '', pt('filter_country')));
+  const countrySel = mk('select');
+  countrySel.appendChild(new Option(pt('all'), 'all'));
+  for (const c of COUNTRIES) countrySel.appendChild(new Option(c[LANG] || c.ar, c.id));
+  countrySel.value = pstate.country;
+  countrySel.addEventListener('change', () => {
+    pstate.country = countrySel.value;
+    const cc = CITIES.find((x) => x.id === pstate.city);
+    if (cc && pstate.country !== 'all' && cc.country !== pstate.country) pstate.city = 'all';
+    render();
+  });
+  countryWrap.appendChild(countrySel);
+  locRow.appendChild(countryWrap);
 
-  const areaWrap = mk('div', 'filter');
-  areaWrap.appendChild(mk('span', 'filter-label', pt('filter_area')));
+  const cityWrap = mk('label', 'field');
+  cityWrap.appendChild(mk('span', '', pt('filter_city')));
+  const citySel = mk('select');
+  citySel.appendChild(new Option(pt('all'), 'all'));
+  for (const c of CITIES.filter((x) => pstate.country === 'all' || x.country === pstate.country)) {
+    citySel.appendChild(new Option(c[LANG] || c.ar, c.id));
+  }
+  citySel.value = pstate.city;
+  citySel.addEventListener('change', () => { pstate.city = citySel.value; drawGrid(); });
+  cityWrap.appendChild(citySel);
+  locRow.appendChild(cityWrap);
+
+  const areaWrap = mk('label', 'field');
+  areaWrap.appendChild(mk('span', '', pt('filter_area')));
   const areaIn = mk('input');
   areaIn.type = 'text';
   areaIn.dir = 'auto';
   areaIn.placeholder = pt('area_ph');
   areaIn.value = pstate.area;
-  areaIn.style.width = '100%';
-  areaIn.style.maxWidth = '420px';
   areaIn.addEventListener('input', () => { pstate.area = areaIn.value; drawGrid(); });
   areaWrap.appendChild(areaIn);
-  areaWrap.appendChild(mk('span', 'filter-label', pt('area_note')));
-  filters.appendChild(areaWrap);
+  locRow.appendChild(areaWrap);
+  panel.appendChild(locRow);
 
   const search = mk('label', 'search');
   search.appendChild(mk('span', '', pt('search')));
@@ -285,6 +392,7 @@ function renderList(root) {
   q.addEventListener('input', () => { pstate.q = q.value; drawGrid(); });
   search.appendChild(q);
   panel.appendChild(search);
+  panel.appendChild(mk('p', 'note', pt('area_note')));
   filters.appendChild(panel);
   root.appendChild(filters);
 
@@ -300,19 +408,21 @@ function renderList(root) {
 
   function matches(p) {
     if (pstate.trade !== 'all' && p.trade !== pstate.trade) return false;
+    if (pstate.country !== 'all' && p.country !== pstate.country) return false;
     if (pstate.city !== 'all' && p.city !== pstate.city) return false;
     const t = pstate.q.trim().toLowerCase();
     if (!t) return true;
-    const hay = [nameOf(tradeOf(p.trade)), nameOf(cityOf(p.city)), nameOf(p.area)]
-      .concat((p.services[LANG] || p.services.ar)).join(' ').toLowerCase();
-    return hay.includes(t);
+    const svcs = (p.services && (p.services[LANG] || p.services.ar)) || [];
+    const hay = [p.name, nameOf(tradeOf(p.trade)), nameOf(countryOf(p.country)), nameOf(cityOf(p.city)), nameOf(p.area), nameOf(p.scope)]
+      .concat(svcs).join(' ').toLowerCase();
+    return hay.indexOf(t) >= 0;
   }
 
   function areaScore(p) {
     const want = pstate.area.trim().toLowerCase();
     if (!want) return 0;
     const a = nameOf(p.area).toLowerCase();
-    if (a && (a.includes(want) || want.includes(a))) return 2;
+    if (a && (a.indexOf(want) >= 0 || want.indexOf(a) >= 0)) return 2;
     if (pstate.city !== 'all' && p.city === pstate.city) return 1;
     return 0;
   }
@@ -327,17 +437,22 @@ function renderList(root) {
     for (const p of list) {
       const card = mk('article', 'prov-card');
       const top = mk('div', 'prov-top');
-      top.appendChild(mk('span', 'prov-badge', p.local ? pt('draft_badge') : pt('local_only')));
-      const h3 = mk('h3', '', nameOf(tradeOf(p.trade)));
+      const badge = p.local ? pt('draft_badge') : (p.sample ? pt('sample_badge') : '');
+      if (badge) top.appendChild(mk('span', 'prov-badge', badge));
+      const h3 = mk('h3', '', p.name || nameOf(tradeOf(p.trade)));
       top.appendChild(h3);
       const vm = verifiedMark(p, true);
       if (vm) top.appendChild(vm);
       card.appendChild(top);
-      card.appendChild(mk('p', 'prov-meta', `${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
+      const bits = [nameOf(tradeOf(p.trade)), nameOf(countryOf(p.country)), nameOf(cityOf(p.city)), nameOf(p.area)].filter(Boolean);
+      if (bits.length) card.appendChild(mk('p', 'prov-meta', bits.join(' · ')));
+      if (p.years) card.appendChild(mk('p', 'prov-meta', pt('years_line', p.years)));
       const chips = mk('div', 'chips');
-      for (const s of (p.services[LANG] || p.services.ar)) chips.appendChild(mk('span', 'chip', s));
-      card.appendChild(chips);
-      card.appendChild(mk('p', 'prov-price', `${money(p.price, p.currency)} ${pt('per_hour')}`));
+      const svcs = ((p.services && (p.services[LANG] || p.services.ar)) || []).slice(0, 4);
+      for (const sv of svcs) chips.appendChild(mk('span', 'chip', sv));
+      if (svcs.length) card.appendChild(chips);
+      if (p.photos && p.photos.length) card.appendChild(mk('p', 'prov-meta', pt('photos_line', p.photos.length)));
+      if (p.price) card.appendChild(mk('p', 'prov-price', money(p.price, p.currency) + ' ' + pt('per_hour')));
       if (p.local) {
         const del = mk('button', 'btn line', pt('draft_del'));
         del.type = 'button';
@@ -442,31 +557,64 @@ function registerBlock() {
   const form = mk('form', 'prov-form');
   form.noValidate = true;
   const field = (label, node) => { const f = mk('label', 'field'); f.appendChild(mk('span', '', label)); f.appendChild(node); return f; };
-  const grid = mk('div', 'grid2');
-  const name = mk('input'); name.name = 'name'; name.autocomplete = 'name'; name.required = true;
-  const contact = mk('input'); contact.name = 'contact'; contact.dir = 'auto'; contact.required = true;
-  grid.append(field(pt('f_name'), name), field(pt('f_contact'), contact));
-  form.appendChild(grid);
 
-  const grid2 = mk('div', 'grid2');
+  const gridA = mk('div', 'grid2');
+  const name = mk('input'); name.name = 'name'; name.autocomplete = 'name'; name.dir = 'auto';
+  const contact = mk('input'); contact.name = 'contact'; contact.dir = 'ltr'; contact.placeholder = 'واتساب / هاتف (اختياري)';
+  gridA.append(field(pt('f_name'), name), field(pt('f_contact'), contact));
+  form.appendChild(gridA);
+
+  const gridB = mk('div', 'grid2');
   const trade = mk('select'); trade.name = 'trade';
   trade.appendChild(new Option(pt('pick_trade'), ''));
-  for (const t of TRADES) trade.appendChild(new Option(t[LANG] || t.ar, t[LANG] || t.ar));
-  const city = mk('input'); city.name = 'city'; city.dir = 'auto'; city.required = true;
-  grid2.append(field(pt('f_trade'), trade), field(pt('f_city'), city));
-  form.appendChild(grid2);
+  for (const t of TRADES) trade.appendChild(new Option(t[LANG] || t.ar, t.id));
+  const years = mk('input'); years.name = 'years'; years.type = 'number'; years.min = '0'; years.max = '60'; years.inputMode = 'numeric';
+  gridB.append(field(pt('f_trade'), trade), field(pt('f_years'), years));
+  form.appendChild(gridB);
+
+  const gridC = mk('div', 'grid2');
+  const country = mk('select'); country.name = 'country';
+  country.appendChild(new Option(pt('pick_country'), ''));
+  for (const c of COUNTRIES) country.appendChild(new Option(c[LANG] || c.ar, c.id));
+  const city = mk('select'); city.name = 'city';
+  const fillCities = () => {
+    const keep = city.value;
+    city.textContent = '';
+    city.appendChild(new Option(pt('pick_city'), ''));
+    for (const c of CITIES.filter((x) => !country.value || x.country === country.value)) city.appendChild(new Option(c[LANG] || c.ar, c.id));
+    if (keep) city.value = keep;
+  };
+  fillCities();
+  country.addEventListener('change', fillCities);
+  gridC.append(field(pt('f_country'), country), field(pt('f_city'), city));
+  form.appendChild(gridC);
+
+  const area = mk('input'); area.name = 'area'; area.dir = 'auto'; area.placeholder = pt('area_ph');
+  form.appendChild(field(pt('f_area'), area));
+
+  const scope = mk('textarea'); scope.name = 'scope'; scope.rows = 2; scope.dir = 'auto';
+  form.appendChild(field(pt('f_scope'), scope));
 
   const services = mk('textarea'); services.name = 'services'; services.rows = 3; services.dir = 'auto';
   form.appendChild(field(pt('f_services'), services));
 
-  const grid3 = mk('div', 'grid2');
+  const gridD = mk('div', 'grid2');
   const price = mk('input'); price.name = 'price'; price.type = 'number'; price.min = '0'; price.inputMode = 'numeric';
-  const site = mk('input'); site.name = 'site'; site.type = 'text'; site.dir = 'ltr';
   const currency = mk('select'); currency.name = 'currency';
   currency.appendChild(new Option('', ''));
-  for (const code of ['USD','EUR','GBP','CAD','AUD','AED','SAR','QAR','KWD','SGD','JPY','MYR','KES']) currency.appendChild(new Option(code, code));
-  grid3.append(field(pt('f_price'), price), field(pt('f_currency'), currency), field(pt('f_site'), site));
-  form.appendChild(grid3);
+  for (const code of ['EGP','SAR','AED','KWD','QAR','BHD','OMR','JOD','USD','EUR','GBP','CAD','AUD','TRY','MAD','TND','DZD','LYD','SDG','IQD']) currency.appendChild(new Option(code, code));
+  gridD.append(field(pt('f_price'), price), field(pt('f_currency'), currency));
+  form.appendChild(gridD);
+
+  const photoInputs = [];
+  const phWrap = mk('div', 'grid2');
+  for (let i = 0; i < 3; i++) {
+    const pi = mk('input'); pi.type = 'url'; pi.dir = 'ltr'; pi.placeholder = 'https://...';
+    photoInputs.push(pi);
+    phWrap.appendChild(field(pt('f_photo') + ' ' + (i + 1), pi));
+  }
+  form.appendChild(phWrap);
+  form.appendChild(mk('p', 'note', pt('photos_hint')));
 
   const avail = mk('input'); avail.name = 'avail'; avail.dir = 'auto';
   form.appendChild(field(pt('f_avail'), avail));
@@ -489,51 +637,74 @@ function registerBlock() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const lines = [
-      [pt('f_name'), name.value.trim()],
-      [pt('f_contact'), contact.value.trim()],
-      [pt('f_trade'), trade.value.trim()],
-      [pt('f_city'), city.value.trim()],
-      [pt('f_services'), services.value.trim()],
-      [pt('f_price'), price.value.trim()],
-      [pt('f_currency'), currency.value],
-      [pt('f_site'), site.value.trim()],
-      [pt('f_avail'), avail.value.trim()],
-      [pt('f_note'), note.value.trim()]
-    ].filter(([, v]) => v);
-    if (!name.value.trim() || !contact.value.trim() || !trade.value.trim() || !city.value.trim()) {
-      msg.hidden = false; msg.textContent = pt('need'); return;
+    const tradeId = trade.value;
+    const cityId = city.value;
+    const tObj = TRADES.find((t) => t.id === tradeId) || null;
+    const cObj = COUNTRIES.find((c) => c.id === country.value) || null;
+    const ctObj = CITIES.find((c) => c.id === cityId) || null;
+    if (!name.value.trim() || !tradeId || !country.value || !cityId || !(scope.value.trim() || services.value.trim())) {
+      msg.hidden = false; msg.className = 'msg err'; msg.textContent = pt('need'); return;
     }
     msg.hidden = true;
     send.disabled = true;
     const label = send.textContent;
     send.textContent = pt('sending');
+    const photos = photoInputs.map((x) => x.value.trim()).filter(Boolean);
+    const payload = {
+      'الاسم': name.value.trim(),
+      'الصنعة': tObj ? (tObj.ar) : tradeId,
+      'البلد': cObj ? cObj.ar : country.value,
+      'المدينة': ctObj ? ctObj.ar : cityId,
+      'المنطقة': area.value.trim(),
+      'سنوات الخبرة': years.value.trim(),
+      'نطاق العمل': scope.value.trim(),
+      'الخدمات': services.value.trim(),
+      'السعر بالساعة': price.value.trim(),
+      'العملة': currency.value,
+      'التواصل': contact.value.trim(),
+      'أوقات العمل': avail.value.trim(),
+      'صور من الشغل': photos.join(' | '),
+      'ملاحظات': note.value.trim()
+    };
+    const ok = await qformSend('تسجيل حرفي', payload);
+    send.disabled = false;
+    send.textContent = label;
+    const svcLines = services.value.split('\n').map((x) => x.trim()).filter(Boolean);
     const draft = {
       id: 'd' + Date.now(),
-      trade: (TRADES.find((t) => (t[LANG] || t.ar) === trade.value) || {}).id || '',
-      city: (CITIES.find((c) => (c[LANG] || c.ar) === city.value.trim() || c.ar === city.value.trim() || c.en === city.value.trim()) || {}).id || 'all',
-      area: { ar: city.value.trim(), en: city.value.trim() },
+      name: name.value.trim(),
+      trade: tradeId,
+      country: country.value,
+      city: cityId,
+      area: { ar: area.value.trim(), en: area.value.trim() },
+      years: Number(years.value) || 0,
+      scope: { ar: scope.value.trim(), en: scope.value.trim() },
       price: price.value.trim() ? Number(price.value) : 0,
       currency: currency.value,
-      services: { ar: services.value.split('\n').map((x) => x.trim()).filter(Boolean), en: services.value.split('\n').map((x) => x.trim()).filter(Boolean) },
-      avail: { ar: avail.value.trim(), en: avail.value.trim() },
-      site: site.value.trim()
+      services: { ar: svcLines, en: svcLines },
+      photos: photos,
+      contact: contact.value.trim(),
+      avail: { ar: avail.value.trim(), en: avail.value.trim() }
     };
     const list = lsRead(LS_DRAFTS);
     list.push(draft);
     lsWrite(LS_DRAFTS, list);
-    const done = mk('p', 'msg ok', pt('saved_local') + ' ');
-    const copy = mk('button', '', pt('fail_link'));
-    copy.type = 'button';
-    copy.addEventListener('click', async () => {
-      const text = lines.map(([k, v]) => k + ': ' + v).join('\n');
-      try { await navigator.clipboard.writeText(text); copy.textContent = pt('copied'); } catch { copy.textContent = pt('fail_link'); }
-    });
-    done.appendChild(copy);
+
     form.textContent = '';
+    const done = mk('p', 'msg ' + (ok ? 'ok' : 'err'), ok ? pt('sent_ok') : pt('sent_fail'));
     form.appendChild(done);
-    const grid2b = document.getElementById('prov-root');
-    if (grid2b) render();
+    if (!ok) {
+      const copy = mk('button', '', pt('fail_link'));
+      copy.type = 'button';
+      copy.addEventListener('click', async () => {
+        const text = Object.keys(payload).filter((k) => payload[k]).map((k) => k + ': ' + payload[k]).join('\n');
+        try { await navigator.clipboard.writeText(text); copy.textContent = pt('copied'); } catch (err) { copy.textContent = pt('fail_link'); }
+      });
+      form.appendChild(copy);
+    }
+    const see = mk('a', 'btn line', pt('see_draft'));
+    see.href = 'provider.html?id=' + encodeURIComponent(draft.id);
+    form.appendChild(see);
   });
 
   card.appendChild(form);
@@ -543,7 +714,10 @@ function registerBlock() {
 
 function renderProfile(root, id) {
   root.textContent = '';
-  const p = PROVIDERS.find((x) => x.id === id);
+  const pub = PROVIDERS.find((x) => x.id === id) || null;
+  const draftP = pub ? null : (lsRead(LS_DRAFTS).find((x) => x.id === id) || null);
+  const p = pub || draftP;
+  const isDraft = !!draftP;
 
   const head = mk('header', 'head');
   const h1 = mk('h1', '', p ? `${nameOf(tradeOf(p.trade))} — ${nameOf(p.area)}` : pt('h1'));
@@ -552,7 +726,10 @@ function renderProfile(root, id) {
     if (vm) h1.appendChild(document.createTextNode(' ')), h1.appendChild(vm);
   }
   head.appendChild(h1);
-  if (p) head.appendChild(mk('p', 'count', `${nameOf(tradeOf(p.trade))} · ${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
+  if (p) {
+    const hbits = [nameOf(tradeOf(p.trade)), nameOf(countryOf(p.country)), nameOf(cityOf(p.city)), nameOf(p.area)].filter(Boolean);
+    head.appendChild(mk('p', 'count', hbits.join(' · ')));
+  }
   root.appendChild(head);
 
   if (!p) {
@@ -565,13 +742,18 @@ function renderProfile(root, id) {
     return;
   }
 
-  root.appendChild(mk('p', 'callout warn', pt('profile_note')));
+  if (p.sample) root.appendChild(mk('p', 'callout warn', pt('profile_note')));
+  else if (isDraft) root.appendChild(mk('p', 'callout warn', pt('draft_note')));
+  else root.appendChild(mk('p', 'note', pt('profile_real_note')));
 
   const hero = mk('div', 'prov-hero');
   const main = mk('div', 'prov-hero-main');
-  main.appendChild(mk('span', 'prov-badge', pt('sample_badge')));
-  main.appendChild(mk('h2', '', nameOf(tradeOf(p.trade))));
-  main.appendChild(mk('p', 'prov-meta', `${nameOf(cityOf(p.city))} · ${nameOf(p.area)}`));
+  const heroBadge = isDraft ? pt('draft_badge') : (p.sample ? pt('sample_badge') : '');
+  if (heroBadge) main.appendChild(mk('span', 'prov-badge', heroBadge));
+  main.appendChild(mk('h2', '', p.name || nameOf(tradeOf(p.trade))));
+  const hbits2 = [nameOf(tradeOf(p.trade)), nameOf(cityOf(p.city)), nameOf(p.area)].filter(Boolean);
+  main.appendChild(mk('p', 'prov-meta', hbits2.join(' · ')));
+  if (p.years) main.appendChild(mk('p', 'prov-meta', pt('years_line', p.years)));
   const side = mk('div', 'prov-hero-side');
   const price = mk('div', 'prov-price-big');
   price.appendChild(mk('strong', '', money(p.price, p.currency)));
@@ -605,6 +787,7 @@ function renderProfile(root, id) {
   try { local = JSON.parse(localStorage.getItem(PROF_KEY) || '{}') || {}; } catch (e) {}
   const saveLocal = () => { try { localStorage.setItem(PROF_KEY, JSON.stringify(local)); } catch (e) {} };
 
+  if (!p || p.sample || isDraft) {
   const pv = mk('section', 'block pv-block');
   pv.appendChild(mk('h2', 'block-label', LANG === 'en' ? 'Your profile preview' : 'معاينة ملفك'));
   pv.appendChild(mk('p', 'pv-note', LANG === 'en'
@@ -707,8 +890,10 @@ function renderProfile(root, id) {
   pv.appendChild(addBtn);
   drawGallery();
   root.appendChild(pv);
+  }
 
-  const svcNames = (p.services[LANG] || p.services.ar).join(LANG === 'en' ? ', ' : '، ');
+  const svcArr = (p.services && (p.services[LANG] || p.services.ar)) || [];
+  const svcNames = svcArr.join(LANG === 'en' ? ', ' : '، ');
   const body = mk('section', 'block prov-body');
   const mainCol = mk('div', 'prov-body-main');
 
@@ -717,7 +902,7 @@ function renderProfile(root, id) {
 
   mainCol.appendChild(mk('h2', 'block-label', pt('svc_title')));
   const svcList = mk('ul', 'prov-svc');
-  for (const sv of (p.services[LANG] || p.services.ar)) {
+  for (const sv of svcArr) {
     const li = mk('li');
     li.appendChild(mk('span', 'svc-name', sv));
     li.appendChild(mk('span', 'svc-price', `${money(p.price, p.currency)} ${pt('per_hour')}`));
@@ -729,6 +914,17 @@ function renderProfile(root, id) {
   mainCol.appendChild(mk('h2', 'block-label', pt('avail_title')));
   mainCol.appendChild(mk('p', 'prov-avail', p.avail ? nameOf(p.avail) : pt('avail_unknown')));
 
+  if (p.photos && p.photos.length) {
+    mainCol.appendChild(mk('h2', 'block-label', pt('photos_label')));
+    const gal2 = mk('div', 'prov-photos');
+    for (const src of p.photos) {
+      const im = document.createElement('img');
+      im.src = src; im.alt = ''; im.loading = 'lazy';
+      im.addEventListener('error', () => { im.remove(); });
+      gal2.appendChild(im);
+    }
+    mainCol.appendChild(gal2);
+  }
   mainCol.appendChild(mk('h2', 'block-label', pt('details_title')));
   const facts = mk('div', 'prov-facts');
   const fact = (k, v) => {
@@ -737,19 +933,34 @@ function renderProfile(root, id) {
     d.appendChild(mk('span', 'pfact-v', v));
     facts.appendChild(d);
   };
-  fact(pt('name_label'), pt('name_sample'));
+  fact(pt('name_label'), p.name || pt('name_sample'));
+  fact(pt('trade'), nameOf(tradeOf(p.trade)));
+  fact(pt('filter_country'), nameOf(countryOf(p.country)) || pt('no_site'));
   fact(pt('city_label'), nameOf(cityOf(p.city)));
-  fact(pt('area_label'), nameOf(p.area));
-  fact(pt('price'), `${money(p.price, p.currency)} ${pt('per_hour')}`);
-  fact(pt('site'), p.site || pt('no_site'));
-  fact(pt('contact'), pt('contact_sample'));
+  if (nameOf(p.area)) fact(pt('area_label'), nameOf(p.area));
+  if (p.years) fact(pt('years_label'), String(p.years));
+  if (nameOf(p.scope)) fact(pt('scope_label'), nameOf(p.scope));
+  if (p.price) fact(pt('price'), `${money(p.price, p.currency)} ${pt('per_hour')}`);
+  if (p.site) fact(pt('site'), p.site);
+  fact(pt('contact'), p.contact || pt('contact_hidden'));
   mainCol.appendChild(facts);
 
   const sideCol = mk('aside', 'prov-side');
   const ctaCard = mk('div', 'prov-cta-card');
   ctaCard.appendChild(mk('span', 'pfact-k', pt('contact')));
-  ctaCard.appendChild(mk('strong', 'prov-contact-num', pt('contact_sample')));
-  ctaCard.appendChild(mk('p', 'prov-small', pt('contact_note')));
+  const cnum = p.contact || '';
+  ctaCard.appendChild(mk('strong', 'prov-contact-num', cnum || pt('contact_hidden')));
+  if (cnum) {
+    const digits = cnum.replace(/[^0-9]/g, '');
+    if (digits.length >= 7) {
+      const wa = mk('a', 'btn line', LANG === 'en' ? 'WhatsApp' : 'واتساب');
+      wa.href = 'https://wa.me/' + digits;
+      wa.target = '_blank';
+      wa.rel = 'noopener';
+      ctaCard.appendChild(wa);
+    }
+  }
+  if (p.sample) ctaCard.appendChild(mk('p', 'prov-small', pt('contact_note')));
   ctaCard.appendChild(mk('span', 'pfact-k', pt('next_title')));
   const browse = mk('a', 'btn line', pt('browse_more'));
   browse.href = 'providers.html';
@@ -775,7 +986,10 @@ function render() {
     document.title = pt('title');
     renderProfile(root, id);
   } else {
-    document.title = pt('title');
+    const tr = pstate.trade !== 'all' ? tradeOf(pstate.trade) : null;
+    document.title = tr
+      ? (LANG === 'en' ? tr.en + ' — trades directory' : tr.ar + ' — دليل الحرفيين')
+      : pt('title');
     renderList(root);
   }
   const lb = el2('lang-btn');

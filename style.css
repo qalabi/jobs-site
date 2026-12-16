@@ -654,3 +654,16 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
 
 /* ---- long unbreakable text (URLs in ad requirements) must not widen the page on phones */
 .card, .card p, .card li, .reqs, .reqs li { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+
+/* ===== الحرفيون: شبكة الصنعات وفلتر البلد/المدينة وصور الشغل ===== */
+.trade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 4px}
+.trade-tile{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink)}
+.trade-tile b{font-size:14px;font-weight:800}
+.trade-tile span{font-size:11.5px;color:var(--ink-2)}
+.trade-tile:hover{border-color:var(--accent,#3f4ec0)}
+.trade-tile.on{background:#eef0ff;border-color:var(--accent,#3f4ec0)}
+.loc-row{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px;margin-bottom:10px}
+@media (max-width:700px){ .loc-row{grid-template-columns:1fr} }
+.prov-card{background:var(--card)}
+.prov-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:6px 0 4px}
+.prov-photos img{width:100%;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
