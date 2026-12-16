@@ -34,14 +34,14 @@ a{color:var(--accent)}
 .topbar{border-bottom:2px solid var(--id-ember)}
 .topbar .brand{font-family:var(--display);font-weight:800;color:var(--id-ink)}
 .topbar .brand .brand-mark{width:30px;height:30px;flex:0 0 30px}
-.btn{border-radius:999px;background:var(--id-ink);color:#fff;border:1px solid var(--id-ink)}
-.btn:hover{background:var(--id-ember);border-color:var(--id-ember)}
+.btn:not(.chip){border-radius:999px;background:var(--id-ink);color:#fff;border:1px solid var(--id-ink)}
+.btn:not(.chip):hover{background:var(--id-ember);border-color:var(--id-ember)}
 .chip{border-radius:999px}
 .btn.chip{font-weight:600}
 .chip[aria-current="true"],.chip.on,.chip.active{background:var(--id-ember);border-color:var(--id-ember);color:#fff}
 .card{background:#fff;border:1px solid var(--id-line);border-radius:14px;box-shadow:none}
 .card:hover{border-color:var(--id-ember)}
 .card-title,.card-title a{color:var(--id-ink)}
-footer.closing{background:var(--id-ink);color:#F7F3EA;border-radius:16px;padding:22px 24px;margin-top:28px}
+footer.closing:not(:empty){background:var(--id-ink);color:#F7F3EA;border-radius:16px;padding:22px 24px;margin-top:28px}
 footer.closing a{color:#F2B98F}
 .badge{background:var(--id-ember-soft);color:var(--id-ember-deep);border-radius:999px}
