@@ -1,0 +1,62 @@
+/* build-feeds.mjs — يبني خلاصات RSS من data.json: الكل، عن بُعد، وكل دولة فيها ٣٠ إعلاناً فأكثر.
+   لا يحتاج مفاتيح ولا شبكة. التشغيل: node scripts/build-feeds.mjs */
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const BASE = 'https://qalabi.github.io/jobs-site';
+const MAX_ITEMS = 30, MIN_COUNTRY = 30;
+
+const data = JSON.parse(readFileSync(join(ROOT, 'data.json'), 'utf8'));
+const labels = data.country || {};
+const built = new Date(data.generatedAt || Date.now());
+const esc = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const pub = (j) => { const d = new Date(`${j.posted}T00:00:00Z`); return (isNaN(d) ? built : d); };
+
+const jobs = [...data.jobs].filter((j) => j.t && j.url)
+  .sort((a, b) => pub(b) - pub(a));
+
+function item(j) {
+  const bits = [j.c, j.loc, j.specAr, j.r ? 'عن بُعد' : '', j.sal ? `الراتب المذكور: ${j.sal}` : ''].filter(Boolean);
+  const desc = `${bits.join(' · ')}\nالمصدر الأصلي للإعلان: ${j.url}`;
+  return `<item><title>${esc(`${j.t} — ${j.c || ''}`.replace(/ — $/, ''))}</title>`
+    + `<link>${esc(`${BASE}/index.html#job=${encodeURIComponent(j.url)}`)}</link>`
+    + `<guid isPermaLink="false">${esc(j.k || j.url)}</guid>`
+    + `<pubDate>${pub(j).toUTCString()}</pubDate>`
+    + (j.specAr ? `<category>${esc(j.specAr)}</category>` : '')
+    + `<description>${esc(desc)}</description></item>`;
+}
+function feed(file, title, about, list) {
+  const items = list.slice(0, MAX_ITEMS).map(item).join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>`
+    + `<title>${esc(title)}</title><link>${BASE}/</link><description>${esc(about)}</description><language>ar</language>`
+    + `<lastBuildDate>${built.toUTCString()}</lastBuildDate><atom:link href="${BASE}/feeds/${file}" rel="self" type="application/rss+xml"/>\n${items}\n</channel></rss>\n`;
+  writeFileSync(join(ROOT, 'feeds', file), xml);
+  return Math.min(list.length, MAX_ITEMS);
+}
+
+rmSync(join(ROOT, 'feeds'), { recursive: true, force: true });
+mkdirSync(join(ROOT, 'feeds'), { recursive: true });
+const rows = [];
+rows.push(['all.xml', 'كل الوظائف (الأحدث)', feed('all.xml', 'قطاف — أحدث الوظائف', 'أحدث الإعلانات من كل الدول، بروابطها الأصلية.', jobs)]);
+rows.push(['remote.xml', 'وظائف عن بُعد', feed('remote.xml', 'قطاف — وظائف عن بُعد', 'أحدث الإعلانات عن بُعد.', jobs.filter((j) => j.r))]);
+const byC = {};
+for (const j of jobs) for (const c of (j.m || [])) (byC[c] ||= []).push(j);
+const countries = Object.entries(byC).filter(([, l]) => l.length >= MIN_COUNTRY).sort((a, b) => b[1].length - a[1].length);
+for (const [cc, list] of countries) {
+  const name = labels[cc] || cc;
+  rows.push([`c-${cc}.xml`, `${name} (${list.length} إعلان)`, feed(`c-${cc}.xml`, `قطاف — وظائف ${name}`, `أحدث إعلانات ${name}.`, list)]);
+}
+const li = rows.map(([f, n]) => `<li><a href="${f}">${esc(n)}</a> <code>${BASE}/feeds/${f}</code></li>`).join('\n');
+writeFileSync(join(ROOT, 'feeds', 'index.html'), `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خلاصات RSS للوظائف — قطاف</title><meta name="description" content="اشترك في خلاصة RSS لوظائف دولة أو للوظائف عن بُعد، وتصلك الجديدة في أي قارئ أخبار.">
+<link rel="alternate" type="application/rss+xml" title="قطاف — أحدث الوظائف" href="all.xml">
+<style>body{font:16px/1.7 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;color:#1a1d21;background:#fff}code{display:block;direction:ltr;text-align:left;font-size:12px;color:#5b6470;word-break:break-all}li{margin:0 0 12px}a{color:#0b6b4d}@media(prefers-color-scheme:dark){body{background:#0e1512;color:#f2efe6}code{color:#b4bdb7}a{color:#6fd1a0}}</style></head><body>
+<h1>خلاصات RSS للوظائف</h1>
+<p>انسخ رابط الخلاصة وأضفه في أي قارئ RSS، فتصلك الوظائف الجديدة بدون ما تفتح الموقع. تتجدد الخلاصات مع تحديث البيانات اليومي، وكل خلاصة فيها أحدث ${MAX_ITEMS} إعلاناً. الضغط على أي إعلان يفتحه في قطاف، وفيه رابط الإعلان الأصلي.</p>
+<p><a href="../">← العودة إلى قطاف</a> · آخر تحديث: ${built.toISOString().slice(0, 10)}</p>
+<ul>${li}</ul></body></html>
+`);
+console.log(`feeds: ${rows.length} (items per feed ≤ ${MAX_ITEMS})`);
