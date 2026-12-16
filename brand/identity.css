@@ -44,5 +44,4 @@ a{color:var(--accent)}
 .card-title,.card-title a{color:var(--id-ink)}
 footer.closing{border-top:1px solid var(--id-line);margin-top:28px;padding-top:18px;color:var(--ink-2)}
 footer.closing a{color:var(--id-ember-deep)}
-footer.closing a{color:#F2B98F}
 .badge{background:var(--id-ember-soft);color:var(--id-ember-deep);border-radius:999px}
