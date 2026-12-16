@@ -1309,6 +1309,17 @@ async function main() {
       console.error(`تعذّر تجهيز desc/ للالتزام: ${err.message}`);
     }
   }
+  // بناء خلاصات RSS من data.json وتجهيزها للالتزام في نفس الخطوة.
+  // (بدل تعديل refresh.yml نفسه، لأن رمز النشر ما عندوش صلاحية workflow.)
+  try {
+    await import('./build-feeds.mjs');
+    if (process.env.GITHUB_ACTIONS) {
+      execSync('git add -A -- feeds', { stdio: 'inherit', cwd: ROOT });
+    }
+  } catch (err) {
+    console.error(`تعذّر بناء الفيدز: ${err.message}`);
+  }
+
   console.error(`تم: ${jobs.length} إعلان من ${Object.keys(bySource).length} مصدراً`);
 
   const failed = status.filter((s) => !s.ok);
