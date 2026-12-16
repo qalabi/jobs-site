@@ -1,3 +1,4 @@
+/* الخطوط: IBM Plex Sans Arabic مستضافة مع الموقع */
 @font-face{font-family:'Figtree';src:url('fonts/figtree-latin-ext-eb617765.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family:'Figtree';src:url('fonts/figtree-latin-4acab5cd.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family:'Figtree';src:url('fonts/figtree-latin-ext-7b7f62ca.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
@@ -18,18 +19,29 @@
 @font-face{font-family:'IBM Plex Sans Arabic';src:url('fonts/ibm-plex-sans-arabic-arabic-9d7d8908.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
 @font-face{font-family:'IBM Plex Sans Arabic';src:url('fonts/ibm-plex-sans-arabic-latin-ext-eba725cd.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family:'IBM Plex Sans Arabic';src:url('fonts/ibm-plex-sans-arabic-latin-cc13efa9.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
-/* Wazaef — الهوية البصرية (حزمة الهوية ١، ١٥ ديسمبر ٢٠٢٦)
-   أزرق #1D3FC4 هو الأساس، والذهبي #F0A93B لمسة، والخلفية #F6F7FB.
-   الخطوط: Figtree للاتيني + IBM Plex Sans Arabic للعربي. */
+
+/* وظائف — الهوية البصرية: حبر داكن + جمري على ورق كريمي */
 :root{
-  --id-brand:#1D3FC4;--id-brand2:#1733A0;--id-gold:#F0A93B;--id-ink:#081020;--id-paper:#F6F7FB;--id-neutral:#9AACD9;
-  --ink:#081020;--ink-2:#4E5A75;--ink-3:#6B7690;
-  --canvas:#F6F7FB;--card:#FFFFFF;
-  --line:#DDE3F0;--line-2:#E7ECF6;
-  --accent:#1D3FC4;--accent-2:#1733A0;--soft:#E9EEFB;
-  --warm:#96620F;--warm-soft:#FDF2DE;
-  --display:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  --id-brand:#14161A;--id-brand2:#000;--id-ember:#D9662B;--id-ember-deep:#B94F1C;--id-ember-soft:#FBEDE4;
+  --id-ink:#14161A;--id-paper:#FCFAF4;--id-line:#E7E1D6;--id-muted:#5B6670;
+  --accent:#B94F1C;--accent-2:#8F3B12;--soft:#FBEDE4;
+  --ink:#14161A;--ink-2:#5B6670;--ink-3:#8A9199;--canvas:#FCFAF4;--card:#FFFFFF;
+  --line:#E7E1D6;--line-2:#EFEAE0;--warm:#8A4A18;--warm-soft:#FBEDE4;
 }
-.topbar .brand{font-family:'IBM Plex Sans Arabic','Figtree',system-ui,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em}
-.topbar .brand .brand-mark{width:26px;height:26px;flex:0 0 26px}
+body{background:var(--canvas);color:var(--ink)}
+h1,h2,h3,h4{letter-spacing:-.012em}
+a{color:var(--accent)}
+.topbar{border-bottom:2px solid var(--id-ember)}
+.topbar .brand{font-family:var(--display);font-weight:800;color:var(--id-ink)}
+.topbar .brand .brand-mark{width:30px;height:30px;flex:0 0 30px}
+.btn{border-radius:999px;background:var(--id-ink);color:#fff;border:1px solid var(--id-ink)}
+.btn:hover{background:var(--id-ember);border-color:var(--id-ember)}
+.chip{border-radius:999px}
 .btn.chip{font-weight:600}
+.chip[aria-current="true"],.chip.on,.chip.active{background:var(--id-ember);border-color:var(--id-ember);color:#fff}
+.card{background:#fff;border:1px solid var(--id-line);border-radius:14px;box-shadow:none}
+.card:hover{border-color:var(--id-ember)}
+.card-title,.card-title a{color:var(--id-ink)}
+footer.closing{background:var(--id-ink);color:#F7F3EA;border-radius:16px;padding:22px 24px;margin-top:28px}
+footer.closing a{color:#F2B98F}
+.badge{background:var(--id-ember-soft);color:var(--id-ember-deep);border-radius:999px}

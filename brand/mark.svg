@@ -1,6 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Wazaef — Wazaef"><title>Wazaef — Wazaef</title>
-<rect x="6" y="27" width="8" height="15" rx="4" fill="#7E96D8"/>
-<rect x="20" y="19" width="8" height="23" rx="4" fill="#4E6BD6"/>
-<rect x="34" y="6" width="8" height="36" rx="4" fill="#1D3FC4"/>
-<path d="M34 6h8v9a4 4 0 0 1-4 4 4 4 0 0 1-4-4Z" fill="#F0A93B"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="وظائف — Wazaef"><title>وظائف — Wazaef</title>
+<rect x="3" y="3" width="42" height="42" rx="12" fill="#14161A"/>
+<path d="M12 16.5l6.4 17 5.6-11.4 5.6 11.4L36 16.5" fill="none" stroke="#D9662B" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
