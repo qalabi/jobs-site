@@ -28,8 +28,8 @@
   --line:#DDE3F0;--line-2:#E7ECF6;
   --accent:#1D3FC4;--accent-2:#1733A0;--soft:#E9EEFB;
   --warm:#96620F;--warm-soft:#FDF2DE;
-  --display:'Figtree','IBM Plex Sans Arabic',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
 }
-.topbar .brand{font-family:'Figtree','IBM Plex Sans Arabic',system-ui,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.topbar .brand{font-family:'IBM Plex Sans Arabic','Figtree',system-ui,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em}
 .topbar .brand .brand-mark{width:26px;height:26px;flex:0 0 26px}
 .btn.chip{font-weight:600}
