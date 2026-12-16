@@ -34,8 +34,8 @@ a{color:var(--accent)}
 .topbar{border-bottom:2px solid var(--id-ember)}
 .topbar .brand{font-family:var(--display);font-weight:800;color:var(--id-ink)}
 .topbar .brand .brand-mark{width:30px;height:30px;flex:0 0 30px}
-.btn:not(.chip){border-radius:999px;background:var(--id-ink);color:#fff;border:1px solid var(--id-ink)}
-.btn:not(.chip):hover{background:var(--id-ember);border-color:var(--id-ember)}
+.btn.primary,.btn--primary,.primary{border-radius:999px;background:var(--id-ink);color:#fff;border:1px solid var(--id-ink)}
+.btn.primary:hover,.btn--primary:hover,.primary:hover{background:var(--id-ember);border-color:var(--id-ember)}
 .chip{border-radius:999px}
 .btn.chip{font-weight:600}
 .chip[aria-current="true"],.chip.on,.chip.active{background:var(--id-ember);border-color:var(--id-ember);color:#fff}
