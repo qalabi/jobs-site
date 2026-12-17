@@ -1388,6 +1388,8 @@ getJSON('idx.json?d=' + new Date().toISOString().slice(0, 10))
     if (!cc || cc === 'all') {
       /* من يفتح محفوظاتي لا ينتظر تنزيل ملف كل الإعلانات. */
       if (START_VIEW === 'saved') { startWith('all'); loadAll().catch(() => {}); return; }
+      /* مفتاح رجوع: ?nofirst=1 يرجّع السلوك القديم (انتظار data.json كامل). */
+      if (QS.get('nofirst') === '1') return loadAll().then(() => startWith('all'));
       /* أول رسم من first.json (أحدث ٣٠٠ إعلان، ~٦٥ ك.ب مضغوط)، والباقي في الخلفية. */
       return getJSON('first.json')
         .then((d) => {
