@@ -1388,7 +1388,14 @@ getJSON('idx.json?d=' + new Date().toISOString().slice(0, 10))
     if (!cc || cc === 'all') {
       /* من يفتح محفوظاتي لا ينتظر تنزيل ملف كل الإعلانات. */
       if (START_VIEW === 'saved') { startWith('all'); loadAll().catch(() => {}); return; }
-      return loadAll().then(() => startWith('all'));
+      /* أول رسم من first.json (أحدث ٥٠٠ إعلان، ~١٠٠ ك.ب مضغوط)، والباقي في الخلفية. */
+      return getJSON('first.json')
+        .then((d) => {
+          DATA.jobs = adopt({ jobs: d.jobs || [] }).jobs;
+          startWith('all');
+          loadRestInBackground();
+        })
+        .catch(() => loadAll().then(() => startWith('all')));
     }
     return getJSON(`c/${cc}.json`)
       .then((d) => {
