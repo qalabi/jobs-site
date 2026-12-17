@@ -31,6 +31,8 @@ h6{font-size:clamp(14.5px,0.3vw + 14px,17px) !important}
 .lead,.intro,.lede{font-size:clamp(15px,0.4vw + 14px,17px)}
 small,.note,.muted{font-size:13px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="قطاف — أحدث الوظائف" href="feeds/all.xml">
 </head>
 <body class="app">
 <main class="page">
@@ -299,6 +301,9 @@ small,.note,.muted{font-size:13px}
     chips.forEach(function(c){ wrap.appendChild(c); });
   }catch(e){}
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
 </body>
 </html>

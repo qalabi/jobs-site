@@ -854,6 +854,7 @@
 
     var bar = el('div', 'assist-cvbar');
     var langSel = el('select', 'assist-select');
+    langSel.setAttribute('aria-label', (document.documentElement.lang === 'en') ? 'CV language' : 'لغة السيرة الذاتية');
     var o1 = el('option', '', isEn() ? 'Arabic CV' : 'سيرة عربية'); o1.value = 'ar';
     var o2 = el('option', '', isEn() ? 'English CV' : 'سيرة إنجليزية'); o2.value = 'en';
     langSel.appendChild(o1); langSel.appendChild(o2);
