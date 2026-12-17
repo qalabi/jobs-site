@@ -1362,16 +1362,39 @@ function startWith(cc) {
 }
 
 let FULL = null;
+/* all.json مقسوم شرايح (a/0.json، a/1.json …). بنحمّل شريحة شريحة ونضيفها
+   للقايمة: أول شريحة بتوصل بسرعة والباقي بيكمل في الخلفية، والبحث بيوسّع
+   مع كل شريحة. كل شريحة فيها حقول الكارت كاملة، فمفيش إعلان ناقص حقل.
+   لو الشرايح مش موجودة أو حصل خطأ، بنرجع لـ all.json زي الأول. */
+function loadChunks() {
+  return getJSON('a/index.json').then((meta) => {
+    const V = meta.vcodes || [];
+    const n = meta.chunks || 0;
+    if (!n) throw new Error('no chunks');
+    const next = (i) => {
+      if (i >= n) return Promise.resolve();
+      return getJSON(`a/${i}.json`).then((part) => {
+        const add = (part.jobs || []).map((j) => { if (j.vc != null) j.v = V[j.vc]; return j; });
+        const last = i === n - 1;
+        DATA = adopt({ ...DATA, partial: !last, jobs: DATA.jobs.concat(add) });
+        if (state.view === 'jobs' || state.view === 'saved') { render(); switchView(state.view); }
+        return next(i + 1);
+      });
+    };
+    return next(0);
+  });
+}
+
 function loadAll() {
   if (!DATA || !DATA.partial) return Promise.resolve();
   if (!FULL) {
-    FULL = getJSON('all.json').then((d) => {
+    FULL = loadChunks().catch(() => getJSON('all.json').then((d) => {
       /* v اتشال من الملف واتحول لـvc (كود رقمي) — نرجّعه كائن زي الأول. */
       if (Array.isArray(d.vcodes)) { const V = d.vcodes; (d.jobs || []).forEach((j) => { if (j.vc != null) j.v = V[j.vc]; }); }
       d.partial = false;
       hydrate(d);
       if (state.view === 'jobs' || state.view === 'saved') { render(); switchView(state.view); }
-    }).catch((err) => { FULL = null; throw err; });
+    })).catch((err) => { FULL = null; throw err; });
   }
   return FULL;
 }

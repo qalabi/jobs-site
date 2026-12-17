@@ -111,6 +111,23 @@ export function buildIndex(ROOT = HERE) {
   });
   fs.writeFileSync(path.join(ROOT, 'all.json'), JSON.stringify({ ...data, stats: fixedStats, total: jobs.length, jobs: slim, vcodes, partial: false }));
 
+  /* a/<n>.json: all.json مقسوم شرايح متتابعة بنفس حقول الكارت كاملة.
+     الصفحة بتحمّل الأولى وتعرضها، وبعدها التانية وهكذا — فالبحث بيوسّع
+     تدريجياً والكارت كامل من أول لحظة (مفيش إعلان ناقص حقل). */
+  const CHUNK = 1500;
+  const ordered = [...slim].sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')));
+  const adir = path.join(ROOT, 'a');
+  fs.mkdirSync(adir, { recursive: true });
+  const nChunks = Math.max(1, Math.ceil(ordered.length / CHUNK));
+  for (let i = 0; i < nChunks; i++) {
+    fs.writeFileSync(path.join(adir, `${i}.json`), JSON.stringify({ i, jobs: ordered.slice(i * CHUNK, (i + 1) * CHUNK) }));
+  }
+  fs.writeFileSync(path.join(adir, 'index.json'), JSON.stringify({ generatedAt: data.generatedAt, size: CHUNK, chunks: nChunks, total: jobs.length, vcodes }));
+  for (const f of fs.readdirSync(adir)) {
+    const m = /^(\d+)\.json$/.exec(f);
+    if (m && Number(m[1]) >= nChunks) fs.unlinkSync(path.join(adir, f));
+  }
+
   const ddir = path.join(ROOT, 'd');
   fs.mkdirSync(ddir, { recursive: true });
   const shards = new Map();
