@@ -497,7 +497,7 @@ function renderChips(host, items, value, initial, onPick, which) {
     b.className = 'btn chip' + (item.key === value ? ' selected' : '');
     /* أعداد الفلاتر مخفية طول ما البيانات ناقصة — الرقم كان بيتحسب على الجزء المحمّل بس. */
     b.textContent = (DATA && DATA.partial) ? item.label : `${item.label} (${num(item.count)})`;
-    b.addEventListener('click', () => onPick(item.key));
+    b.addEventListener('click', () => { wantAll(); onPick(item.key); });
     host.appendChild(b);
   }
   if (hidden > 0 || open) {
@@ -1232,8 +1232,8 @@ function switchView(view) {
   if (view === 'saved') window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-el('q').addEventListener('input', (e) => { state.query = e.target.value; state.shown = PAGE; if (DATA && DATA.partial) loadAll().catch(() => {}); render(); });
-el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.shown = PAGE; render(); });
+el('q').addEventListener('input', (e) => { state.query = e.target.value; state.shown = PAGE; wantAll(); render(); });
+el('loc').addEventListener('input', (e) => { state.loc = e.target.value; state.shown = PAGE; wantAll(); render(); });
 el('country-q').addEventListener('input', renderPicker);
 el('more').addEventListener('click', () => { state.shown += PAGE; render(); });
 const exportBtn = el('export-csv');
@@ -1243,7 +1243,7 @@ el('reset').addEventListener('click', () => {
   el('q').value = ''; el('loc').value = '';
   render();
 });
-el('country-btn').addEventListener('click', () => { state.country = null; switchView('jobs'); render(); });
+el('country-btn').addEventListener('click', () => { state.country = null; wantAll(); switchView('jobs'); render(); });
 el('tab-jobs').addEventListener('click', () => switchView('jobs'));
 el('tab-saved').addEventListener('click', () => switchView('saved'));
 window.addEventListener('hashchange', () => { if (location.hash === '#saved') switchView('saved'); });
@@ -1398,6 +1398,11 @@ function loadAll() {
   }
   return FULL;
 }
+
+/* على شبكة موفّرة (3G/2G/Save-Data) بنعرض زر «حمّل كل الإعلانات» بدل ما نسحب
+   ميجابايتات من غير إذن. لكن أول ما الزائر يبحث أو يفلتر، هو قال إنه عايز
+   نتايج — ساعتها بنكمّل التحميل. التصفح العادي لوحده ما بينزّلش حاجة. */
+const wantAll = () => { if (DATA && DATA.partial) loadAll().catch(() => {}); };
 
 function showLoadAllBtn() {
   if (document.getElementById('loadAllBtn')) return;
