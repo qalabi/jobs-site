@@ -47,9 +47,28 @@ function jobCountry(job, idx) {
   return code;
 }
 
+/* نفس قاعدة التكرار اللي في app.js بالحرف (jobKey): الإعلان اللي ليه نفس
+   العنوان + الشركة + المكان بيتحسب إعلان واحد. من غير كده الصفحة كانت بتقول
+   10,673 قبل التحميل وبعدين 10,661 — رقمين مختلفين لنفس الحاجة. */
+const normKey = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const jobKey = (j) => `${normKey(j.t)}|${normKey(j.c)}|${normKey(j.loc)}`;
+function dedupeJobs(list) {
+  const seen = new Set();
+  const out = [];
+  for (const j of list) {
+    const key = jobKey(j);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(j);
+  }
+  return out;
+}
+
 export function buildIndex(ROOT = HERE) {
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data.json'), 'utf8'));
-  const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+  const rawJobs = Array.isArray(data.jobs) ? data.jobs : [];
+  const jobs = dedupeJobs(rawJobs);
+  if (jobs.length !== rawJobs.length) console.log(`اتشال ${rawJobs.length - jobs.length} إعلان مكرر قبل بناء الملفات`);
   const idx = ccIndex(data.country);
 
   const counts = {};
@@ -63,7 +82,8 @@ export function buildIndex(ROOT = HERE) {
     groups.get(cc).push(job);
   }
 
-  const meta = { ...data, counts, indexBuiltAt: data.generatedAt };
+  const fixedStats = { ...(data.stats || {}), total: jobs.length };
+  const meta = { ...data, stats: fixedStats, counts, indexBuiltAt: data.generatedAt, total: jobs.length };
   delete meta.jobs;
   fs.writeFileSync(path.join(ROOT, 'idx.json'), JSON.stringify(meta));
 
@@ -89,7 +109,7 @@ export function buildIndex(ROOT = HERE) {
     }
     return o;
   });
-  fs.writeFileSync(path.join(ROOT, 'all.json'), JSON.stringify({ ...data, jobs: slim, vcodes, partial: false }));
+  fs.writeFileSync(path.join(ROOT, 'all.json'), JSON.stringify({ ...data, stats: fixedStats, total: jobs.length, jobs: slim, vcodes, partial: false }));
 
   const ddir = path.join(ROOT, 'd');
   fs.mkdirSync(ddir, { recursive: true });
