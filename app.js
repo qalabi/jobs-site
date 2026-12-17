@@ -77,6 +77,7 @@ const I18N = {
     fact: (n, s) => `${n} إعلان من ${s} مصدراً مفتوحاً`, country_btn: (c) => `الدولة: ${c} · تغيير`,
     count_all: (c, n) => `الإعلانات في ${c}: ${n}`, count_part: (n, t, c) => `تطابق ${n} من ${t} إعلاناً في ${c}`,
     count_remote: (n) => `${n} إعلاناً عن بُعد من كل العالم`,
+    count_loading: (n, t) => `${n} إعلان ظاهر دلوقتي — بنجيب الباقي (${t} إجمالاً)` ,
     remote_line: (n) => `وظائف عن بُعد لا تُحسب داخل عدد الدولة: ${n} إعلاناً، متاحة من أي مكان.`,
     remote_line_btn: 'اعرضها',
     no_results: '<strong>لا نتائج</strong><p>لا يوجد إعلان يطابق هذه التصفية. جرّب كلمة أو موقعاً آخر، أو أعد ضبط التصفية.</p>',
@@ -163,6 +164,7 @@ const I18N = {
     fact: (n, s) => `${n} listings from ${s} open sources`, country_btn: (c) => `Country: ${c} · Change`,
     count_all: (c, n) => `Listings in ${c}: ${n}`, count_part: (n, t, c) => `${n} of ${t} listings match in ${c}`,
     count_remote: (n) => `${n} remote listings from anywhere`,
+    count_loading: (n, t) => `${n} listings shown now — loading the rest (${t} total)`,
     remote_line: (n) => `Remote listings are not counted in the country figure: ${n} of them, open from anywhere.`,
     remote_line_btn: 'Show them',
     no_results: '<strong>No results</strong><p>No listing matches these filters. Try another keyword or location, or reset the filters.</p>',
@@ -491,7 +493,8 @@ function renderChips(host, items, value, initial, onPick, which) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn chip' + (item.key === value ? ' selected' : '');
-    b.textContent = `${item.label} (${num(item.count)})`;
+    /* أعداد الفلاتر مخفية طول ما البيانات ناقصة — الرقم كان بيتحسب على الجزء المحمّل بس. */
+    b.textContent = (DATA && DATA.partial) ? item.label : `${item.label} (${num(item.count)})`;
     b.addEventListener('click', () => onPick(item.key));
     host.appendChild(b);
   }
@@ -1065,11 +1068,15 @@ function render() {
 
     renderElig(filtered(true));
     const all = filtered();
-    el('count').textContent = state.remote
-      ? tr('count_remote', num(all.length))
-      : (all.length === base.length
-        ? tr('count_all', countryName(state.country), num(all.length))
-        : tr('count_part', num(all.length), num(base.length), countryName(state.country)));
+    /* وطول ما الملف الكامل ما وصلش، الرقم المعروض هو اللي على الشاشة فعلًا + سطر صريح
+       إن الباقي بينزل. ممنوع نعرض إجمالي النتايج مش مغطّياهم. */
+    el('count').textContent = DATA.partial
+      ? tr('count_loading', num(all.length), num(DATA.stats.total))
+      : (state.remote
+        ? tr('count_remote', num(all.length))
+        : (all.length === base.length
+          ? tr('count_all', countryName(state.country), num(all.length))
+          : tr('count_part', num(all.length), num(base.length), countryName(state.country))));
     el('coverage-note').hidden = true;
 
     const list = el('list');
