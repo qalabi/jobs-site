@@ -199,7 +199,11 @@
     const b = mk('button', 'btn chip' + (on ? ' selected' : ''), label);
     b.type = 'button';
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.addEventListener('click', onClick);
+    b.addEventListener('click', () => {
+      /* فلتر = الزائر عايز نتايج: نكمّل تحميل باقي الإعلانات لو لسه ناقصة. */
+      const J = window.JOBS; if (J && J.wantAll) { try { J.wantAll(); } catch (e) { /* مش مشكلة */ } }
+      onClick();
+    });
     host.appendChild(b);
   }
 

@@ -1056,7 +1056,7 @@ function renderElig(pool) {
     b.className = 'btn chip' + (state.elig === key ? ' selected' : '');
     b.setAttribute('aria-pressed', state.elig === key ? 'true' : 'false');
     b.textContent = `${label} (${num(count)})`;
-    b.addEventListener('click', () => { state.elig = key; state.shown = PAGE; render(); });
+    b.addEventListener('click', () => { wantAll(); state.elig = key; state.shown = PAGE; render(); });
     host.appendChild(b);
   }
 }
@@ -1081,7 +1081,7 @@ function render() {
       b.className = 'btn chip' + (state.match ? ' selected' : '');
       b.textContent = tr('match_filter', num(n));
       b.setAttribute('aria-pressed', state.match ? 'true' : 'false');
-      b.addEventListener('click', () => { state.match = !state.match; state.shown = PAGE; render(); });
+      b.addEventListener('click', () => { wantAll(); state.match = !state.match; state.shown = PAGE; render(); });
       host.appendChild(b);
     }
   }
@@ -1480,5 +1480,5 @@ getJSON('idx.json?d=' + new Date().toISOString().slice(0, 10))
   });
 
 /* تكشف الواجهة ما يحتاجه ملف الحساب، دون تغيير أي سلوك قائم. */
-window.JOBS = { get DATA() { return DATA; }, jobKey, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, filtered, specLabel, CT, companyVerified, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
+window.JOBS = { wantAll, get DATA() { return DATA; }, jobKey, state, render, switchView, jobCard, placeText, isSaved, toggleSaved, numNode, cleanSnip, titleOf, hasWord, levelOf, isDollar, isVisa, jobCountry, remoteCount, salState, isFresh, dedupeJobs, filtered, specLabel, CT, companyVerified, isAts: (job) => !!(job.v && job.v.kind === 'ats'),
   countryName, fmtDate, specLabel, get LANG() { return LANG; }, tr, suspicion, isFeed, badgeOk, badgeHost, hostOf };
