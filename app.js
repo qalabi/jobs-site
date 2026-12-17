@@ -78,6 +78,7 @@ const I18N = {
     count_all: (c, n) => `الإعلانات في ${c}: ${n}`, count_part: (n, t, c) => `تطابق ${n} من ${t} إعلاناً في ${c}`,
     count_remote: (n) => `${n} إعلاناً عن بُعد من كل العالم`,
     count_loading: (n, t) => `${n} إعلان ظاهر دلوقتي — بنجيب الباقي (${t} إجمالاً)` ,
+    show_reqs: 'المتطلبات — اعرضها',
     remote_line: (n) => `وظائف عن بُعد لا تُحسب داخل عدد الدولة: ${n} إعلاناً، متاحة من أي مكان.`,
     remote_line_btn: 'اعرضها',
     no_results: '<strong>لا نتائج</strong><p>لا يوجد إعلان يطابق هذه التصفية. جرّب كلمة أو موقعاً آخر، أو أعد ضبط التصفية.</p>',
@@ -165,6 +166,7 @@ const I18N = {
     count_all: (c, n) => `Listings in ${c}: ${n}`, count_part: (n, t, c) => `${n} of ${t} listings match in ${c}`,
     count_remote: (n) => `${n} remote listings from anywhere`,
     count_loading: (n, t) => `${n} listings shown now — loading the rest (${t} total)`,
+    show_reqs: 'Requirements — show',
     remote_line: (n) => `Remote listings are not counted in the country figure: ${n} of them, open from anywhere.`,
     remote_line_btn: 'Show them',
     no_results: '<strong>No results</strong><p>No listing matches these filters. Try another keyword or location, or reset the filters.</p>',
@@ -759,6 +761,14 @@ function clampBlock(card, block, isLong, anchor) {
   card.insertBefore(btn, anchor || null);
 }
 
+/* المتطلبات مش في all.json (27% من حجم البيانات) — بتتحمّل من شارد صغير عند الطلب. */
+const REQ_SHARDS = new Map();
+function loadReqs(job){
+  const kk = String(job.k || '').slice(0, 2) || '__';
+  if (!REQ_SHARDS.has(kk)) REQ_SHARDS.set(kk, getJSON(`d/${kk}.json`).catch(() => ({})));
+  return REQ_SHARDS.get(kk).then((m) => { job.reqs = m[job.k] || m[job.url] || []; return job.reqs; });
+}
+
 function jobCard(job, options = {}) {
   const date = fmtDate(job.posted);
   const saved = isSaved(job);
@@ -882,7 +892,22 @@ function jobCard(job, options = {}) {
   card.appendChild(dl);
 
   let clampTarget = null;
-  if (job.reqs && job.reqs.length) {
+  if (job.reqs === undefined) {
+    const box = document.createElement('div');
+    box.className = 'reqs';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ghost chip';
+    b.textContent = tr('show_reqs');
+    b.addEventListener('click', () => {
+      b.disabled = true; b.textContent = tr('loading');
+      loadReqs(job)
+        .then(() => { const fresh = jobCard(job, options); card.replaceWith(fresh); })
+        .catch(() => { b.disabled = false; b.textContent = tr('show_reqs'); });
+    });
+    box.appendChild(b);
+    card.appendChild(box);
+  } else if (job.reqs && job.reqs.length) {
     const reqs = document.createElement('div');
     reqs.className = 'reqs';
     const label = document.createElement('span');
@@ -1340,7 +1365,9 @@ let FULL = null;
 function loadAll() {
   if (!DATA || !DATA.partial) return Promise.resolve();
   if (!FULL) {
-    FULL = getJSON('data.json').then((d) => {
+    FULL = getJSON('all.json').then((d) => {
+      /* v اتشال من الملف واتحول لـvc (كود رقمي) — نرجّعه كائن زي الأول. */
+      if (Array.isArray(d.vcodes)) { const V = d.vcodes; (d.jobs || []).forEach((j) => { if (j.vc != null) j.v = V[j.vc]; }); }
       d.partial = false;
       hydrate(d);
       if (state.view === 'jobs' || state.view === 'saved') { render(); switchView(state.view); }

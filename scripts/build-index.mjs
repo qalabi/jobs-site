@@ -73,6 +73,34 @@ export function buildIndex(ROOT = HERE) {
     fs.writeFileSync(path.join(dir, `${cc}.json`), JSON.stringify({ generatedAt: data.generatedAt, cc, jobs: list }));
   }
 
+  /* all.json: كل الإعلانات بحقول الكارت + url، من غير reqs (27% من حجم data.json)
+     ومن غير تكرار كائن v (15 قيمة مختلفة بس لكل 10,673 إعلان → كود رقمي).
+     المتطلبات بتتحمّل عند الطلب من d/<أول حرفين من المفتاح>.json */
+  const vcodes = [];
+  const vmap = new Map();
+  const slim = jobs.map((j) => {
+    const o = { ...j };
+    delete o.reqs;
+    if (o.v) {
+      const key = JSON.stringify(o.v);
+      if (!vmap.has(key)) { vmap.set(key, vcodes.length); vcodes.push(o.v); }
+      o.vc = vmap.get(key);
+      delete o.v;
+    }
+    return o;
+  });
+  fs.writeFileSync(path.join(ROOT, 'all.json'), JSON.stringify({ ...data, jobs: slim, vcodes, partial: false }));
+
+  const ddir = path.join(ROOT, 'd');
+  fs.mkdirSync(ddir, { recursive: true });
+  const shards = new Map();
+  for (const j of jobs) {
+    const kk = String(j.k || '').slice(0, 2) || '__';
+    if (!shards.has(kk)) shards.set(kk, {});
+    if (j.reqs && j.reqs.length) shards.get(kk)[j.k || j.url] = j.reqs;
+  }
+  for (const [kk, m] of shards) fs.writeFileSync(path.join(ddir, `${kk}.json`), JSON.stringify(m));
+
   /* first.json: أحدث ٣٠٠ إعلان بس، بنفس حقول data.json كاملة، عشان الشاشة الأولى
      تعرض وظائف حقيقية في أقل من ثانية على شبكة موبايل. الباقي بينزل في الخلفية. */
   const byDate = [...jobs].sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')));
