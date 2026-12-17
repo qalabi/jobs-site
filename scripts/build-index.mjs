@@ -73,10 +73,10 @@ export function buildIndex(ROOT = HERE) {
     fs.writeFileSync(path.join(dir, `${cc}.json`), JSON.stringify({ generatedAt: data.generatedAt, cc, jobs: list }));
   }
 
-  /* first.json: أحدث ٥٠٠ إعلان بس، بنفس حقول data.json كاملة، عشان الشاشة الأولى
+  /* first.json: أحدث ٣٠٠ إعلان بس، بنفس حقول data.json كاملة، عشان الشاشة الأولى
      تعرض وظائف حقيقية في أقل من ثانية على شبكة موبايل. الباقي بينزل في الخلفية. */
   const byDate = [...jobs].sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')));
-  const first = byDate.slice(0, 500);
+  const first = byDate.slice(0, 300);
   fs.writeFileSync(path.join(ROOT, 'first.json'), JSON.stringify({ generatedAt: data.generatedAt, partial: true, first: first.length, total: jobs.length, jobs: first }));
 
   /* ملفات دول مالهاش إعلانات النهاردة تتشال، عشان مافيش ملفات قديمة معلّقة. */
