@@ -372,7 +372,7 @@ details.why p{margin:6px 0 0;line-height:1.65}
 
 /* ---------- اتجاه التطبيق: كثافة أعلى، شريط مؤشرات، عمود تصفية ---------- */
 body.app .page{max-width:1200px}
-body.app .topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);margin:0 0 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+body.app .topbar{position:sticky;top:0;z-index:40;background:rgba(252,250,244,.94);backdrop-filter:blur(8px);margin:0 0 16px;padding:10px 0;border-bottom:1px solid var(--line)}
 body.app .head h1{font-size:clamp(20px,2.6vw,27px);line-height:1.35;letter-spacing:-.4px;margin:0 0 8px;max-width:46ch}
 body.app .fact{margin:0 0 10px}
 .head-more{margin:0 0 4px}
