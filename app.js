@@ -67,7 +67,7 @@ const I18N = {
     export_empty: 'مفيش نتائج تتنزّل',
     loading: 'بنجيب الإعلانات…',
     source: (s) => `المصدر: ${s}`, posted: (d) => `نُشر ${d}`,
-    remove: 'إزالة', saved_on: 'محفوظ', save: 'احفظ',
+    remove: 'إزالة', saved_on: 'محفوظ', save: 'احفظ', mark_applied: 'قدّمت عليه', applied_on: 'قدّمت ✓', applied_chip: (d) => `قدّمت في ${d}`, aria_applied: (t) => `علّم إنك قدّمت على «${t}»`, aria_unapplied: (t) => `شيل علامة التقديم من «${t}»`,
     aria_remove: (t) => `إزالة «${t}» من محفوظاتي`, aria_save: (t) => `احفظ «${t}» في محفوظاتي`,
     open_job: 'افتح الإعلان',
     empty_saved: '<strong>محفوظاتي فاضية</strong><p>اضغط «احفظ» على أي إعلان ويرجع لك هنا. المحفوظات تُخزَّن في هذا المتصفح على هذا الجهاز، فلا تحتاج حساباً ولا تسجيل دخول.</p>',
@@ -155,7 +155,7 @@ const I18N = {
     export_empty: 'Nothing to download',
     loading: 'Fetching listings…',
     source: (s) => `Source: ${s}`, posted: (d) => `Posted ${d}`,
-    remove: 'Remove', saved_on: 'Saved', save: 'Save',
+    remove: 'Remove', saved_on: 'Saved', save: 'Save', mark_applied: 'I applied', applied_on: 'Applied ✓', applied_chip: (d) => `Applied ${d}`, aria_applied: (t) => `Mark that you applied to "${t}"`, aria_unapplied: (t) => `Remove the applied mark from "${t}"`,
     aria_remove: (t) => `Remove "${t}" from saved`, aria_save: (t) => `Save "${t}"`,
     open_job: 'Open listing',
     empty_saved: '<strong>Nothing saved yet</strong><p>Tap "Save" on any listing and it shows up here. Saved jobs are stored in this browser on this device, so you need no account or sign-in.</p>',
@@ -292,6 +292,27 @@ function persistSaved() {
 
 const savedKey = (j) => j.key || jobKey(j);
 const isSaved = (job) => { const k = jobKey(job); return SAVED.some((j) => savedKey(j) === k); };
+
+/* متابعة التقديم: الإعلان اللي قدّمت عليه بيتحفظ في «محفوظاتي» بتاريخ التقديم،
+   فتقدر ترجع تعرف قدّمت على إيه وامتى. كله في هذا المتصفح، من غير حساب. */
+const APPLIED_KEY = 'jobs:applied:v1';
+function loadApplied(){ try { const raw = localStorage.getItem(APPLIED_KEY); const a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch { return []; } }
+let APPLIED = loadApplied();
+function persistApplied(){ try { localStorage.setItem(APPLIED_KEY, JSON.stringify(APPLIED)); } catch {} }
+const appliedAt = (job) => { const k = jobKey(job); const hit = APPLIED.find((j) => (j.key || jobKey(j)) === k); return hit ? hit.appliedAt : null; };
+const isApplied = (job) => !!appliedAt(job);
+function toggleApplied(job){
+  const k = jobKey(job);
+  const i = APPLIED.findIndex((j) => (j.key || jobKey(j)) === k);
+  if (i >= 0) APPLIED.splice(i, 1);
+  else {
+    APPLIED.unshift({ key: k, appliedAt: new Date().toISOString() });
+    if (!isSaved(job)) { SAVED.unshift({ ...job, key: k, savedAt: new Date().toISOString() }); persistSaved(); renderSavedCount(); }
+  }
+  persistApplied();
+  render();
+  try { if (document.getElementById('list')) renderSaved(); } catch (e) {}
+}
 
 /* المحفوظات القديمة بلا مفتاح: نعطيها مفتاحاً، ونحدّث نسخة الإعلان من القائمة الحالية (رابط التقديم الجديد)
    إن وُجدت. ما لم نجده اليوم يبقى كما هو بنسخته المحفوظة: غيابه من التحديث لا يعني أنه أُغلق. */
@@ -831,6 +852,13 @@ function jobCard(job, options = {}) {
     fr.textContent = tr('fresh_mark');
     marks.appendChild(fr);
   }
+  if (isApplied(job)) {
+    const apMark = document.createElement('span');
+    apMark.className = 'mark applied';
+    const at = appliedAt(job);
+    apMark.textContent = at ? tr('applied_chip', fmtDate(at)) : tr('applied_on');
+    marks.appendChild(apMark);
+  }
   const sus = suspicion(job);
   if (sus.length) {
     const f = document.createElement('span');
@@ -978,6 +1006,19 @@ function jobCard(job, options = {}) {
     save.addEventListener('click', () => toggleSaved(job));
     actions.appendChild(save);
   }
+
+  /* زر «قدّمت» + تاريخ التقديم — متابعة التقديم زي «My Jobs» عند المواقع الكبيرة */
+  const done = isApplied(job);
+  const ap = document.createElement('button');
+  ap.type = 'button';
+  ap.className = 'btn save' + (done ? ' on' : '');
+  ap.setAttribute('aria-pressed', done ? 'true' : 'false');
+  ap.innerHTML = done
+    ? `<span class="ico" aria-hidden="true">✓</span> ${tr('applied_on')}`
+    : `<span class="ico" aria-hidden="true">✓</span> ${tr('mark_applied')}`;
+  ap.setAttribute('aria-label', done ? tr('aria_unapplied', job.t) : tr('aria_applied', job.t));
+  ap.addEventListener('click', () => toggleApplied(job));
+  actions.appendChild(ap);
 
   const aff = (window.MONETIZE_API && window.MONETIZE_API.affiliateFor) ? window.MONETIZE_API.affiliateFor(job) : null;
   if (aff) {
