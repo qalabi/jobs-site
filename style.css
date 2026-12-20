@@ -460,7 +460,8 @@ body.app .fact{margin:0 0 10px}
 .assist{display:none;min-width:0}
 .assist.open{display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:sticky;top:76px;max-height:calc(100vh - 96px)}
 @media(min-width:1024px){
-  .shell.assist-open{grid-template-columns:330px 264px minmax(0,1fr)}
+  .shell.assist-open{grid-template-columns:290px 264px minmax(0,1fr)}
+  @media(min-width:1400px){ .shell.assist-open{grid-template-columns:330px 264px minmax(0,1fr)} }
   /* اللوحة في العمود الأول، الفلاتر في التاني، والنتايج تاخد الباقي كله —
      من غير كده النتايج كانت بتقع في عمود 264px والعمود التالت يفضل فاضي. */
   .shell.assist-open > .assist{grid-column:1}

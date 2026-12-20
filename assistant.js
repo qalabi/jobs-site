@@ -1049,7 +1049,7 @@
     var OPEN_KEY = 'jobs:assist:open';
     var pref = null;
     try { pref = localStorage.getItem(OPEN_KEY); } catch (e) {}
-    if (window.innerWidth >= 1200 && pref !== '0') setOpen(true);
+    if (pref === '1') setOpen(true);   /* مفتوحش اللوحة لوحدها: بتاخد 330px من النتايج على الشاشات الكبيرة */
     var lb = document.getElementById('lang-btn');
     if (lb) lb.addEventListener('click', function () { setTimeout(rebuildStrings, 0); });
   }
