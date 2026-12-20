@@ -461,7 +461,13 @@ body.app .fact{margin:0 0 10px}
 .assist.open{display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:sticky;top:76px;max-height:calc(100vh - 96px)}
 @media(min-width:1024px){
   .shell.assist-open{grid-template-columns:330px 264px minmax(0,1fr)}
+  /* اللوحة في العمود الأول، الفلاتر في التاني، والنتايج تاخد الباقي كله —
+     من غير كده النتايج كانت بتقع في عمود 264px والعمود التالت يفضل فاضي. */
+  .shell.assist-open > .assist{grid-column:1}
+  .shell.assist-open > .rail{grid-column:2}
+  .shell.assist-open > :not(.assist):not(.rail){grid-column:3;min-width:0}
 }
+@media(min-width:1024px){ .assist.open{top:88px;max-height:calc(100vh - 112px)} }
 .assist-head{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
 .assist-title{display:inline-flex;align-items:center;gap:8px;font-size:14.5px}
 .assist-dot{width:9px;height:9px;border-radius:999px;background:var(--accent);flex:0 0 9px}

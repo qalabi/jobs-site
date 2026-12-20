@@ -482,7 +482,14 @@ function jobCountry(job) {
 }
 const isRemote = (job) => !!job.r;
 const inCountry = (job) => state.country === 'all' || (!job.r && jobCountry(job) === state.country);
-const scoped = () => (state.remote ? DATA.jobs.filter(isRemote) : DATA.jobs.filter(inCountry));
+/* إعلان داخلي (وظيفة للعاملين الحاليين) مش المفروض يظهر في أجندة عامة */
+const INTERNAL_RE = /(^|[\s\-–—])(internal|employees only|staff only|internal only|internal posting)([\s\-–—]|$)/i;
+function isInternalPosting(job) {
+  const c = String(job.c || ''), t = String(job.t || '');
+  if (/internal only|employees only|internal posting|staff only/i.test(t)) return true;
+  return /[\-–—]\s*internal\s*$/i.test(c) || INTERNAL_RE.test(c);
+}
+const scoped = () => (state.remote ? DATA.jobs.filter(isRemote) : DATA.jobs.filter(inCountry)).filter((j) => !isInternalPosting(j));
 const remoteCount = () => DATA.jobs.reduce((n, j) => n + (j.r ? 1 : 0), 0);
 
 const specChips = (list) => {
@@ -580,6 +587,48 @@ function isDollar(job) {
 const eligOf = (job) => window.VISA.visaOf(job);
 function isVisa(job) { return eligOf(job).status === 'sponsored'; }
 
+/* لغة الإعلان: نصوص هولندية/ألمانية وسط واجهة عربية بتبان مكسورة،
+   فبنعلّم لغة كل إعلان، وبنحط العربي والإنجليزي الأول. */
+const LANG_WORDS = {
+  nl: ['het','een','van','voor','met','zijn','wordt','wij','je','niet','aan','ook','bij','als','deze','onze','heeft','worden','tussen','naar'],
+  de: ['und','der','die','das','mit','für','sich','werden','wir','nicht','auch','bei','eine','einen','ist','sind','als','auf','dem','des'],
+  fr: ['les','des','pour','avec','vous','nous','est','une','dans','sur','plus','être','qui','que','pas','aux','votre','notre'],
+  es: ['los','las','para','con','una','por','del','como','más','este','esta','sus','que','en','nuestro'],
+  pt: ['os','as','para','com','uma','por','do','da','como','mais','este','esta','não','você','nosso'],
+  it: ['gli','della','delle','per','con','una','che','non','sono','come','questo','questa','nostro'],
+  pl: ['jest','się','oraz','dla','które','nie','na','do','będzie','pracę','firmą'],
+  sv: ['och','att','för','med','som','är','det','vi','du','inte','på','har','tjänsten'],
+  tr: ['ve','bir','için','ile','olarak','bu','da','de','gibi','daha','çok','ilan']
+};
+const LANG_NAME = {
+  ar: ['عربي','Arabic'], en: ['إنجليزي','English'], nl: ['هولندي','Dutch'], de: ['ألماني','German'],
+  fr: ['فرنسي','French'], es: ['إسباني','Spanish'], pt: ['برتغالي','Portuguese'], it: ['إيطالي','Italian'],
+  pl: ['بولندي','Polish'], sv: ['سويدي','Swedish'], tr: ['تركي','Turkish']
+};
+function jobLang(job) {
+  if (job._lang) return job._lang;
+  const text = String(job.t || '') + ' ' + String(job.snip || '');
+  let lang = 'en';
+  if (/[\u0600-\u06FF]/.test(text)) lang = 'ar';
+  else if (/[\u0400-\u04FF]/.test(text)) lang = 'ru';
+  else {
+    const words = text.toLowerCase().split(/[^a-zà-ÿąćęłńóśźżğışçöü]+/i).filter(Boolean);
+    if (words.length >= 8) {
+      let best = 'en', score = 0;
+      for (const [lg, list] of Object.entries(LANG_WORDS)) {
+        let sc = 0;
+        for (const w of words) if (list.includes(w)) sc++;
+        if (sc > score) { score = sc; best = lg; }
+      }
+      if (score >= 4) lang = best;
+    }
+  }
+  job._lang = lang;
+  return lang;
+}
+const langName = (lg) => { const n = LANG_NAME[lg]; return n ? n[LANG === 'en' ? 1 : 0] : lg.toUpperCase(); };
+const langRank = (job) => { const l = jobLang(job); return l === 'ar' ? 0 : l === 'en' ? 1 : 2; };
+
 function filtered(skipElig) {
   const q = state.query.trim().toLowerCase();
   const l = state.loc.trim().toLowerCase();
@@ -599,7 +648,7 @@ function filtered(skipElig) {
     if (l && !`${job.loc} ${placeText(job)}`.toLowerCase().includes(l)) return false;
     if (!q) return true;
     return `${job.t} ${job.c} ${job.specAr}`.toLowerCase().includes(q);
-  });
+  }).sort((a, b) => langRank(a) - langRank(b));   /* العربي والإنجليزي الأول — الفرز مستقر فترتيب كل مجموعة زي ما هو */
 }
 
 /* ---------------------------------------------------------- اختيار الدولة */
@@ -851,6 +900,12 @@ function jobCard(job, options = {}) {
     fr.className = 'mark fresh';
     fr.textContent = tr('fresh_mark');
     marks.appendChild(fr);
+  }
+  if (jobLang(job) !== 'ar') {
+    const lg = document.createElement('span');
+    lg.className = 'mark lang';
+    lg.textContent = langName(jobLang(job));
+    marks.appendChild(lg);
   }
   if (isApplied(job)) {
     const apMark = document.createElement('span');
