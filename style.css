@@ -674,3 +674,6 @@ body.workers-mode #sec-dollar,body.workers-mode #sec-visa{display:none!important
 .prov-card{background:var(--card)}
 .prov-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:6px 0 4px}
 .prov-photos img{width:100%;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+
+/* شاشة الحساب: تخفي هيرو الصفحة وقسم «إيه اللي بيميّز» عشان المحتوى يبدأ من فوق */
+body.acct-view #hero, body.acct-view #why{display:none}

@@ -1308,6 +1308,7 @@ function renderSources() {
 
 function switchView(view) {
   state.view = view;
+  document.body.classList.toggle('acct-view', view === 'account');
   const picking = view === 'jobs' && state.country === null;
   el('view-picker').hidden = !picking;
   el('view-jobs').hidden = view !== 'jobs' || picking;
