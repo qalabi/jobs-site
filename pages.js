@@ -12,7 +12,7 @@ const tr = (k, ...a) => {
 
 const T = {
   ar: {
-    brand: 'Wazaef',
+    brand: 'Qataf',
     back: 'رجوع للوظائف',
     foot: 'الطلب بيتبعت من الصفحة على طول، ومفيش دفع على الموقع.',
     price_label: 'السعر',
@@ -76,7 +76,7 @@ const T = {
     prm_job: 'الإعلان'
   },
   en: {
-    brand: 'Wazaef',
+    brand: 'Qataf',
     back: 'Back to jobs',
     foot: 'The page sends your request for you, and there is no payment on this site.',
     price_label: 'Price',
