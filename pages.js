@@ -12,7 +12,7 @@ const tr = (k, ...a) => {
 
 const T = {
   ar: {
-    brand: 'Qataf',
+    brand: 'قطاف',
     back: 'رجوع للوظائف',
     foot: 'الطلب بيتبعت من الصفحة على طول، ومفيش دفع على الموقع.',
     price_label: 'السعر',
