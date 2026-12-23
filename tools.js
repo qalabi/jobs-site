@@ -4,6 +4,12 @@
 const LANG_KEY = 'jobs:lang:v1';
 let LANG = 'ar';
 try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') LANG = v; } catch { /* التخزين غير متاح */ }
+/* ?lang=en|ar في الرابط يغلب المحفوظ: اللينك الإنجليزي يفتح إنجليزي لأي زائر جديد. */
+try {
+  const _q = new URLSearchParams(location.search).get('lang');
+  if (_q === 'en' || _q === 'ar') { LANG = _q; try { localStorage.setItem(LANG_KEY, _q); } catch (e) {} }
+} catch (e) {}
+
 const tr = (k, ...a) => { const v = (T[LANG] || T.ar)[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); };
 const el = (id) => document.getElementById(id);
 const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };

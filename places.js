@@ -5,6 +5,12 @@
   const SAVED_KEY = 'jobs:saved:v1';
   let LANG = 'ar';
   try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') LANG = v; } catch { /* noop */ }
+/* ?lang=en|ar في الرابط يغلب المحفوظ: اللينك الإنجليزي يفتح إنجليزي لأي زائر جديد. */
+try {
+  const _q = new URLSearchParams(location.search).get('lang');
+  if (_q === 'en' || _q === 'ar') { LANG = _q; try { localStorage.setItem(LANG_KEY, _q); } catch (e) {} }
+} catch (e) {}
+
 
   const SPEC_EN = {
   'هندسة البرمجيات': 'Software engineering', 'تخصصات أخرى': 'Other fields', 'المبيعات وتطوير الأعمال': 'Sales and business development',

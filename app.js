@@ -202,6 +202,12 @@ const SOURCE_DETAIL_EN = {
 
 let LANG = 'ar';
 try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') LANG = v; } catch { /* التخزين غير متاح */ }
+/* ?lang=en|ar في الرابط يغلب المحفوظ: اللينك الإنجليزي يفتح إنجليزي لأي زائر جديد. */
+try {
+  const _q = new URLSearchParams(location.search).get('lang');
+  if (_q === 'en' || _q === 'ar') { LANG = _q; try { localStorage.setItem(LANG_KEY, _q); } catch (e) {} }
+} catch (e) {}
+
 const tr = (key, ...args) => {
   const v = (I18N[LANG] || I18N.ar)[key];
   return typeof v === 'function' ? v(...args) : v;
