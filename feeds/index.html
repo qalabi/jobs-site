@@ -2,9 +2,9 @@
 <title>خلاصات RSS للوظائف — Wazaef</title><meta name="description" content="اشترك في خلاصة RSS لوظائف دولة أو للوظائف عن بُعد، وتصلك الجديدة في أي قارئ أخبار.">
 <link rel="alternate" type="application/rss+xml" title="Wazaef — أحدث الوظائف" href="all.xml">
 <style>body{font:16px/1.7 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;color:#1a1d21;background:#fff}code{display:block;direction:ltr;text-align:left;font-size:12px;color:#5b6470;word-break:break-all}li{margin:0 0 12px}a{color:#0b6b4d}@media(prefers-color-scheme:dark){body{background:#0e1512;color:#f2efe6}code{color:#b4bdb7}a{color:#6fd1a0}}</style></head><body>
-<h1>خلاصات RSS للوظائف</h1>
-<p>انسخ رابط الخلاصة وأضفه في أي قارئ RSS، فتصلك الوظائف الجديدة بدون ما تفتح الموقع. تتجدد الخلاصات مع تحديث البيانات اليومي، وكل خلاصة فيها أحدث 30 إعلاناً. الضغط على أي إعلان يفتحه في Wazaef، وفيه رابط الإعلان الأصلي.</p>
-<p><a href="../">← العودة إلى Wazaef</a> · آخر تحديث: 2026-12-23</p>
+<h1 id="fh1">خلاصات RSS للوظائف</h1>
+<p id="fintro">انسخ رابط الخلاصة وأضفه في أي قارئ RSS، فتصلك الوظائف الجديدة بدون ما تفتح الموقع. تتجدد الخلاصات مع تحديث البيانات اليومي، وكل خلاصة فيها أحدث 30 إعلاناً. الضغط على أي إعلان يفتحه في Wazaef، وفيه رابط الإعلان الأصلي.</p>
+<p id="fmeta"><a href="../" id="fback">← العودة إلى Wazaef</a> · آخر تحديث: 2026-12-23</p>
 <ul><li><a href="all.xml">كل الوظائف (الأحدث)</a> <code>https://qalabi.github.io/jobs-site/feeds/all.xml</code></li>
 <li><a href="remote.xml">وظائف عن بُعد</a> <code>https://qalabi.github.io/jobs-site/feeds/remote.xml</code></li>
 <li><a href="c-US.xml">الولايات المتحدة (3155 إعلان)</a> <code>https://qalabi.github.io/jobs-site/feeds/c-US.xml</code></li>
@@ -105,4 +105,56 @@
 <li><a href="c-ME.xml">الجبل الأسود (35 إعلان)</a> <code>https://qalabi.github.io/jobs-site/feeds/c-ME.xml</code></li>
 <li><a href="c-RU.xml">روسيا (35 إعلان)</a> <code>https://qalabi.github.io/jobs-site/feeds/c-RU.xml</code></li>
 <li><a href="c-PS.xml">فلسطين (35 إعلان)</a> <code>https://qalabi.github.io/jobs-site/feeds/c-PS.xml</code></li>
-<li><a href="c-UG.xml">أوغندا (30 إعلان)</a> <code>https://qalabi.github.io/jobs-site/feeds/c-UG.xml</code></li></ul></body></html>
+<li><a href="c-UG.xml">أوغندا (30 إعلان)</a> <code>https://qalabi.github.io/jobs-site/feeds/c-UG.xml</code></li></ul><script>
+(function () {
+  var LANGKEY = 'jobs:lang:v1';
+  var LANG = (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (q === 'en' || q === 'ar') { try { localStorage.setItem(LANGKEY, q); } catch (e) {} return q; }
+    try { var v = localStorage.getItem(LANGKEY); if (v === 'en' || v === 'ar') return v; } catch (e) {}
+    return 'ar';
+  })();
+  function T(a, b) { return LANG === 'en' ? b : a; }
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+  function applyFeedsLang() {
+    var en = LANG === 'en';
+    document.documentElement.lang = en ? 'en' : 'ar';
+    document.documentElement.dir = en ? 'ltr' : 'rtl';
+    document.title = T('خلاصات RSS للوظائف', 'Job RSS feeds');
+    var h1 = document.getElementById('fh1'); if (h1) h1.textContent = T('خلاصات RSS للوظائف', 'Job RSS feeds');
+    var intro = document.getElementById('fintro');
+    if (intro) intro.textContent = T('انسخ رابط الخلاصة وأضفه في أي قارئ RSS، فتصلك الوظائف الجديدة بدون ما تفتح الموقع. تتجدد الخلاصات مع تحديث البيانات اليومي، وكل خلاصة فيها أحدث 30 إعلاناً. الضغط على أي إعلان يفتحه في Wazaef، وفيه رابط الإعلان الأصلي.', 'Copy a feed link into any RSS reader and new jobs arrive without opening the site. Feeds refresh with the daily data update, and each one holds the latest 30 listings. Clicking a listing opens it in Wazaef, with the link to the original ad.');
+    var back = document.getElementById('fback');
+    if (back) back.textContent = T('← العودة إلى Wazaef', '← Back to Wazaef');
+    var meta = document.getElementById('fmeta');
+    if (meta) {
+      var txt = meta.textContent || '';
+      var date = (txt.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
+      meta.innerHTML = '<a href="../" id="fback">' + T('← العودة إلى Wazaef', '← Back to Wazaef') + '</a> · ' + T('آخر تحديث: ', 'Last updated: ') + date;
+    }
+    document.querySelectorAll('ul li a').forEach(function (a) {
+      var href = a.getAttribute('href') || '';
+      if (!a.getAttribute('data-ar')) a.setAttribute('data-ar', a.textContent || '');
+      var ar = a.getAttribute('data-ar');
+      var m = /^c-([A-Z]{2})\.xml$/.exec(href);
+      if (m) {
+        if (!en) { a.textContent = ar; return; }
+        var code = m[1];
+        var n = (ar.match(/(\d+)/) || [])[1] || '';
+        var name = (regionNames && regionNames.of(code)) || code;
+        a.textContent = name + (n ? ' (' + n + ' listings)' : '');
+      } else if (href === 'all.xml') {
+        a.textContent = T(ar, 'All jobs (newest)');
+      } else if (href === 'remote.xml') {
+        a.textContent = T(ar, 'Remote jobs');
+      } else {
+        a.textContent = ar;
+      }
+    });
+  }
+  applyFeedsLang();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyFeedsLang);
+})();
+</script>
+</body></html>
