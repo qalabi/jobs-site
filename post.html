@@ -52,36 +52,94 @@ small,.note,.muted{font-size:13px}
 <main class="page">
   <nav class="topbar">
     <a class="brand" href="index.html" style="text-decoration:none"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span>Qataf</span></a>
-    <a class="btn chip" href="index.html">رجوع للوظائف</a>
+    <a class="btn chip" href="index.html" id="nav-back">رجوع للوظائف</a>
+    <a class="btn chip" href="?lang=ar" id="plang">عربي</a>
   </nav>
   <div class="post-wrap">
-    <h1>انشر وظيفة على الموقع</h1>
-    <p class="lead">ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.</p>
+    <h1 id="h1">انشر وظيفة على الموقع</h1>
+    <p class="lead" id="lead">ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.</p>
 
     
 
     <form class="post" id="jobForm">
       <div class="two">
-        <div class="f"><label>اسم الشركة</label><input name="company" required></div>
-        <div class="f"><label>الدولة</label><input name="country" required placeholder="كندا / السعودية / ألمانيا..."></div>
+        <div class="f"><label id="l-company">اسم الشركة</label><input name="company" required></div>
+        <div class="f"><label id="l-country">الدولة</label><input name="country" required placeholder="كندا / السعودية / ألمانيا..."></div>
       </div>
       <div class="two">
-        <div class="f"><label>المسمى الوظيفي</label><input name="title" required></div>
-        <div class="f"><label>نوع الدوام</label>
+        <div class="f"><label id="l-title">المسمى الوظيفي</label><input name="title" required></div>
+        <div class="f"><label id="l-type">نوع الدوام</label>
           <select name="type"><option>دوام كامل</option><option>دوام جزئي</option><option>عن بُعد</option><option>تدريب</option><option>عمل حر</option></select>
         </div>
       </div>
-      <div class="f"><label>الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="مثال: 15,000 جنيه / $800"></div>
-      <div class="f"><label>وصف الوظيفة والمهام</label><textarea name="details" rows="5" required placeholder="المهام، المتطلبات، والخبرة المطلوبة"></textarea></div>
-      <div class="f"><label>طريقة التقديم (بريد أو رابط)</label><input name="apply" required placeholder="jobs@company.com أو رابط النموذج"></div>
-      <div class="f"><label>وسيلة تواصل معك</label><input name="contact" required placeholder="واتساب أو بريد"></div>
+      <div class="f"><label id="l-salary">الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="مثال: 15,000 جنيه / $800"></div>
+      <div class="f"><label id="l-details">وصف الوظيفة والمهام</label><textarea name="details" rows="5" required placeholder="المهام، المتطلبات، والخبرة المطلوبة"></textarea></div>
+      <div class="f"><label id="l-apply">طريقة التقديم (بريد أو رابط)</label><input name="apply" required placeholder="jobs@company.com أو رابط النموذج"></div>
+      <div class="f"><label id="l-contact">وسيلة تواصل معك</label><input name="contact" required placeholder="واتساب أو بريد"></div>
       <button class="btn" type="submit" id="sendBtn" style="background:#3f4ec0;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:16px;cursor:pointer">ابعت الإعلان</button>
-      <p class="note">بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.</p>
-      <p class="note">لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.</p>
+      <p class="note" id="n1">بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.</p>
+      <p class="note" id="n2">لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.</p>
     </form>
 
     
 </main>
+<script>
+(function () {
+  var LANGKEY = 'jobs:lang:v1';
+  var LANG = (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (q === 'en' || q === 'ar') { try { localStorage.setItem(LANGKEY, q); } catch (e) {} return q; }
+    try { var v = localStorage.getItem(LANGKEY); if (v === 'en' || v === 'ar') return v; } catch (e) {}
+    return 'ar';
+  })();
+  window.POST_LANG = LANG;
+  function T(a, b) { return LANG === 'en' ? b : a; }
+  function set(id, ar, en) { var el = document.getElementById(id); if (el) el.textContent = T(ar, en); }
+  function applyPostLang() {
+    var en = LANG === 'en';
+    document.documentElement.lang = en ? 'en' : 'ar';
+    document.documentElement.dir = en ? 'ltr' : 'rtl';
+    document.title = T('انشر وظيفة على الموقع', 'Post a job on the site');
+    set('nav-back', 'رجوع للوظائف', 'Back to jobs');
+    set('h1', 'انشر وظيفة على الموقع', 'Post a job on the site');
+    set('lead', 'ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.', 'Send the job details and we review them before publishing within 24 hours. Posting is free for now, and there is no payment on this page.');
+    set('l-company', 'اسم الشركة', 'Company name');
+    set('l-country', 'الدولة', 'Country');
+    set('l-title', 'المسمى الوظيفي', 'Job title');
+    set('l-type', 'نوع الدوام', 'Work type');
+    set('l-salary', 'الراتب (اختياري، اكتبه لو هتعلنه)', 'Salary (optional, fill it if you will publish it)');
+    set('l-details', 'وصف الوظيفة والمهام', 'Job description and duties');
+    set('l-apply', 'طريقة التقديم (بريد أو رابط)', 'How to apply (email or link)');
+    set('l-contact', 'وسيلة تواصل معك', 'How we reach you');
+    set('n1', 'بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.', 'We reject commission-only ads, network marketing, and any ad that is not a real job.');
+    set('n2', 'لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.', 'If you want the ad at the top of the results (a featured listing), say so in the description and we send you the details in our reply.');
+    var map = {
+      country: ['كندا / السعودية / ألمانيا...', 'Canada / Saudi Arabia / Germany…'],
+      salary: ['مثال: 15,000 جنيه / $800', 'e.g. 15,000 EGP / $800'],
+      details: ['المهام، المتطلبات، والخبرة المطلوبة', 'Duties, requirements and experience needed'],
+      apply: ['jobs@company.com أو رابط النموذج', 'jobs@company.com or a form link'],
+      contact: ['واتساب أو بريد', 'WhatsApp or email']
+    };
+    document.querySelectorAll('#jobForm input[name], #jobForm textarea[name]').forEach(function (el) {
+      var m = map[el.getAttribute('name')]; if (!m) return;
+      el.setAttribute('placeholder', T(m[0], m[1]));
+    });
+    var sel = document.querySelector('#jobForm select[name="type"]');
+    if (sel) {
+      var opts = [['دوام كامل', 'Full-time'], ['دوام جزئي', 'Part-time'], ['عن بُعد', 'Remote'], ['تدريب', 'Internship'], ['عمل حر', 'Freelance']];
+      opts.forEach(function (o, i) { if (sel.options[i]) { sel.options[i].textContent = T(o[0], o[1]); } });
+    }
+    var btn = document.getElementById('sendBtn');
+    if (btn && !btn.disabled) btn.textContent = T('ابعت الإعلان', 'Send the ad');
+    var pl = document.getElementById('plang');
+    if (pl) { pl.textContent = en ? 'عربي' : 'EN'; pl.setAttribute('href', en ? '?lang=ar' : '?lang=en'); }
+    var lg = document.querySelector('.legal-notice [data-i18n="legal"]');
+    if (lg) lg.textContent = en ? '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.' : '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.';
+  }
+  applyPostLang();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyPostLang);
+})();
+</script>
 <script>
 /* QFORM — نقطة استقبال طلبات المواقع.
    كل طلب بيتحفظ في شيت عند صاحب المواقع، وبيوصله بريد من حسابه هو نفسه.
@@ -122,10 +180,10 @@ const W3F_KEY = "5540ae43-bff3-4137-b36d-840a585f30c6";
 document.getElementById("jobForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const d=Object.fromEntries(new FormData(e.target).entries());
-  const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent="بنبعت...";
+  const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent=(window.POST_LANG==="en"?"Sending…":"بنبعت...");
   try{ await QFORM.send('jobs-site', null, {access_key:W3F_KEY, from_name:"موقع وظائف — إعلان جديد", subject:`إعلان وظيفة — ${d.company} — ${d.title}`,
     "الشركة":d.company,"الدولة":d.country,"الوظيفة":d.title,"النوع":d.type,"الراتب":d.salary||"-","الوصف":d.details,"التقديم":d.apply,"التواصل":d.contact}); }catch(err){}
-  e.target.innerHTML = '<div class="note">وصلنا إعلانك، وهنراجعه ونرد عليك خلال ٢٤ ساعة.</div>';
+  e.target.innerHTML = '<div class="note">'+(window.POST_LANG==="en"?"We received your ad. We review it and reply within 24 hours.":"وصلنا إعلانك، وهنراجعه ونرد عليك خلال ٢٤ ساعة.")+'</div>';
 });
 </script>
 <div class="legal-notice" dir="auto" style="max-width:1100px;margin:26px auto 18px;padding:0 16px;font:400 12px/1.7 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#8a8f99;text-align:center;line-height:1.7"><span data-i18n="legal">© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.</span></div>
