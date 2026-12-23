@@ -130,5 +130,47 @@ small,.note,.muted{font-size:13px}
 })();
 </script>
 <div class="legal-notice" dir="auto" style="max-width:1100px;margin:26px auto 18px;padding:0 16px;font:400 12px/1.7 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#8a8f99;text-align:center;line-height:1.7"><span data-i18n="legal">© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.</span></div>
+<script>
+(function(){
+  'use strict';
+  var LANGKEY = 'jobs:lang:v1';
+  var LANG = 'ar';
+  try { var q = new URLSearchParams(location.search).get('lang'); var s = q || localStorage.getItem(LANGKEY); if (s === 'en' || s === 'ar') LANG = s; } catch(e){}
+  function T(a, b){ return LANG === 'en' ? b : a; }
+  function nf(n){ return Number(n).toLocaleString(LANG === 'en' ? 'en-US' : 'ar-EG'); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  fetch('salaries-usd.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    var tbl = document.getElementById('tbl');
+    if (!tbl || document.getElementById('statedWrap')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'statedWrap';
+    wrap.style.cssText = 'margin:26px 0 10px';
+    var h = '<h2 style="font-size:20px;margin:0 0 6px">' + esc(T('رواتب معلنة في إعلاناتنا (بالدولار)', 'Stated salaries in our own ads (USD)')) + '</h2>';
+    h += '<p style="font-size:14px;opacity:.8;margin:0 0 4px">' + esc(LANG === 'en' ? d.note_en : d.note_ar) + '</p>';
+    h += '<p style="font-size:13px;opacity:.7;margin:0 0 12px">' + esc(T('من إجمالي ' + nf(d.total_ads) + ' إعلان، ' + nf(d.usd_ads) + ' إعلان كتب راتبًا بالدولار.', 'Out of ' + nf(d.total_ads) + ' ads, ' + nf(d.usd_ads) + ' state a USD salary.')) + '</p>';
+    h += '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>'
+      + [T('التخصص','Specialty'), T('الوسيط','Median'), T('المدى','Range'), T('عدد الإعلانات','Ads')]
+          .map(function(x){ return '<th style="text-align:right;padding:8px;border-bottom:1px solid #ddd">' + esc(x) + '</th>'; }).join('')
+      + '</tr></thead><tbody>';
+    d.rows.forEach(function(r){
+      var enough = r.n >= d.min_ads;
+      var label = LANG === 'en' ? r.en : r.ar;
+      h += '<tr>'
+        + '<td style="padding:8px;border-bottom:1px solid #f0f0f0">' + esc(label) + '</td>'
+        + (enough
+            ? '<td style="padding:8px;border-bottom:1px solid #f0f0f0"><b>' + esc(nf(r.med)) + '</b></td>'
+              + '<td style="padding:8px;border-bottom:1px solid #f0f0f0">' + esc(nf(r.p25) + ' – ' + nf(r.p75)) + '</td>'
+            : '<td style="padding:8px;border-bottom:1px solid #f0f0f0" colspan="2"><span style="opacity:.7">' + esc(T('بيانات غير كافية','Not enough data')) + '</span></td>')
+        + '<td style="padding:8px;border-bottom:1px solid #f0f0f0">' + esc(nf(r.n)) + '</td>'
+        + '</tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<p style="font-size:12.5px;opacity:.65;margin:10px 0 0">' + esc(T('أي تخصص أقل من ' + nf(d.min_ads) + ' إعلانات معلنة مبيظهرش كرقم. الأرقام بالدولار السنوي بس — مفيش خلط بين عملات أو دورات دفع مختلفة.', 'Any specialty under ' + nf(d.min_ads) + ' stated salaries is not shown as a number. Figures are annual USD only — no mixing of currencies or pay periods.')) + '</p>';
+    wrap.innerHTML = h;
+    tbl.parentNode.insertBefore(wrap, tbl.nextSibling);
+  }).catch(function(){});
+})();
+
+</script>
 </body>
 </html>
