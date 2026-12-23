@@ -5,6 +5,7 @@ const LANG_KEY = 'jobs:lang:v1';
 
 const I18N = {
   ar: {
+    legal: '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.', nav_salaries: 'المرتبات', nav_cover: 'خطاب التقديم', nav_feeds: 'خلاصات الوظائف RSS', group_prefix: 'من مجموعة مسار —', group_account: 'حسابك في كل المواقع',
     title: 'قطاف — وظائف من كل العالم في مكان واحد', brand: 'قطاف', tab_jobs: 'الوظائف', tab_saved: 'محفوظاتي',
     h1: 'وظائف من كل العالم، في مكان واحد',
     intro: 'إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: الدول العربية أولاً، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».',
@@ -93,6 +94,7 @@ const I18N = {
     load_fail: 'تعذّر تحميل البيانات. شغّل الصفحة من خادم محلي (python3 -m http.server) وليس بفتح الملف مباشرة.',
   },
   en: {
+    legal: '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.', nav_salaries: 'Salaries', nav_cover: 'Cover letter', nav_feeds: 'Job RSS feeds', group_prefix: 'From the Masar group —', group_account: 'your account across all sites',
     title: 'Qataf — jobs from around the world, in one place', brand: 'Qataf', tab_jobs: 'Jobs', tab_saved: 'Saved',
     h1: 'Jobs from around the world, in one place',
     intro: 'Real listings from open sources and company job boards worldwide. Pick a country: Arab countries first, then the rest of the world, or search across all countries. Every listing links straight to the original. Like one? Tap "Save" and come back to it under "Saved".',

@@ -11,7 +11,7 @@ const tr = (k, ...a) => {
 };
 
 const T = {
-  ar: {
+  ar: { legal: '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.',
     brand: 'قطاف',
     back: 'رجوع للوظائف',
     foot: 'الطلب بيتبعت من الصفحة على طول، ومفيش دفع على الموقع.',
@@ -75,7 +75,7 @@ const T = {
     prm_no_fake: 'لا نعرض أسماء عملاء ولا أرقاماً لم نتحقق منها.',
     prm_job: 'الإعلان'
   },
-  en: {
+  en: { legal: '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.',
     brand: 'Qataf',
     back: 'Back to jobs',
     foot: 'The page sends your request for you, and there is no payment on this site.',

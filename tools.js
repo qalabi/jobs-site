@@ -9,7 +9,7 @@ const el = (id) => document.getElementById(id);
 const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
 const T = {
-  ar: {
+  ar: { legal: '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.',
     all: 'الكل',
     title: 'أدوات مجانية للباحثين عن شغل', brand: 'قطاف', back: 'رجوع للوظائف', to_employers: 'أدوات أصحاب العمل',
     h1: 'أدوات مجانية، بلا حساب',
@@ -51,7 +51,7 @@ const T = {
     cv_len: 'الطول المعتاد', cv_photo: 'الصورة', cv_extra: 'بيانات ينتظرونها', cv_lang: 'اللغة', cv_tips: 'نقاط عملية',
     cats: { intro: 'تعريف بنفسك', star: 'أسئلة سلوكية', role: 'خبرة ومهارات', lead: 'إدارة وقيادة', money: 'راتب وعقد', gaps: 'فجوات في السيرة', ask: 'اسأل أنت' },
   },
-  en: {
+  en: { legal: '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.',
     all: 'All',
     title: 'Free job-seeker tools', brand: 'Qataf', back: 'Back to jobs', to_employers: 'Employer tools',
     h1: 'Free tools, no account',

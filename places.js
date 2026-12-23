@@ -8,7 +8,7 @@
 
   const SPEC_EN = {};
   const T = {
-    ar: {
+    ar: { legal: '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.',
       brand: 'قطاف', back: 'رجوع للوظائف', dir: 'rtl', langBtn: 'EN',
       country_page: 'وظائف', spec_page: 'وظائف تخصص',
       count: (n, name) => `${n} إعلان في ${name}`,
@@ -27,7 +27,7 @@
       located: (name) => `هذه الصفحة تعرض فقط الإعلانات التي مكانها في ${name}.`,
       updated: (d) => `آخر تحديث للبيانات: ${d}`,
     },
-    en: {
+    en: { legal: '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.',
       brand: 'Qataf', back: 'Back to jobs', dir: 'ltr', langBtn: 'عربي',
       country_page: 'Jobs in', spec_page: 'Jobs in field',
       count: (n, name) => `${n} listings in ${name}`,

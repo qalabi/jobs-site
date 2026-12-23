@@ -24,6 +24,7 @@ function copyBtn(getText, labelKey) {
 const T = {
   title: { ar: 'أدوات مجانية لأصحاب العمل', en: 'Free tools for employers' },
   brand: { ar: 'قطاف', en: 'Qataf' },
+  legal: { ar: '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.', en: '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.' },
   back: { ar: 'رجوع للوظائف', en: 'Back to jobs' },
   to_seekers: { ar: 'أدوات الباحثين عن شغل', en: 'Tools for job seekers' },
   h1: { ar: 'أدوات لأصحاب العمل، بلا حساب', en: 'Employer tools, no account' },
