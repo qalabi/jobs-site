@@ -23,7 +23,7 @@ const A = {
     reset_sent: 'لو البريد مسجّل عندنا، وصلك رابط لتعيين كلمة سر جديدة.',
     confirm_sent: 'وصلتك رسالة تأكيد على بريدك. اضغط الرابط فيها، وبعدها ادخل بنفس البريد وكلمة السر.',
     err_creds: 'البريد أو كلمة السر غير صحيحة.', err_email: 'اكتب بريداً صحيحاً.', err_short: 'كلمة السر 6 أحرف على الأقل.',
-    err_network: 'تعذّر الاتصال. جرّب مرة أخرى.', err_taken: 'هذا البريد مسجّل من قبل. جرّب الدخول.',
+    err_network: 'تعذّر الاتصال. جرّب مرة أخرى.', err_unconfirmed: 'الحساب موجود بس محتاج تأكيد. افتح بريدك واضغط اللينك، أو اطلب لينك جديد.', resend: 'ابعت لينك التأكيد تاني', resend_ok: 'بعتنالك لينك تأكيد جديد على بريدك.', err_taken: 'هذا البريد مسجّل من قبل. جرّب الدخول.',
     saved_ok: 'تم الحفظ.', signout: 'اخرج من الحساب',
     tab_profile: 'ملفي', tab_prefs: 'تفضيلاتي', tab_apps: 'تقديماتي',
     p_lead: 'هذا الملف يخصك أنت. لا يظهر لأي شركة ولا لأي زائر، ولا يُرسل مع أي تقديم تلقائياً.',
@@ -83,7 +83,7 @@ const A = {
     reset_sent: 'If that email is registered, a reset link is on its way.',
     confirm_sent: 'We sent a confirmation link to your email. Open it, then sign in with the same address and password.',
     err_creds: 'That email or password is not right.', err_email: 'Enter a valid email.', err_short: 'Password needs at least 6 characters.',
-    err_network: 'Could not connect. Try again.', err_taken: 'That email is already registered. Try signing in.',
+    err_network: 'Could not connect. Try again.', err_unconfirmed: 'That account exists but is not confirmed yet. Open your inbox and click the link, or ask for a new one.', resend: 'Resend the confirmation link', resend_ok: 'We sent a new confirmation link to your inbox.', err_taken: 'That email is already registered. Try signing in.',
     saved_ok: 'Saved.', signout: 'Sign out',
     tab_profile: 'My profile', tab_prefs: 'Preferences', tab_apps: 'My applications',
     p_lead: 'This profile is yours. It is not shown to any company or visitor, and it is never sent with an application automatically.',
@@ -276,8 +276,22 @@ function renderAuth(host) {
         : await c.auth.signUp({ email: e, password: p, options: { data: { phone: ph } } });
       go.disabled = false;
       if (res.error) {
-        const t = res.error.message || '';
-        return msg(msgHost, /already/i.test(t) ? atr('err_taken') : (/invalid|credentials/i.test(t) ? atr('err_creds') : atr('err_network')));
+        const t = (res.error.message || '') + ' ' + (res.error.code || '');
+        const unconf = /confirm/i.test(t);
+        const taken = /already|exists/i.test(t);
+        const creds = /invalid|credentials/i.test(t);
+        msg(msgHost, unconf ? atr('err_unconfirmed') : taken ? atr('err_taken') : creds ? atr('err_creds') : atr('err_network'));
+        if (unconf) {
+          const rs = h('button', 'linkbtn', atr('resend')); rs.type = 'button';
+          rs.addEventListener('click', async () => {
+            rs.disabled = true;
+            const { error } = await client().auth.resend({ type: 'signup', email: e });
+            rs.disabled = false;
+            msg(msgHost, error ? atr('err_network') : atr('resend_ok'), error ? 'err' : 'ok');
+          });
+          msgHost.appendChild(rs);
+        }
+        return;
       }
       session = res.data.session || (await c.auth.getSession()).data.session || null;
       if (!session) return msg(msgHost, atr('confirm_sent'), 'ok');
