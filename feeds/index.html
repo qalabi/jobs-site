@@ -131,7 +131,7 @@
     if (meta) {
       var txt = meta.textContent || '';
       var date = (txt.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
-      meta.innerHTML = '<a href="../" id="fback">' + T('← العودة إلى Wazaef', '← Back to Wazaef') + '</a> · ' + T('آخر تحديث: ', 'Last updated: ') + date;
+      meta.innerHTML = '<a href="../" id="fback">' + T('← العودة إلى Wazaef', '← Back to Wazaef') + '</a> · ' + T('آخر تحديث: ', 'Last updated: ') + date + ' · <a href="' + (en ? '?lang=ar' : '?lang=en') + '" id="plang">' + (en ? 'عربي' : 'EN') + '</a>';
     }
     document.querySelectorAll('ul li a').forEach(function (a) {
       var href = a.getAttribute('href') || '';
