@@ -6,7 +6,12 @@
   let LANG = 'ar';
   try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') LANG = v; } catch { /* noop */ }
 
-  const SPEC_EN = {};
+  const SPEC_EN = {
+  'هندسة البرمجيات': 'Software engineering', 'تخصصات أخرى': 'Other fields', 'المبيعات وتطوير الأعمال': 'Sales and business development',
+  'البيانات والذكاء الاصطناعي': 'Data and AI', 'العمليات والإدارة': 'Operations and management', 'التسويق والمحتوى': 'Marketing and content',
+  'المالية والمحاسبة': 'Finance and accounting', 'دعم العملاء': 'Customer support', 'إدارة المنتج': 'Product management',
+  'الموارد البشرية والتوظيف': 'HR and recruiting', 'الأمن السيبراني': 'Cybersecurity', 'القانون والامتثال': 'Legal and compliance', 'التصميم': 'Design',
+};
   const T = {
     ar: { legal: '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.',
       brand: 'قطاف', back: 'رجوع للوظائف', dir: 'rtl', langBtn: 'EN',
