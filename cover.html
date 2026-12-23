@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>مولّد خطاب التقديم</title>
-<meta name="description" content="مولّد خطاب تقديم جاهز بالعربي والإنجليزي. يعمل في متصفحك ولا يرسل ما تكتبه لأي مكان." />
+<title>Cover letter generator</title>
+<meta name="description" content="A ready cover letter in Arabic or English. It runs in your browser and sends nothing you type anywhere." />
 <link rel="stylesheet" href="style.css?v=20" />
 <link rel="canonical" href="https://qalabi.github.io/jobs-site/cover.html"><meta property="og:title" content="مولّد خطاب التقديم"><meta property="og:description" content="مولّد خطاب تقديم جاهز بالعربي والإنجليزي. يعمل في متصفحك ولا يرسل ما تكتبه لأي مكان."><meta property="og:url" content="https://qalabi.github.io/jobs-site/cover.html"><meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="Qataf"><link rel="stylesheet" href="brand/identity.css?v=26">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
@@ -30,12 +30,13 @@ small,.note,.muted{font-size:13px}
 <main class="page">
   <nav class="topbar">
     <span class="brand"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span>Qataf</span></span>
-    <a class="btn chip" href="tools.html">الأدوات</a>
-    <a class="btn chip" href="index.html">رجوع للوظائف</a>
+    <a class="btn chip" href="tools.html" id="nav-tools">الأدوات</a>
+    <a class="btn chip" href="index.html" id="nav-back">رجوع للوظائف</a>
+    <a class="btn chip" href="?lang=ar" id="plang">عربي</a>
   </nav>
   <header class="head">
-    <h1>مولّد خطاب التقديم</h1>
-    <p class="intro">املا الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ومفيش حاجة بتتبعت لأي سيرفر. راجع الخطاب وعدّله قبل ما ترسله.</p>
+    <h1 id="h1">مولّد خطاب التقديم</h1>
+    <p class="intro" id="intro">املا الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ومفيش حاجة بتتبعت لأي سيرفر. راجع الخطاب وعدّله قبل ما ترسله.</p>
   </header>
   <section class="block">
     <div id="f" style="display:grid;gap:8px;max-width:560px"></div>
@@ -49,10 +50,30 @@ small,.note,.muted{font-size:13px}
 </main>
 <script>
 (function () {
-  var F = [['name', 'اسمك', 'Mona Ahmed'], ['title', 'اسم الوظيفة', 'محاسب'], ['company', 'اسم الشركة', 'شركة النور'], ['years', 'سنين الخبرة', '3'], ['skills', 'أهم 3 مهارات (بفاصلة)', 'Excel, تحليل مالي, إعداد التقارير'], ['win', 'إنجاز واحد برقم (اختياري)', 'قللت وقت إقفال الشهر من 7 أيام لـ 4']];
-  var L = 'ar', box = document.getElementById('f'), out = document.getElementById('out');
-  box.innerHTML = F.map(function (x) { return '<label>' + x[1] + '<input id="i-' + x[0] + '" placeholder="' + x[2] + '" style="width:100%"></label>'; }).join('');
-  function v(k) { return (document.getElementById('i-' + k).value || '').trim(); }
+  var LANGKEY = 'jobs:lang:v1';
+  var LANG = (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (q === 'en' || q === 'ar') { try { localStorage.setItem(LANGKEY, q); } catch (e) {} return q; }
+    try { var v = localStorage.getItem(LANGKEY); if (v === 'en' || v === 'ar') return v; } catch (e) {}
+    return 'ar';
+  })();
+  function T(a, b) { return LANG === 'en' ? b : a; }
+  var F = [
+    ['name', 'اسمك', 'Your name', 'Mona Ahmed', 'Mona Ahmed'],
+    ['title', 'اسم الوظيفة', 'Job title', 'محاسب', 'Accountant'],
+    ['company', 'اسم الشركة', 'Company name', 'شركة النور', 'Al Noor'],
+    ['years', 'سنين الخبرة', 'Years of experience', '3', '3'],
+    ['skills', 'أهم 3 مهارات (بفاصلة)', 'Top 3 skills (comma separated)', 'Excel, تحليل مالي, إعداد التقارير', 'Excel, financial analysis, reporting'],
+    ['win', 'إنجاز واحد برقم (اختياري)', 'One achievement with a number (optional)', 'قللت وقت إقفال الشهر من 7 أيام لـ 4', 'I cut month-end close from 7 days to 4']
+  ];
+  var L = LANG, box = document.getElementById('f'), out = document.getElementById('out');
+  function fieldsHTML() {
+    return F.map(function (x) {
+      return '<label>' + T(x[1], x[2]) + '<input id="i-' + x[0] + '" placeholder="' + T(x[3], x[4]) + '" style="width:100%"></label>';
+    }).join('');
+  }
+  box.innerHTML = fieldsHTML();
+  function v(k) { var el = document.getElementById('i-' + k); return el ? (el.value || '').trim() : ''; }
   function build() {
     var n = v('name') || '…', t = v('title') || '…', c = v('company') || '…', y = v('years'), s = v('skills'), w = v('win');
     if (L === 'ar') {
@@ -67,6 +88,28 @@ small,.note,.muted{font-size:13px}
   document.getElementById('l-ar').onclick = function () { L = 'ar'; build(); };
   document.getElementById('l-en').onclick = function () { L = 'en'; build(); };
   document.getElementById('copy').onclick = function () { out.select(); try { navigator.clipboard.writeText(out.value); } catch (e) { document.execCommand('copy'); } };
+
+  /* لغة الصفحة نفسها */
+  function applyPageLang() {
+    var en = LANG === 'en';
+    document.documentElement.lang = en ? 'en' : 'ar';
+    document.documentElement.dir = en ? 'ltr' : 'rtl';
+    document.title = T('مولّد خطاب التقديم', 'Cover letter generator');
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', T('مولّد خطاب تقديم جاهز بالعربي والإنجليزي. يعمل في متصفحك ولا يرسل ما تكتبه لأي مكان.', 'A ready cover letter in Arabic or English. It runs in your browser and sends nothing you type anywhere.'));
+    var nt = document.getElementById('nav-tools'); if (nt) nt.textContent = T('الأدوات', 'Tools');
+    var nb = document.getElementById('nav-back'); if (nb) nb.textContent = T('رجوع للوظائف', 'Back to jobs');
+    var pl = document.getElementById('plang');
+    if (pl) { pl.textContent = en ? 'عربي' : 'EN'; pl.setAttribute('href', en ? '?lang=ar' : '?lang=en'); }
+    var h1 = document.getElementById('h1'); if (h1) h1.textContent = T('مولّد خطاب التقديم', 'Cover letter generator');
+    var intro = document.getElementById('intro');
+    if (intro) intro.textContent = T('املا الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ومفيش حاجة بتتبعت لأي سيرفر. راجع الخطاب وعدّله قبل ما ترسله.', 'Fill in the fields and get a ready letter to copy. Fixed templates, no AI, and nothing is sent to any server. Review the letter before you send it.');
+    var cp = document.getElementById('copy'); if (cp) cp.textContent = T('نسخ الخطاب', 'Copy the letter');
+    out.setAttribute('aria-label', T('الخطاب', 'The letter'));
+    var lg = document.querySelector('.legal-notice [data-i18n="legal"]');
+    if (lg) lg.textContent = en ? '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.' : '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.';
+  }
+  applyPageLang();
   build();
 })();
 </script>
