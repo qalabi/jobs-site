@@ -23,5 +23,22 @@ h6{font-size:clamp(14.5px,0.3vw + 14px,17px) !important}
 small,.note,.muted{font-size:13px}
 </style>
 </head>
-<body><main><h1>404</h1><h2>الصفحة دي مش موجودة</h2><p>يمكن الرابط اتغيّر أو فيه خطأ في الكتابة.</p>
-<a href="/jobs-site/">الرجوع لـالوظائف</a></main></body></html>
+<body><main><h1>404</h1><h2 id="m">الصفحة دي مش موجودة</h2><p id="n">يمكن الرابط اتغيّر أو فيه خطأ في الكتابة.</p>
+<a href="/jobs-site/" id="b">الرجوع لـالوظائف</a></main><script>
+(function () {
+  var LANG = 'ar';
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'ar') { LANG = q; try { localStorage.setItem('jobs:lang:v1', q); } catch (e) {} }
+    else { var v = localStorage.getItem('jobs:lang:v1'); if (v === 'en' || v === 'ar') LANG = v; }
+  } catch (e) {}
+  if (LANG === 'en') {
+    document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr';
+    document.title = 'Page not found | Qataf';
+    var m = document.getElementById('m'); if (m) m.textContent = 'This page does not exist';
+    var n = document.getElementById('n'); if (n) n.textContent = 'The link may have changed, or there is a typing mistake.';
+    var b = document.getElementById('b'); if (b) b.textContent = 'Back to Qataf jobs';
+  }
+})();
+</script>
+</body></html>
