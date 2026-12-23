@@ -1403,6 +1403,8 @@ function setLang(next) {
 
 el('lang-btn').addEventListener('click', () => setLang(LANG === 'en' ? 'ar' : 'en'));
 applyStatic();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyStatic);
+
 
 /* ---------------------------------------------------------- التحميل التدريجي
    قبل كده: الصفحة كانت بتستنى data.json كامل (4.7 ميجا، 1.1 ميجا مضغوط) قبل ما

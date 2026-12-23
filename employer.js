@@ -630,4 +630,6 @@ el('lang-btn').addEventListener('click', () => {
   applyStatic(); render();
 });
 applyStatic();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyStatic);
+
 render();

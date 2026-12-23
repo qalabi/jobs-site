@@ -229,6 +229,8 @@ function wireForm(form) {
 }
 
 applyStatic();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyStatic);
+
 document.querySelectorAll('form[data-request]').forEach(wireForm);
 const lb = el('lang-btn');
 if (lb) lb.addEventListener('click', () => {

@@ -179,6 +179,8 @@
     if (lb) { lb.textContent = t('langBtn'); lb.lang = LANG === 'en' ? 'ar' : 'en'; }
     el('place-lead').textContent = t('lead');
     el('place-foot').textContent = t('foot');
+    var lg = document.querySelector('.legal-notice [data-i18n="legal"]');
+    if (lg) lg.textContent = t('legal');
     if (DATA) el('place-updated').textContent = t('updated', fmtDate(DATA.generatedAt));
   }
 
