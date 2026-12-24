@@ -1,3 +1,20 @@
+
+/* فصل الحساب: حسابات المواقع التانية مشتركة، ومدار لوحده */
+async function appGate(c, session, app) {
+  try {
+    const uid = session && session.user && session.user.id;
+    if (!uid) return { error: 'check_failed' };
+    const q = await c.from('app_accounts').select('app').eq('user_id', uid);
+    if (q.error) return { error: 'check_failed' };
+    const rows = q.data || [];
+    if (rows.length && rows[0].app !== app) return { error: 'other_app' };
+    if (!rows.length) {
+      const ins = await c.from('app_accounts').insert({ user_id: uid, app: app });
+      if (ins.error) return { error: 'check_failed' };
+    }
+    return { ok: true };
+  } catch (e) { return { error: 'check_failed' }; }
+}
 /* الحساب الشخصي: تسجيل دخول، ملف، سيرة ذاتية خاصة، تفضيلات، مطابقة، وتقديمات.
    كل شيء اختياري: التصفح والمحفوظات يعملان بدون حساب. لا نرسل أي طلب وظيفة عنك. */
 const SB_URL = 'https://looepytttvyowhtenmnp.supabase.co';
@@ -295,6 +312,13 @@ function renderAuth(host) {
       }
       session = res.data.session || (await c.auth.getSession()).data.session || null;
       if (!session) return msg(msgHost, atr('confirm_sent'), 'ok');
+      const gate = await appGate(c, session, 'sites');
+      if (gate.error) {
+        await c.auth.signOut();
+        return msg(msgHost, gate.error === 'other_app'
+          ? 'الحساب ده حساب مدار، مش حساب المواقع. اعمل حساب جديد هنا أو ادخل بحساب من المواقع التانية.'
+          : 'تعذّر التحقق من الحساب. جرّب تاني.', 'err');
+      }
       await loadAccount(); acctTab = 'profile'; renderAccount();
       if (window.JOBS) window.JOBS.render();
     });
