@@ -1451,11 +1451,46 @@ const getJSON = (url) => fetch(url, { cache: 'no-store' }).then((r) => {
   return r.json();
 });
 
+
+/* ---------- النسخة العربية من نصوص الإعلانات (مخزّنة، مش ترجمة لحظية) ---------- */
+let AR_MAP = null, AR_PROMISE = null;
+function loadAr() {
+  if (AR_MAP) return Promise.resolve(AR_MAP);
+  if (!AR_PROMISE) {
+    AR_PROMISE = fetch('ar.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((m) => { AR_MAP = m || {}; return AR_MAP; })
+      .catch(() => { AR_MAP = {}; return AR_MAP; });
+  }
+  return AR_PROMISE;
+}
+function applyAr(jobs) {
+  if (LANG !== 'ar' || !AR_MAP) return jobs;
+  for (const j of jobs) {
+    const a = AR_MAP[j.k];
+    if (!a) continue;
+    if (a.t) j.t = a.t;
+    if (a.snip) j.snip = a.snip;
+  }
+  return jobs;
+}
+if (LANG === 'ar') {
+  loadAr().then(() => {
+    try {
+      if (typeof DATA !== 'undefined' && DATA && DATA.jobs && DATA.jobs.length) {
+        applyAr(DATA.jobs);
+        render();
+      }
+    } catch (e) { /* أول رسم لسه ما جاش */ }
+  });
+}
+
 function adopt(d) {
   const before = (d.jobs || []).length;
   d.jobs = dedupeJobs(d.jobs || []);
   d.dupRemoved = before - d.jobs.length;
   if (d.stats && !d.partial) d.stats.total = d.jobs.length;
+  if (LANG === 'ar') applyAr(d.jobs);
   return d;
 }
 
