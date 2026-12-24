@@ -1236,6 +1236,7 @@ function render() {
     } else {
       for (const job of all.slice(0, state.shown)) list.appendChild(jobCard(job));
     }
+    if (LANG === 'ar') arOnDemand(all.slice(0, state.shown));
     const remaining = all.length - Math.min(state.shown, all.length);
     const more = el('more');
     more.hidden = remaining <= 0;
@@ -1472,12 +1473,54 @@ function arKey(j) {
 function applyAr(jobs) {
   if (LANG !== 'ar' || !AR_MAP) return jobs;
   for (const j of jobs) {
-    const a = AR_MAP[arKey(j)];
+    const a = AR_MAP[arKey(j)] || AR_OD[arKey(j)];
     if (!a) continue;
     if (a.t) j.t = a.t;
     if (a.snip) j.snip = a.snip;
   }
   return jobs;
+}
+/* ---------- ترجمة عند الطلب: الكروت الظاهرة بس، وتتخزّن عشان ما تتكررش ---------- */
+const AR_OD_KEY = 'jobs:ar:od:v1';
+let AR_OD = {};
+try { AR_OD = JSON.parse(localStorage.getItem(AR_OD_KEY) || '{}') || {}; } catch (e) { AR_OD = {}; }
+let AR_OD_DONE = false;
+function arOdSave() { try { localStorage.setItem(AR_OD_KEY, JSON.stringify(AR_OD)); } catch (e) {} }
+function arTr(text) {
+  const q = encodeURIComponent(String(text || '').slice(0, 460));
+  if (!q) return Promise.resolve('');
+  return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q=' + q)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => (d && d[0] ? d[0].map((s) => (s && s[0]) || '').join('').trim() : ''))
+    .catch(() => '');
+}
+function arOnDemand(jobs) {
+  if (LANG !== 'ar' || AR_OD_DONE || !AR_MAP) return;
+  const need = [];
+  for (const j of jobs) {
+    const k = arKey(j);
+    if (AR_MAP[k] || AR_OD[k] || !j.t) continue;
+    need.push(j);
+    if (need.length >= 30) break;
+  }
+  if (!need.length) return;
+  AR_OD_DONE = true;
+  (async () => {
+    let i = 0, changed = false;
+    const worker = async () => {
+      while (i < need.length) {
+        const j = need[i++];
+        const t = await arTr(j.t);
+        if (!t) continue;
+        const s = j.snip ? await arTr(cleanSnip(j.snip).slice(0, 380)) : '';
+        AR_OD[arKey(j)] = { t: t, snip: s || '' };
+        changed = true;
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    arOdSave();
+    if (changed && LANG === 'ar' && DATA && DATA.jobs) { applyAr(DATA.jobs); render(); }
+  })();
 }
 if (LANG === 'ar') {
   loadAr().then(() => {
