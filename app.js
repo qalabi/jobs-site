@@ -1464,10 +1464,15 @@ function loadAr() {
   }
   return AR_PROMISE;
 }
+function arKey(j) {
+  /* المفتاح من النص الأصلي نفسه، عشان يفضل ثابت مهما اتحمّلت الملفات بالترتيب. */
+  if (!j._ak) j._ak = (j.t || '') + '\u0001' + (j.c || '') + '\u0001' + (j.loc || '');
+  return j._ak;
+}
 function applyAr(jobs) {
   if (LANG !== 'ar' || !AR_MAP) return jobs;
   for (const j of jobs) {
-    const a = AR_MAP[j.k];
+    const a = AR_MAP[arKey(j)];
     if (!a) continue;
     if (a.t) j.t = a.t;
     if (a.snip) j.snip = a.snip;
