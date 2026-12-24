@@ -1523,12 +1523,29 @@ function arOnDemand(jobs) {
     if (ok && LANG === 'ar' && DATA && DATA.jobs) { applyAr(DATA.jobs); render(); }
   })();
 }
+/* بنترجم العناوين اللي ظاهرة فعلاً في الصفحة، مش أول الشريحة في الترتيب */
+function arOnDemandFromDom() {
+  if (LANG !== 'ar' || AR_OD_BUSY || !AR_MAP || typeof DATA === 'undefined' || !DATA || !DATA.jobs) return;
+  const seen = {};
+  for (const e of document.querySelectorAll('.card-title')) {
+    const t = (e.textContent || '').trim();
+    if (t && !/[\u0600-\u06FF]/.test(t)) seen[t] = 1;
+  }
+  const titles = Object.keys(seen);
+  if (!titles.length) return;
+  const jobs = [];
+  for (const j of DATA.jobs) {
+    if (j && j.t && seen[j.t] && !AR_MAP[arKey(j)] && !AR_OD[arKey(j)]) jobs.push(j);
+    if (jobs.length >= 12) break;
+  }
+  if (jobs.length) arOnDemand(jobs);
+}
 /* الكروت بتزيد تدريجيًا بعد أول رسم، فبنعيد المحاولة كل شوية بدل مرة واحدة */
 if (LANG === 'ar') {
   let odTicks = 0;
   const odTimer = setInterval(() => {
     odTicks++;
-    try { if (typeof DATA !== 'undefined' && DATA && DATA.jobs) arOnDemand(filtered().slice(0, Math.max(state.shown, 60))); } catch (e) {}
+    try { if (typeof DATA !== 'undefined' && DATA && DATA.jobs) arOnDemandFromDom(); } catch (e) {}
     if (odTicks >= 30) clearInterval(odTimer);
   }, 4000);
 }
