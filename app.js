@@ -112,7 +112,7 @@ const I18N = {
     flag_text: 'Check this listing before you apply',
     flag_body: (r) => `We noticed: ${r}. It may be fine, but read it yourself before you send anyone your details.`,
     susp_company: 'the company is not named', susp_loc: 'no location given', susp_mail: 'contact on a free email domain', susp_title: 'the title is stuffed with unrelated keywords',
-    details: 'Details', match_chip: (n) => `${n}% match`,
+    details: 'Details', more_text: 'More', less_text: 'Less', match_chip: (n) => `${n}% match`,
     match_why: (w) => `Words from your CV: ${w}`,
     match_why_parts: (w) => `Other factors: ${w}`,
     tools_btn: 'Free tools',
