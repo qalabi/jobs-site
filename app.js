@@ -1528,7 +1528,7 @@ if (LANG === 'ar') {
   let odTicks = 0;
   const odTimer = setInterval(() => {
     odTicks++;
-    try { if (typeof DATA !== 'undefined' && DATA && DATA.jobs) arOnDemand(filtered().slice(0, state.shown)); } catch (e) {}
+    try { if (typeof DATA !== 'undefined' && DATA && DATA.jobs) arOnDemand(filtered().slice(0, Math.max(state.shown, 60))); } catch (e) {}
     if (odTicks >= 30) clearInterval(odTimer);
   }, 4000);
 }
