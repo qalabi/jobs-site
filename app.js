@@ -1486,18 +1486,16 @@ let AR_OD = {};
 try { AR_OD = JSON.parse(localStorage.getItem(AR_OD_KEY) || '{}') || {}; } catch (e) { AR_OD = {}; }
 let AR_OD_BUSY = false;
 function arOdSave() { try { localStorage.setItem(AR_OD_KEY, JSON.stringify(AR_OD)); } catch (e) {} }
-function arDbg(k, v) { try { const o = JSON.parse(localStorage.getItem('jobs:ar:od:dbg') || '{}'); o[k] = v; o.at = Date.now(); localStorage.setItem('jobs:ar:od:dbg', JSON.stringify(o)); } catch (e) {} }
 function arTr(text) {
   const q = encodeURIComponent(String(text || '').slice(0, 460));
   if (!q) return Promise.resolve('');
   return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q=' + q)
-    .then((r) => { arDbg('status', r.status); return r.ok ? r.json() : null; })
+    .then((r) => (r.ok ? r.json() : null))
     .then((d) => (d && d[0] ? d[0].map((s) => (s && s[0]) || '').join('').trim() : ''))
     .catch(() => '');
 }
 function arOnDemand(jobs) {
   if (LANG !== 'ar' || AR_OD_BUSY || !AR_MAP) return;
-  arDbg('start', { lang: LANG, busy: AR_OD_BUSY, map: !!AR_MAP, jobs: jobs.length });
   const need = [];
   for (const j of jobs) {
     const k = arKey(j);
@@ -1505,7 +1503,6 @@ function arOnDemand(jobs) {
     need.push(j);
     if (need.length >= 30) break;
   }
-  arDbg('need', need.length);
   if (!need.length) return;
   AR_OD_BUSY = true;
   (async () => {
@@ -1522,10 +1519,18 @@ function arOnDemand(jobs) {
       } catch (e) { /* عنصر واحد فشل ما يوقفش الباقي */ }
       await new Promise((r) => setTimeout(r, 350));
     }
-    arDbg('done', ok);
     AR_OD_BUSY = false;
     if (ok && LANG === 'ar' && DATA && DATA.jobs) { applyAr(DATA.jobs); render(); }
   })();
+}
+/* الكروت بتزيد تدريجيًا بعد أول رسم، فبنعيد المحاولة كل شوية بدل مرة واحدة */
+if (LANG === 'ar') {
+  let odTicks = 0;
+  const odTimer = setInterval(() => {
+    odTicks++;
+    try { if (typeof DATA !== 'undefined' && DATA && DATA.jobs) arOnDemand(filtered().slice(0, state.shown)); } catch (e) {}
+    if (odTicks >= 30) clearInterval(odTimer);
+  }, 4000);
 }
 if (LANG === 'ar') {
   loadAr().then(() => {
