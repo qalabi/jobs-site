@@ -62,6 +62,15 @@ const I18N = {
     why_title: 'إيه اللي بيميّز الصفحة دي',
     why_a: (j, s, c) => `${j} إعلان من ${s} مصدر في ${c} دولة، وكل إعلان برابطه الأصلي — مش إعلانات مكتوبة عندنا`,
     why_b: 'بدون تسجيل ولا حساب: المحفوظات والتنبيهات وملفك كله في متصفحك إنت',
+    trust_local: 'بياناتك عندك — المحفوظات والسيرة على جهازك، والحساب اختياري.',
+    jn_title: 'رحلتك للوظيفة مش إعلان واحد… دي 5 محطات',
+    jn_lead: 'كل محطة عندها أدواتها جاهزة هنا، ومجانية.',
+    jn1_t: 'إنت', jn1_d: 'نقاط قوتك وقيمك وطريقة شغلك.', jn1_a: 'أدوات السيرة والبروفايل',
+    jn2_t: 'أوراقك', jn2_d: 'سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.', jn2_a: 'مولّد السيرة',
+    jn3_t: 'المقابلة', jn3_d: 'عدّاد لموعدك، خطة تجهيز، ومدرّب «عرّف نفسك في 30 ثانية».', jn3_a: 'أسئلة المقابلة',
+    jn4_t: 'الوظيفة', jn4_d: (j, s2) => `${j} إعلان من ${s2} مصدر، مفلترة على بلدك.`, jn4_a: 'النتائج',
+    jn5_t: 'أول 90 يوم', jn5_d: 'أدلة التعامل مع مديرك وفريقك.', jn5_a: 'دليل جديد',
+    jn_cta: 'ابدأ من المحطة اللي إنت فيها',
     why_c: 'بتفتح بإعلانات بلدك الأول، وباقي العالم بينزل في الخلفية — مش لازم تستنى كل البيانات',
     why_d: 'مافيش إعلان مخترع: كل إعلان جاي من مصدر معلن ومكتوب بالاسم في آخر الصفحة',
     export_csv: 'نزّل النتائج (CSV)',
@@ -151,6 +160,15 @@ const I18N = {
     why_title: 'What makes this page different',
     why_a: (j, s, c) => `${j} listings from ${s} sources across ${c} countries, each linking to its original ad — not ads we wrote`,
     why_b: 'No sign-up, no account: your saved jobs, alerts and profile stay in your browser',
+    trust_local: 'Your data stays with you — saves and your CV live on your device, and an account is optional.',
+    jn_title: 'Your job search is not one ad… it is five stations',
+    jn_lead: 'Every station has its tools ready here, and they are free.',
+    jn1_t: 'You', jn1_d: 'Your strengths, your values and the way you work.', jn1_a: 'CV and profile tools',
+    jn2_t: 'Your papers', jn2_d: 'A CV in four templates + a professional profile + a work file.', jn2_a: 'CV builder',
+    jn3_t: 'The interview', jn3_d: 'A countdown to your date, a prep plan, and a "tell me about yourself in 30 seconds" coach.', jn3_a: 'Interview questions',
+    jn4_t: 'The job', jn4_d: (j, s2) => `${j} listings from ${s2} sources, filtered to your country.`, jn4_a: 'Results',
+    jn5_t: 'First 90 days', jn5_d: 'Guides for working with your manager and your team.', jn5_a: 'A new guide',
+    jn_cta: 'Start from the station you are in',
     why_c: 'It opens with your own country first and loads the rest of the world in the background',
     why_d: 'No invented listings: every ad comes from a named source listed at the bottom of the page',
     export_csv: 'Download results (CSV)',
@@ -1228,10 +1246,20 @@ function render() {
   renderSavedCount();
   renderSaved();
   renderWhy();
+  renderJourney();
   if (window.FEAT) window.FEAT.afterRender();
 }
 
 /* سطر «إيه اللي بيميّزنا» بأرقام حقيقية من البيانات نفسها، مش شعارات. */
+function renderJourney() {
+  const host = el('jn4-d');
+  if (!host || !DATA) return;
+  const stats = DATA.stats || {};
+  const total = stats.total || DATA.total || (DATA.jobs || []).length;
+  const sources = stats.bySource ? Object.keys(stats.bySource).length : (DATA.sources || []).length;
+  host.textContent = tr('jn4_d', num(total), num(sources));
+}
+
 function renderWhy() {
   const host = el('why-list');
   if (!host || !DATA) return;

@@ -57,11 +57,25 @@ small,.note,.muted{font-size:13px}
   <header class="head" id="hero">
     <h1 data-i18n="h1">وظائف من كل العالم، في مكان واحد</h1>
     <p class="fact" id="fact"></p>
+    <p class="trust" data-i18n="trust_local">بياناتك عندك — المحفوظات والسيرة على جهازك، والحساب اختياري.</p>
     <details class="head-more">
       <summary data-i18n="how_it_works">كيف يعمل الموقع؟</summary>
       <p class="intro" data-i18n="intro">إعلانات حقيقية من مصادر مفتوحة ولوحات شركات حول العالم. اختر الدولة من القائمة: الدول العربية أولاً، ثم بقية العالم، أو ابحث في «كل العالم». كل إعلان فيه رابط مباشر إلى الأصل. يعجبك إعلان؟ اضغط «احفظ» وترجع له من «محفوظاتي».</p>
     </details>
   </header>
+
+  <section class="why" id="journey" aria-labelledby="journey-t">
+    <h2 class="why-title" id="journey-t" data-i18n="jn_title">رحلتك للوظيفة مش إعلان واحد… دي 5 محطات</h2>
+    <p class="pick-lead" data-i18n="jn_lead">كل محطة عندها أدواتها جاهزة هنا، ومجانية.</p>
+    <ol class="why-list" id="journey-list">
+      <li><b data-i18n="jn1_t">إنت</b> — <span data-i18n="jn1_d">نقاط قوتك وقيمك وطريقة شغلك.</span> <a class="acclink" href="tools.html" data-i18n="jn1_a">أدوات السيرة والبروفايل</a></li>
+      <li><b data-i18n="jn2_t">أوراقك</b> — <span data-i18n="jn2_d">سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.</span> <a class="acclink" href="tools.html" data-i18n="jn2_a">مولّد السيرة</a></li>
+      <li><b data-i18n="jn3_t">المقابلة</b> — <span data-i18n="jn3_d">عدّاد لموعدك، خطة تجهيز، ومدرّب «عرّف نفسك في 30 ثانية».</span> <a class="acclink" href="tools.html" data-i18n="jn3_a">أسئلة المقابلة</a></li>
+      <li><b data-i18n="jn4_t">الوظيفة</b> — <span id="jn4-d">إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.</span> <a class="acclink" href="#results" data-i18n="jn4_a">النتائج</a></li>
+      <li><b data-i18n="jn5_t">أول 90 يوم</b> — <span data-i18n="jn5_d">أدلة التعامل مع مديرك وفريقك.</span> <a class="acclink" href="tools.html" data-i18n="jn5_a">دليل جديد</a></li>
+    </ol>
+    <p><a class="btn chip" href="tools.html" data-i18n="jn_cta">ابدأ من المحطة اللي إنت فيها</a></p>
+  </section>
 
   <section class="why" id="why" hidden>
     <h2 class="why-title" data-i18n="why_title">إيه اللي بيميّز الصفحة دي</h2>
@@ -271,7 +285,7 @@ small,.note,.muted{font-size:13px}
 <script src="supabase.min.js"></script>
 <script src="visa.js"></script>
 <script src="verified.js"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 <script src="account.js?v=2"></script>
 <script src="features.js?v=11"></script>
 <script src="providers-data.js"></script>
