@@ -1484,7 +1484,7 @@ function applyAr(jobs) {
 const AR_OD_KEY = 'jobs:ar:od:v1';
 let AR_OD = {};
 try { AR_OD = JSON.parse(localStorage.getItem(AR_OD_KEY) || '{}') || {}; } catch (e) { AR_OD = {}; }
-let AR_OD_DONE = false;
+let AR_OD_BUSY = false;
 function arOdSave() { try { localStorage.setItem(AR_OD_KEY, JSON.stringify(AR_OD)); } catch (e) {} }
 function arTr(text) {
   const q = encodeURIComponent(String(text || '').slice(0, 460));
@@ -1495,7 +1495,7 @@ function arTr(text) {
     .catch(() => '');
 }
 function arOnDemand(jobs) {
-  if (LANG !== 'ar' || AR_OD_DONE || !AR_MAP) return;
+  if (LANG !== 'ar' || AR_OD_BUSY || !AR_MAP) return;
   const need = [];
   for (const j of jobs) {
     const k = arKey(j);
@@ -1504,22 +1504,23 @@ function arOnDemand(jobs) {
     if (need.length >= 30) break;
   }
   if (!need.length) return;
-  AR_OD_DONE = true;
+  AR_OD_BUSY = true;
   (async () => {
-    let i = 0, changed = false;
-    const worker = async () => {
-      while (i < need.length) {
-        const j = need[i++];
+    let ok = 0;
+    for (const j of need) {
+      try {
         const t = await arTr(j.t);
-        if (!t) continue;
-        const s = j.snip ? await arTr(cleanSnip(j.snip).slice(0, 380)) : '';
-        AR_OD[arKey(j)] = { t: t, snip: s || '' };
-        changed = true;
-      }
-    };
-    await Promise.all([worker(), worker(), worker()]);
-    arOdSave();
-    if (changed && LANG === 'ar' && DATA && DATA.jobs) { applyAr(DATA.jobs); render(); }
+        if (t && t !== j.t) {
+          const s = j.snip ? await arTr(cleanSnip(j.snip).slice(0, 380)) : '';
+          AR_OD[arKey(j)] = { t: t, snip: s || '' };
+          ok++;
+          arOdSave();
+        }
+      } catch (e) { /* عنصر واحد فشل ما يوقفش الباقي */ }
+      await new Promise((r) => setTimeout(r, 350));
+    }
+    AR_OD_BUSY = false;
+    if (ok && LANG === 'ar' && DATA && DATA.jobs) { applyAr(DATA.jobs); render(); }
   })();
 }
 if (LANG === 'ar') {
