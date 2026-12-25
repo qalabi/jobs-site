@@ -56,35 +56,7 @@ small,.note,.muted{font-size:13px}
     <textarea id="out" rows="16" style="width:100%;max-width:560px" aria-label="الخطاب"></textarea>
   </section>
 <script src="https://qalabi.github.io/invoice-check/reader.js?v=1"></script>
-<script>
-(function(){
-  var LANG='ar'; try{ if(localStorage.getItem('jobs:lang:v1')==='en') LANG='en'; }catch(err){}
-  function T(a,b){ return LANG==='en'?b:a; }
-  var inp=document.getElementById('cvfile'), msg=document.getElementById('cvmsg'), lab=document.getElementById('cvlabel');
-  if(!inp) return;
-  if(lab) lab.textContent = T('ارفع سيرتك الذاتية (PDF أو نص) وهنملأ الخانات', 'Upload your CV (PDF or text) and we will fill the fields');
-  function say(t){ msg.textContent=t; }
-  inp.addEventListener('change', function(){
-    var f=inp.files&&inp.files[0]; if(!f) return;
-    if(!window.MQReader){ say(T('القارئ مش متحمّل، حدّث الصفحة وجرب تاني.','The reader did not load. Refresh and try again.')); return; }
-    say(T('بنقرا الملف…','Reading the file…'));
-    MQReader.read(f).then(function(res){
-      if(!res || res.needsOcr || res.kind==='image'){ say(T('ده ملف صورة، محتاج تحويله نص (OCR). ارفع PDF أو نص.','That is an image file and needs text conversion (OCR). Upload a PDF or text file.')); return; }
-      var t=res.text||''; if(!t.trim()){ say(T('الملف فاضي أو مش مقروء.','The file is empty or unreadable.')); return; }
-      var boxes=document.querySelectorAll('#f input, #f textarea');
-      var filled=[];
-      var lines=t.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
-      var nm=(lines[0]||'').replace(/[|•·].*$/,'').trim();
-      if(nm && nm.length<40 && boxes[0] && !boxes[0].value){ boxes[0].value=nm; filled.push(T('الاسم','name')); }
-      var ym=t.match(/(\d{1,2})\s*\+?\s*(?:years?|yrs?|سنة|سنين|سنوات)/i);
-      if(ym && boxes[3] && !boxes[3].value){ boxes[3].value=ym[1]; filled.push(T('الخبرة','experience')); }
-      var sm=t.match(/(?:skills|المهارات)\s*[:\-]?\s*([^\n\.]{3,120})/i);
-      if(sm && boxes[4] && !boxes[4].value){ boxes[4].value=sm[1].trim().replace(/\s*,\s*/g,', ').slice(0,120); filled.push(T('المهارات','skills')); }
-      say(filled.length ? T('اتعبّى: '+filled.join('، ')+'. راجع الباقي واملاه.', 'Filled: '+filled.join(', ')+'. Check the rest and fill them in.') : T('مقدرتش أطلّع بيانات، املأ الخانات بنفسك.','Could not pick out details. Fill the fields yourself.'));
-    }).catch(function(){ say(T('حصلت مشكلة في قراءة الملف.','Something went wrong reading the file.')); });
-  });
-})();
-</script>
+<script src="cv-fill.js?v=1"></script>
 </main>
 <script>
 (function () {
