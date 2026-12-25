@@ -36,15 +36,18 @@ jobs:
           JOOBLE_KEYS: ${{ secrets.JOOBLE_KEYS }}
         run: node scripts/refresh.mjs
 
+      - name: بناء الفهرس من نفس البيانات
+        run: node scripts/build-index.mjs
+
       - name: حفظ التغييرات
         run: |
-          if git diff --quiet -- data.json; then
+          if git diff --quiet -- data.json idx.json first.json all.json a c d; then
             echo "لا تغيير في البيانات اليوم"
             exit 0
           fi
           git config user.name "jobs-refresh-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.json
+          git add data.json idx.json first.json all.json a c d
           git commit -m "تحديث بيانات الوظائف $(date -u +%Y-%m-%d)"
           git push
 

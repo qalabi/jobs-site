@@ -518,6 +518,14 @@ function isInternalPosting(job) {
   if (/internal only|employees only|internal posting|staff only/i.test(t)) return true;
   return /[\-–—]\s*internal\s*$/i.test(c) || INTERNAL_RE.test(c);
 }
+/* العدد المعروض والمصدَّر من نفس المصفوفة — مفيش رقم مخزّن بيتعرض لوحده. */
+const totalJobs = () => (typeof DATA !== 'undefined' && DATA && DATA.jobs) ? DATA.jobs.length : 0;
+const totalSources = () => {
+  if (typeof DATA === 'undefined' || !DATA || !DATA.jobs) return 0;
+  const set = {};
+  DATA.jobs.forEach((j) => { if (j && j.src) set[j.src] = 1; });
+  return Object.keys(set).length;
+};
 const scoped = () => (state.remote ? DATA.jobs.filter(isRemote) : DATA.jobs.filter(inCountry)).filter((j) => !isInternalPosting(j));
 const remoteCount = () => DATA.jobs.reduce((n, j) => n + (j.r ? 1 : 0), 0);
 
@@ -737,7 +745,7 @@ function renderPicker() {
     const all = document.createElement('button');
     all.type = 'button';
     all.className = 'btn chip';
-    all.textContent = `${tr('all_world')} (${num(DATA.partial ? DATA.stats.total : DATA.jobs.length)})`;
+    all.textContent = `${tr('all_world')} (${num(totalJobs())})`;
     all.addEventListener('click', () => chooseCountry('all'));
     host.appendChild(all);
   }
@@ -1188,7 +1196,7 @@ function renderElig(pool) {
 
 function render() {
   if (!DATA) return;
-  el('fact').textContent = tr('fact', num(DATA.stats.total), Object.keys(DATA.stats.bySource).length);
+  el('fact').textContent = tr('fact', num(totalJobs()), num(totalSources()));
   const btn = el('country-btn');
   btn.hidden = state.country === null;
   if (state.country !== null) btn.textContent = tr('country_btn', countryName(state.country));
@@ -1221,7 +1229,7 @@ function render() {
     /* وطول ما الملف الكامل ما وصلش، الرقم المعروض هو اللي على الشاشة فعلًا + سطر صريح
        إن الباقي بينزل. ممنوع نعرض إجمالي النتايج مش مغطّياهم. */
     el('count').textContent = DATA.partial
-      ? tr('count_loading', num(all.length), num(DATA.stats.total))
+      ? tr('count_loading', num(all.length), num(totalJobs()))
       : (state.remote
         ? tr('count_remote', num(all.length))
         : (all.length === base.length
@@ -1259,7 +1267,7 @@ function renderJourney() {
   const host = el('jn4-d');
   if (!host || !DATA) return;
   const stats = DATA.stats || {};
-  const total = stats.total || DATA.total || (DATA.jobs || []).length;
+  const total = totalJobs();
   const sources = stats.bySource ? Object.keys(stats.bySource).length : (DATA.sources || []).length;
   host.textContent = tr('jn4_d', num(total), num(sources));
 }
@@ -1268,7 +1276,7 @@ function renderWhy() {
   const host = el('why-list');
   if (!host || !DATA) return;
   const stats = DATA.stats || {};
-  const total = stats.total || DATA.total || DATA.jobs.length;
+  const total = totalJobs();
   const sources = stats.bySource ? Object.keys(stats.bySource).length : (DATA.sources || []).length;
   const countries = DATA.partial && DATA.counts ? Object.keys(DATA.counts).length : Object.keys(stats.byCountry || DATA.counts || {}).length;
   const items = [
