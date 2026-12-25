@@ -2,7 +2,9 @@
    وبناء نص الطلب وإرساله إلى خدمة النماذج (Web3Forms) بالمفتاح العام. */
 const LANG_KEY = 'jobs:lang:v1';
 let LANG = 'ar';
-try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') LANG = v; } catch { /* التخزين غير متاح */ }
+let _stored = null;
+try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') { LANG = v; _stored = v; } } catch { /* التخزين غير متاح */ }
+if (!_stored) { try { const d = document.documentElement.getAttribute('lang'); if (d === 'en' || d === 'ar') LANG = d; } catch (e) {} }
 /* ?lang=en|ar في الرابط يغلب المحفوظ: اللينك الإنجليزي يفتح إنجليزي لأي زائر جديد. */
 try {
   const _q = new URLSearchParams(location.search).get('lang');
