@@ -686,4 +686,4 @@ body.acct-view #hero, body.acct-view #why{display:none}
   .card-actions{gap:6px}
 }
 
-@media(max-width:640px){.feed-head>div:first-child{flex:1 1 100%;min-width:0}.btn.chip{min-height:44px;display:inline-flex;align-items:center;padding-top:8px;padding-bottom:8px}}
+@media(max-width:640px){.feed-head>div:first-child{flex:1 1 100%;min-width:0}.btn.chip{min-height:44px!important;display:inline-flex!important;align-items:center;padding-top:8px;padding-bottom:8px}}
