@@ -1722,6 +1722,11 @@ getJSON('idx.json?d=' + new Date().toISOString().slice(0, 10))
     meta.partial = true;
     meta.jobs = [];
     hydrate(meta);
+    /* idx.json بيكتب الإجمالي وقت بنائه؛ ملف التشنكات (a/index.json) هو اللي بيتحمّل
+       فعلًا. نقرا رقمه في الخلفية ونصحّح الرقم المعلن عشان ما يبقاش عندنا رقمان. */
+    getJSON('a/index.json').then((ix) => {
+      if (ix && ix.total && DATA && DATA.total !== ix.total) { DATA.total = ix.total; render(); }
+    }).catch(() => {});
     const cc = initialCountry();
     if (!cc || cc === 'all') {
       /* من يفتح محفوظاتي لا ينتظر تنزيل ملف كل الإعلانات. */
