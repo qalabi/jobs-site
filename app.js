@@ -1293,8 +1293,24 @@ function csvCell(v) {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-function exportCSV() {
+async function exportCSV() {
   if (!DATA) return;
+  /* لو الصفحة لسه محمّلة جزء من البيانات (first.json) لازم نستنى التحميل الكامل
+     الأول، وإلا الملف بيطلع ناقص. الزرار بيتقفل أثناء الانتظار عشان مايتداسش مرتين. */
+  if (DATA.partial) {
+    const btn = exportBtn;
+    if (btn && btn.dataset.busy === '1') return;
+    const label = btn ? btn.textContent : '';
+    if (btn) { btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = LANG === 'en' ? 'Loading all jobs…' : 'بنجهّز كل الوظائف…'; }
+    try {
+      await loadAll();
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = label; delete btn.dataset.busy; }
+      el('count').textContent = LANG === 'en' ? 'Could not load all jobs. Try again.' : 'مش قادر أحمّل كل الوظائف. جرّب تاني.';
+      return;
+    }
+    if (btn) { btn.disabled = false; btn.textContent = label; delete btn.dataset.busy; }
+  }
   const rows = filtered();
   if (!rows.length) { el('count').textContent = tr('export_empty'); return; }
   const head = LANG === 'en'
