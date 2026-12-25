@@ -519,7 +519,11 @@ function isInternalPosting(job) {
   return /[\-–—]\s*internal\s*$/i.test(c) || INTERNAL_RE.test(c);
 }
 /* العدد المعروض والمصدَّر من نفس المصفوفة — مفيش رقم مخزّن بيتعرض لوحده. */
-const totalJobs = () => (typeof DATA !== 'undefined' && DATA && DATA.jobs) ? DATA.jobs.length : 0;
+const totalJobs = () => {
+  try { return scoped().length; } catch (e) { return (typeof DATA !== 'undefined' && DATA && DATA.jobs) ? DATA.jobs.length : 0; }
+};
+/* أثناء التحميل الجزئي: العدد الكلي المعلن في first.json (نفس رقم الفهرس) */
+const declaredTotal = () => (typeof DATA !== 'undefined' && DATA && DATA.total) ? DATA.total : totalJobs();
 const totalSources = () => {
   if (typeof DATA === 'undefined' || !DATA || !DATA.jobs) return 0;
   const set = {};
@@ -1229,7 +1233,7 @@ function render() {
     /* وطول ما الملف الكامل ما وصلش، الرقم المعروض هو اللي على الشاشة فعلًا + سطر صريح
        إن الباقي بينزل. ممنوع نعرض إجمالي النتايج مش مغطّياهم. */
     el('count').textContent = DATA.partial
-      ? tr('count_loading', num(all.length), num(totalJobs()))
+      ? tr('count_loading', num(all.length), num(declaredTotal()))
       : (state.remote
         ? tr('count_remote', num(all.length))
         : (all.length === base.length
