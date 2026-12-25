@@ -151,10 +151,11 @@ export function buildIndex(ROOT = HERE) {
   }
 
   const biggest = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 5);
-  return `idx.json + ${groups.size} ملف دولة · ${jobs.length} إعلان · أكبر الدول: ${biggest.map(([cc, l]) => `${cc} ${l.length}`).join(', ')}`;
+  return { summary: `idx.json + ${groups.size} ملف دولة · ${jobs.length} إعلان · أكبر الدول: ${biggest.map(([cc, l]) => `${cc} ${l.length}`).join(', ')}`, total: jobs.length };
 }
 
 /* لما يشتغل لوحده: node scripts/build-index.mjs */
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  console.log(buildIndex());
+  const r = buildIndex();
+  console.log(r.summary || r);
 }

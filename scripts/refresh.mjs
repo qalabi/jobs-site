@@ -1364,6 +1364,29 @@ async function main() {
     console.error(`تعذّر بناء الفيدز: ${err.message}`);
   }
 
+  // بناء فهرس التحميل (idx.json · a/ · first.json · all.json · c/ · d/) من نفس data.json
+  // وتجهيزه للالتزام في نفس الخطوة — عشان كل الملفات تطلع بنفس الرقم ومفيش فهرس قديم.
+  try {
+    const { buildIndex } = await import('./build-index.mjs');
+    const built = buildIndex();
+    console.log(built.summary || built);
+    /* data.json بيتكتب قبل إزالة التكرار، فبنصحّح رقمه لرقم الفهرس النهائي
+       عشان كل الملفات تقول نفس الرقم. */
+    try {
+      const dj = JSON.parse(readFileSync(join(ROOT, 'data.json'), 'utf8'));
+      if (built && typeof built.total === 'number') {
+        dj.total = built.total;
+        if (dj.stats) dj.stats.total = built.total;
+        writeFileSync(join(ROOT, 'data.json'), JSON.stringify(dj));
+      }
+    } catch (e) { console.error(`تعذّر تصحيح رقم data.json: ${e.message}`); }
+    if (process.env.GITHUB_ACTIONS) {
+      execSync('git add -A -- idx.json first.json all.json a c d', { stdio: 'inherit', cwd: ROOT });
+    }
+  } catch (err) {
+    console.error(`تعذّر بناء الفهرس: ${err.message}`);
+  }
+
   console.error(`تم: ${jobs.length} إعلان من ${Object.keys(bySource).length} مصدراً`);
 
   const failed = status.filter((s) => !s.ok);
