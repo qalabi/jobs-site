@@ -59,4 +59,27 @@ writeFileSync(join(ROOT, 'feeds', 'index.html'), `<!doctype html><html lang="ar"
 <p><a href="../">← العودة إلى Wazaef</a> · آخر تحديث: ${built.toISOString().slice(0, 10)}</p>
 <ul>${li}</ul></body></html>
 `);
+
+/* النسخة الإنجليزية من صفحة الخلاصات — نفس القائمة بأسماء دول إنجليزية من Intl. */
+const dnEn = new Intl.DisplayNames(['en'], { type: 'region' });
+const rowsEn = rows.map(([f, n]) => {
+  const m = /^c-([A-Z]{2})\.xml$/.exec(f);
+  if (!m) {
+    const map = { 'كل الوظائف (الأحدث)': 'All jobs (newest)', 'وظائف عن بُعد': 'Remote jobs' };
+    return [f, map[n] || n];
+  }
+  const num = (n.match(/(\d+)/) || [])[1] || '0';
+  return [f, `${dnEn.of(m[1]) || m[1]} (${num} listings)`];
+});
+const liEn = rowsEn.map(([f, n]) => `<li><a href="${f}">${esc(n)}</a> <code>${BASE}/feeds/${f}</code></li>`).join('\n');
+writeFileSync(join(ROOT, 'feeds', 'index-en.html'), `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job RSS feeds — Qataf</title><meta name="description" content="Subscribe to an RSS feed for a country or for remote jobs and get new listings in any news reader.">
+<link rel="alternate" type="application/rss+xml" title="Qataf — latest jobs" href="all.xml">
+<link rel="canonical" href="${BASE}/feeds/index-en.html"><link rel="alternate" hreflang="ar" href="${BASE}/feeds/"><link rel="alternate" hreflang="en" href="${BASE}/feeds/index-en.html"><link rel="alternate" hreflang="x-default" href="${BASE}/feeds/">
+<style>body{font:16px/1.7 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;color:#1a1d21;background:#fff}code{display:block;direction:ltr;text-align:left;font-size:12px;color:#5b6470;word-break:break-all}li{margin:0 0 12px}a{color:#0b6b4d}@media(prefers-color-scheme:dark){body{background:#0e1512;color:#f2efe6}code{color:#b4bdb7}a{color:#6fd1a0}}</style></head><body>
+<h1>Job RSS feeds</h1>
+<p>Copy a feed link into any RSS reader and new listings reach you without opening the site. The feeds refresh with the daily data update, and each feed holds the latest ${MAX_ITEMS} listings. Clicking a listing opens it on Qataf, with the link to the original advert.</p>
+<p><a href="../">← Back to Qataf</a> · Last updated: ${built.toISOString().slice(0, 10)}</p>
+<ul>${liEn}</ul></body></html>
+`);
 console.log(`feeds: ${rows.length} (items per feed ≤ ${MAX_ITEMS})`);
