@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>انشر وظيفة — الوظائف</title>
+<meta name="description" content="انشر إعلان وظيفة على موقع وظائف: مراجعة يدوية خلال ٢٤ ساعة، والنشر مجاني في الفترة الحالية.">
+<meta name="theme-color" content="#081020">
+<link rel="stylesheet" href="style.css?v=20">
+<style>
+  .post-wrap{max-width:820px;margin:0 auto;padding:26px 18px 70px}
+  .post-wrap h1{font-size:30px;margin:6px 0 10px}
+  .post-wrap p.lead{color:#5b6068;margin:0 0 22px}
+  .tiers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+  .tier{border:1px solid #e3e3de;border-radius:12px;padding:16px;background:#fff;cursor:pointer}
+  .tier.sel{border-color:#3f4ec0;box-shadow:0 0 0 2px rgba(63,78,192,.12)}
+  .tier b{display:block;font-size:17px}
+  .tier .pr{font-size:24px;font-weight:700;color:#3f4ec0;margin:6px 0}
+  .tier small{color:#868c96}
+  form.post{background:#fff;border:1px solid #e3e3de;border-radius:14px;padding:20px;display:grid;gap:12px}
+  .f{display:grid;gap:6px;min-width:0}
+  label{font-size:14px;color:#4d525c}
+  input,select,textarea{font-family:inherit;font-size:16px;padding:11px 13px;border:1px solid #e3e3de;border-radius:10px;width:100%;box-sizing:border-box;min-width:0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two>*{min-width:0}
+  .pay{display:none;background:#e8f6f0;border:1px solid #bfe6d6;border-radius:14px;padding:18px;margin-top:16px}
+  .pay.on{display:block}
+  .note{font-size:13.5px;color:#868c96}
+  @media(max-width:700px){.tiers,.two{grid-template-columns:1fr}}
+</style>
+<link rel="canonical" href="https://qalabi.github.io/jobs-site/post-en.html"><link rel="alternate" hreflang="ar" href="https://qalabi.github.io/jobs-site/post.html"><link rel="alternate" hreflang="en" href="https://qalabi.github.io/jobs-site/post-en.html"><link rel="alternate" hreflang="x-default" href="https://qalabi.github.io/jobs-site/post.html"></head>
+<body>
+<main class="page">
+  <nav class="topbar">
+    <a class="brand" href="index.html" style="text-decoration:none"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span>Qataf</span></a>
+    <a class="btn chip" href="index.html" id="nav-back">رجوع للوظائف</a>
+    <a class="btn chip" href="?lang=ar" id="plang">عربي</a>
+  </nav>
+  <div class="post-wrap">
+    <h1 id="h1">انشر وظيفة على الموقع</h1>
+    <p class="lead" id="lead">ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.</p>
+
+    
+
+    <form class="post" id="jobForm">
+      <div class="two">
+        <div class="f"><label id="l-company">اسم الشركة</label><input name="company" required></div>
+        <div class="f"><label id="l-country">الدولة</label><input name="country" required placeholder="كندا / السعودية / ألمانيا..."></div>
+      </div>
+      <div class="two">
+        <div class="f"><label id="l-title">المسمى الوظيفي</label><input name="title" required></div>
+        <div class="f"><label id="l-type">نوع الدوام</label>
+          <select name="type"><option>دوام كامل</option><option>دوام جزئي</option><option>عن بُعد</option><option>تدريب</option><option>عمل حر</option></select>
+        </div>
+      </div>
+      <div class="f"><label id="l-salary">الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="مثال: 15,000 جنيه / $800"></div>
+      <div class="f"><label id="l-details">وصف الوظيفة والمهام</label><textarea name="details" rows="5" required placeholder="المهام، المتطلبات، والخبرة المطلوبة"></textarea></div>
+      <div class="f"><label id="l-apply">طريقة التقديم (بريد أو رابط)</label><input name="apply" required placeholder="jobs@company.com أو رابط النموذج"></div>
+      <div class="f"><label id="l-contact">وسيلة تواصل معك</label><input name="contact" required placeholder="واتساب أو بريد"></div>
+      <button class="btn" type="submit" id="sendBtn" style="background:#3f4ec0;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:16px;cursor:pointer">ابعت الإعلان</button>
+      <p class="note" id="n1">بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.</p>
+      <p class="note" id="n2">لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.</p>
+    </form>
+
+    
+</main>
+<script>
+(function () {
+  var LANGKEY = 'jobs:lang:v1';
+  var LANG = (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (q === 'en' || q === 'ar') { try { localStorage.setItem(LANGKEY, q); } catch (e) {} return q; }
+    try { var v = localStorage.getItem(LANGKEY); if (v === 'en' || v === 'ar') return v; } catch (e) {}
+    try { var d = document.documentElement.getAttribute('lang'); if (d === 'en' || d === 'ar') return d; } catch (e) {}
+    return 'ar';
+  })();
+  window.POST_LANG = LANG;
+  function T(a, b) { return LANG === 'en' ? b : a; }
+  function set(id, ar, en) { var el = document.getElementById(id); if (el) el.textContent = T(ar, en); }
+  function applyPostLang() {
+    var en = LANG === 'en';
+    document.documentElement.lang = en ? 'en' : 'ar';
+    document.documentElement.dir = en ? 'ltr' : 'rtl';
+    document.title = T('انشر وظيفة على الموقع', 'Post a job on the site');
+    set('nav-back', 'رجوع للوظائف', 'Back to jobs');
+    set('h1', 'انشر وظيفة على الموقع', 'Post a job on the site');
+    set('lead', 'ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.', 'Send the job details and we review them before publishing within 24 hours. Posting is free for now, and there is no payment on this page.');
+    set('l-company', 'اسم الشركة', 'Company name');
+    set('l-country', 'الدولة', 'Country');
+    set('l-title', 'المسمى الوظيفي', 'Job title');
+    set('l-type', 'نوع الدوام', 'Work type');
+    set('l-salary', 'الراتب (اختياري، اكتبه لو هتعلنه)', 'Salary (optional, fill it if you will publish it)');
+    set('l-details', 'وصف الوظيفة والمهام', 'Job description and duties');
+    set('l-apply', 'طريقة التقديم (بريد أو رابط)', 'How to apply (email or link)');
+    set('l-contact', 'وسيلة تواصل معك', 'How we reach you');
+    set('n1', 'بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.', 'We reject commission-only ads, network marketing, and any ad that is not a real job.');
+    set('n2', 'لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.', 'If you want the ad at the top of the results (a featured listing), say so in the description and we send you the details in our reply.');
+    var map = {
+      country: ['كندا / السعودية / ألمانيا...', 'Canada / Saudi Arabia / Germany…'],
+      salary: ['مثال: 15,000 جنيه / $800', 'e.g. 15,000 EGP / $800'],
+      details: ['المهام، المتطلبات، والخبرة المطلوبة', 'Duties, requirements and experience needed'],
+      apply: ['jobs@company.com أو رابط النموذج', 'jobs@company.com or a form link'],
+      contact: ['واتساب أو بريد', 'WhatsApp or email']
+    };
+    document.querySelectorAll('#jobForm input[name], #jobForm textarea[name]').forEach(function (el) {
+      var m = map[el.getAttribute('name')]; if (!m) return;
+      el.setAttribute('placeholder', T(m[0], m[1]));
+    });
+    var sel = document.querySelector('#jobForm select[name="type"]');
+    if (sel) {
+      var opts = [['دوام كامل', 'Full-time'], ['دوام جزئي', 'Part-time'], ['عن بُعد', 'Remote'], ['تدريب', 'Internship'], ['عمل حر', 'Freelance']];
+      opts.forEach(function (o, i) { if (sel.options[i]) { sel.options[i].textContent = T(o[0], o[1]); } });
+    }
+    var btn = document.getElementById('sendBtn');
+    if (btn && !btn.disabled) btn.textContent = T('ابعت الإعلان', 'Send the ad');
+    var pl = document.getElementById('plang');
+    if (pl) { pl.textContent = en ? 'عربي' : 'EN'; pl.setAttribute('href', en ? '?lang=ar' : '?lang=en'); }
+    var lg = document.querySelector('.legal-notice [data-i18n="legal"]');
+    if (lg) lg.textContent = en ? '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.' : '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.';
+  }
+  applyPostLang();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyPostLang);
+})();
+</script>
+<script>
+/* QFORM — نقطة استقبال طلبات المواقع.
+   كل طلب بيتحفظ في شيت عند صاحب المواقع، وبيوصله بريد من حسابه هو نفسه.
+   مفيش وسيط بريد تالت طرف، فمفيش سبام. */
+var QFORM = (function () {
+  var URL = 'https://script.google.com/macros/s/AKfycbw3fU9VHVd9YzD7nPCxQSh5SZqvLqXXOEkNzSjlmUiDmdhr5C62ba9LsJzamLESYcUy/exec';
+  var T = 'qf-2026-9c41d7b2';
+  function send(site, form, fields) {
+    var f = {}, k;
+    fields = fields || {};
+    for (k in fields) {
+      if (!Object.prototype.hasOwnProperty.call(fields, k)) continue;
+      if (k === 'access_key' || k === 'from_name' || k === 'subject') continue;
+      f[k] = fields[k];
+    }
+    var name = form || fields.subject || 'طلب جديد';
+    return fetch(URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ t: T, site: site, form: name, fields: f })
+    }).then(function (r) {
+      if (!r.ok) return bad(r.status);
+      return r.json().then(function (j) {
+        var ok = !!(j && j.ok);
+        return { ok: ok, status: r.status, json: function () { return Promise.resolve({ success: ok }); } };
+      }, function () {
+        return { ok: true, status: r.status, json: function () { return Promise.resolve({ success: true }); } };
+      });
+    }).catch(function () { return bad(0); });
+  }
+  function bad(status) {
+    return { ok: false, status: status, json: function () { return Promise.resolve({ success: false }); } };
+  }
+  return { send: send };
+})();
+
+const W3F_KEY = "5540ae43-bff3-4137-b36d-840a585f30c6";
+document.getElementById("jobForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target).entries());
+  const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent=(window.POST_LANG==="en"?"Sending…":"بنبعت...");
+  try{ await QFORM.send('jobs-site', null, {access_key:W3F_KEY, from_name:"موقع وظائف — إعلان جديد", subject:`إعلان وظيفة — ${d.company} — ${d.title}`,
+    "الشركة":d.company,"الدولة":d.country,"الوظيفة":d.title,"النوع":d.type,"الراتب":d.salary||"-","الوصف":d.details,"التقديم":d.apply,"التواصل":d.contact}); }catch(err){}
+  e.target.innerHTML = '<div class="note">'+(window.POST_LANG==="en"?"We received your ad. We review it and reply within 24 hours.":"وصلنا إعلانك، وهنراجعه ونرد عليك خلال ٢٤ ساعة.")+'</div>';
+});
+</script>
+<div class="legal-notice" dir="auto" style="max-width:1100px;margin:26px auto 18px;padding:0 16px;font:400 12px/1.7 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#8a8f99;text-align:center;line-height:1.7"><span data-i18n="legal">© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.</span></div>
+</body>
+</html>

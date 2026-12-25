@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title id="page-title">محفوظاتي — الوظائف</title>
+<meta name="theme-color" content="#081020" />
+<meta name="robots" content="noindex, follow" />
+<meta name="description" content="الإعلانات التي حفظتها على هذا الجهاز. الحفظ داخل المتصفح، بلا حساب ولا تسجيل دخول." />
+<link rel="preload" href="brand/fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="brand/fonts/plex-ar-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="brand/fonts/plex-lat-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=14" />
+<link rel="stylesheet" href="brand/identity.css?v=26">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="brand/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="brand/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<style id="typeScale">/* مقياس تايبوغرافي واحد: ٦ أحجام عناوين + ٣ للنص */
+html{font-size:16px}
+body{font-size:15px;line-height:1.7}
+h1,h2,h3,h4,h5,h6{margin-block-start:0;line-height:1.25}
+h1{font-size:clamp(28px,2.4vw + 20px,52px) !important}
+h2{font-size:clamp(24px,1.9vw + 18px,40px) !important}
+h3{font-size:clamp(20px,1.3vw + 16px,30px) !important}
+h4{font-size:clamp(18px,0.9vw + 15px,24px) !important}
+h5{font-size:clamp(16px,0.5vw + 15px,20px) !important}
+h6{font-size:clamp(14.5px,0.3vw + 14px,17px) !important}
+.lead,.intro,.lede{font-size:clamp(15px,0.4vw + 14px,17px)}
+small,.note,.muted{font-size:13px}
+</style>
+<link rel="canonical" href="https://qalabi.github.io/jobs-site/saved.html><link rel="alternate" hreflang="ar" href="https://qalabi.github.io/jobs-site/saved-en.html"><link rel="alternate" hreflang="en" href="https://qalabi.github.io/jobs-site/saved.html><link rel="alternate" hreflang="x-default" href="https://qalabi.github.io/jobs-site/saved-en.html"><link rel="canonical" href="https://qalabi.github.io/jobs-site/saved-en.html"><link rel="alternate" hreflang="ar" href="https://qalabi.github.io/jobs-site/saved.html"><link rel="alternate" hreflang="en" href="https://qalabi.github.io/jobs-site/saved-en.html"><link rel="alternate" hreflang="x-default" href="https://qalabi.github.io/jobs-site/saved.html"></head>
+<body class="app">
+<main class="page">
+  <nav class="topbar">
+    <span class="brand"><img class="brand-mark" src="brand/mark.svg" alt="" width="22" height="22"><span id="brand-name">Qataf</span></span>
+    <button class="btn chip" id="lang-btn" type="button" aria-label="Language / اللغة">EN</button>
+    <a class="btn chip" id="back-btn" href="index.html">كل الوظائف</a>
+  </nav>
+
+  <header class="head">
+    <h1 id="h1">محفوظاتي</h1>
+    <p class="count" id="note"></p>
+  </header>
+
+  <section class="block">
+    <div class="list" id="list"></div>
+  </section>
+
+  <p class="closing" id="foot"></p>
+</main>
+
+<script>
+/* صفحة محفوظاتي: تقرأ نفس المحفوظات المخزّنة في هذا المتصفح على صفحة الوظائف
+   (jobs:saved:v1)، فلا تحتاج حساباً ولا خدمة خارجية. لا تعتمد على data.json،
+   فتفتح بسرعة حتى لو الشبكة بطيئة. */
+(function () {
+  'use strict';
+  var KEY = 'jobs:saved:v1';
+  var LANG_KEY = 'jobs:lang:v1';
+
+  var T = {
+    ar: { legal: '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.',
+      title: 'محفوظاتي — الوظائف',
+      brand: 'Qataf',
+      h1: 'محفوظاتي',
+      back: 'كل الوظائف',
+      lang: 'EN',
+      langAria: 'Switch to English',
+      noTitle: 'إعلان بدون عنوان',
+      noCompany: 'شركة غير مذكورة',
+      location: 'الموقع',
+      savedOn: 'محفوظ',
+      apply: 'قدّم',
+      remove: 'إزالة',
+      removeAria: function (s) { return 'إزالة «' + s + '» من محفوظاتي'; },
+      applyAria: function (s) { return 'قدّم على «' + s + '»'; },
+      note: function (n) { return n + ' إعلان محفوظ على هذا الجهاز. الإعلانات المحفوظة تبقى هنا حتى لو اختفت من قائمة اليوم.'; },
+      noteBad: function (n) { return n + ' إعلان محفوظ، لكن المتصفح رفض التخزين الدائم فستضيع المحفوظات عند إغلاق الصفحة.'; },
+      none: 'لا يوجد شيء محفوظ بعد.',
+      emptyTitle: 'محفوظاتي فاضية',
+      emptyBody: 'اضغط «احفظ» على أي إعلان في صفحة الوظائف ويرجع لك هنا. المحفوظات تُخزَّن في هذا المتصفح على هذا الجهاز، فلا تحتاج حساباً ولا تسجيل دخول.',
+      go: 'روح للوظائف',
+      foot: 'الحفظ في هذا المتصفح على هذا الجهاز فقط. لا حساب، ولا بريد، ولا رقم هاتف.'
+    },
+    en: { legal: '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.',
+      title: 'Saved jobs — Jobs',
+      brand: 'Qataf',
+      h1: 'Saved',
+      back: 'All jobs',
+      lang: 'ع',
+      langAria: 'التبديل إلى العربية',
+      noTitle: 'Listing with no title',
+      noCompany: 'Company not named',
+      location: 'Location',
+      savedOn: 'Saved',
+      apply: 'Apply',
+      remove: 'Remove',
+      removeAria: function (s) { return 'Remove "' + s + '" from saved'; },
+      applyAria: function (s) { return 'Apply to "' + s + '"'; },
+      note: function (n) { return n + ' saved on this device. Saved listings stay here even after they drop off today\'s list.'; },
+      noteBad: function (n) { return n + ' saved, but the browser refused permanent storage, so they will be lost when you close the page.'; },
+      none: 'Nothing saved yet.',
+      emptyTitle: 'Nothing saved yet',
+      emptyBody: 'Tap "Save" on any listing on the jobs page and it shows up here. Saved jobs are stored in this browser on this device, so you need no account or sign-in.',
+      go: 'Go to jobs',
+      foot: 'Saved in this browser on this device only. No account, no email, no phone number.'
+    }
+  };
+
+  var LANG = 'ar';
+  var _stored = null;
+  try { var v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') { LANG = v; _stored = v; } } catch (e) { /* التخزين غير متاح */ }
+  if (!_stored) { try { var _d = document.documentElement.getAttribute('lang'); if (_d === 'en' || _d === 'ar') LANG = _d; } catch (e) {} }
+
+  function t() { return T[LANG]; }
+  function el(id) { return document.getElementById(id); }
+
+  var storageOk = true;
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { storageOk = false; return []; }
+  }
+  function persist(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); }
+    catch (e) { storageOk = false; }
+  }
+
+  var SAVED = load();
+  var keyOf = function (j) { return j.key || j.k || j.url || j.t || ''; };
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat(LANG === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+    } catch (e) { return d.toISOString().slice(0, 10); }
+  }
+
+  function logo(j) {
+    if (!j.lg || !/^https:\/\//.test(j.lg)) return null;
+    var tile = document.createElement('span');
+    tile.className = 'logo real';
+    tile.setAttribute('aria-hidden', 'true');
+    var img = document.createElement('img');
+    img.alt = '';
+    img.width = 44;
+    img.height = 44;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', function () { tile.remove(); });
+    img.src = j.lg;
+    tile.appendChild(img);
+    return tile;
+  }
+
+  function card(j) {
+    var s = t();
+    var title = j.t || j.title || s.noTitle;
+    var node = document.createElement('article');
+    node.className = 'card is-saved';
+
+    var top = document.createElement('div');
+    top.className = 'card-top';
+    var tile = logo(j);
+    if (tile) top.appendChild(tile);
+    var text = document.createElement('div');
+    text.className = 'card-top-text';
+    var meta = document.createElement('p');
+    meta.className = 'card-meta';
+    var emp = document.createElement('span');
+    emp.className = 'employer';
+    emp.textContent = j.c || j.company || s.noCompany;
+    meta.appendChild(emp);
+    if (j.specAr && LANG === 'ar') meta.append(' · ', j.specAr);
+    var h = document.createElement('h3');
+    h.className = 'card-title';
+    h.textContent = title;
+    text.append(meta, h);
+    top.appendChild(text);
+    node.appendChild(top);
+
+    var dl = document.createElement('dl');
+    dl.className = 'fields';
+    var where = j.loc || (j.r ? (LANG === 'en' ? 'Remote' : 'عن بُعد') : '');
+    if (where) {
+      var d1 = document.createElement('div');
+      var k1 = document.createElement('dt'); k1.textContent = s.location;
+      var v1 = document.createElement('dd'); v1.textContent = where; v1.setAttribute('dir', 'auto');
+      d1.append(k1, v1);
+      dl.appendChild(d1);
+    }
+    var saved = fmtDate(j.savedAt);
+    if (saved) {
+      var d2 = document.createElement('div');
+      var k2 = document.createElement('dt'); k2.textContent = s.savedOn;
+      var v2 = document.createElement('dd'); v2.textContent = saved;
+      d2.append(k2, v2);
+      dl.appendChild(d2);
+    }
+    if (dl.children.length) node.appendChild(dl);
+
+    var foot = document.createElement('div');
+    foot.className = 'card-foot';
+    var actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    var rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'btn save on';
+    rm.innerHTML = '<span class="ico" aria-hidden="true">★</span> ';
+    rm.appendChild(document.createTextNode(s.remove));
+    rm.setAttribute('aria-label', s.removeAria(title));
+    rm.addEventListener('click', function () { remove(j); });
+    actions.appendChild(rm);
+
+    if (j.url) {
+      var a = document.createElement('a');
+      a.className = 'btn secondary open apply';
+      a.href = j.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = s.apply + ' ↗';
+      a.setAttribute('aria-label', s.applyAria(title));
+      actions.appendChild(a);
+    }
+    foot.appendChild(actions);
+    node.appendChild(foot);
+    return node;
+  }
+
+  function emptyState() {
+    var s = t();
+    var box = document.createElement('div');
+    box.className = 'callout empty';
+    var strong = document.createElement('strong');
+    strong.textContent = s.emptyTitle;
+    var p = document.createElement('p');
+    p.textContent = s.emptyBody;
+    var a = document.createElement('a');
+    a.className = 'btn secondary';
+    a.href = 'index.html';
+    a.textContent = s.go;
+    box.append(strong, p, a);
+    return box;
+  }
+
+  function render() {
+    var s = t();
+    var list = el('list');
+    list.textContent = '';
+    if (!SAVED.length) {
+      el('note').textContent = s.none;
+      list.appendChild(emptyState());
+      return;
+    }
+    el('note').textContent = storageOk ? s.note(SAVED.length) : s.noteBad(SAVED.length);
+    var sorted = SAVED.slice().sort(function (a, b) {
+      return String(b.savedAt || '').localeCompare(String(a.savedAt || ''));
+    });
+    for (var i = 0; i < sorted.length; i++) list.appendChild(card(sorted[i]));
+  }
+
+  function remove(j) {
+    var k = keyOf(j);
+    SAVED = SAVED.filter(function (x) { return keyOf(x) !== k; });
+    persist(SAVED);
+    render();
+  }
+
+  function applyStatic() {
+    var s = t();
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === 'en' ? 'ltr' : 'rtl';
+    el('page-title').textContent = s.title;
+    document.title = s.title;
+    el('brand-name').textContent = s.brand;
+    el('h1').textContent = s.h1;
+    el('back-btn').textContent = s.back;
+    el('foot').textContent = s.foot;
+    var lb = el('lang-btn');
+    lb.textContent = s.lang;
+    lb.setAttribute('aria-label', s.langAria);
+    lb.lang = LANG === 'en' ? 'ar' : 'en';
+  }
+
+  el('lang-btn').addEventListener('click', function () {
+    LANG = LANG === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* التخزين غير متاح */ }
+    applyStatic();
+    render();
+  });
+
+  /* لو حذفت إعلاناً من صفحة الوظائف في تاب تاني، الصفحة دي تتحدّث لوحدها. */
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { SAVED = load(); render(); }
+  });
+
+  applyStatic();
+  render();
+})();
+</script>
+</body>
+</html>

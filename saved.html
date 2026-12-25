@@ -30,7 +30,7 @@ h6{font-size:clamp(14.5px,0.3vw + 14px,17px) !important}
 .lead,.intro,.lede{font-size:clamp(15px,0.4vw + 14px,17px)}
 small,.note,.muted{font-size:13px}
 </style>
-</head>
+<link rel="canonical" href="https://qalabi.github.io/jobs-site/saved.html><link rel="alternate" hreflang="ar" href="https://qalabi.github.io/jobs-site/saved-en.html"><link rel="alternate" hreflang="en" href="https://qalabi.github.io/jobs-site/saved.html><link rel="alternate" hreflang="x-default" href="https://qalabi.github.io/jobs-site/saved-en.html"></head>
 <body class="app">
 <main class="page">
   <nav class="topbar">
@@ -110,7 +110,9 @@ small,.note,.muted{font-size:13px}
   };
 
   var LANG = 'ar';
-  try { var v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') LANG = v; } catch (e) { /* التخزين غير متاح */ }
+  var _stored = null;
+  try { var v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'ar') { LANG = v; _stored = v; } } catch (e) { /* التخزين غير متاح */ }
+  if (!_stored) { try { var _d = document.documentElement.getAttribute('lang'); if (_d === 'en' || _d === 'ar') LANG = _d; } catch (e) {} }
 
   function t() { return T[LANG]; }
   function el(id) { return document.getElementById(id); }
