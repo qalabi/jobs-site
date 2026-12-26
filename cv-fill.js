@@ -198,11 +198,11 @@
       var d = extract(t);
       var boxes = document.querySelectorAll('#f input, #f textarea');
       var filled = [], missed = [];
-      if (fill(boxes, d.name, 0)) filled.push(T('الاسم', 'name')); else if (!boxes[0].value && !d.name) missed.push(T('الاسم', 'name'));
-      if (fill(boxes, d.title, 1)) filled.push(T('المسمى', 'title')); else if (!boxes[1].value && !d.title) missed.push(T('المسمى', 'title'));
-      if (fill(boxes, d.company, 2)) filled.push(T('الشركة', 'company')); else if (!boxes[2].value && !d.company) missed.push(T('الشركة', 'company'));
-      if (fill(boxes, d.years, 3)) filled.push(T('سنوات الخبرة', 'years')); else if (!boxes[3].value && !d.years) missed.push(T('سنوات الخبرة', 'years'));
-      if (fill(boxes, d.skills, 4)) filled.push(T('المهارات', 'skills')); else if (!boxes[4].value && !d.skills) missed.push(T('المهارات', 'skills'));
+      if (fill(boxes, d.name, 0)) filled.push(T('الاسم', 'name')); else if (!(boxes[0] && boxes[0].value) && !d.name) missed.push(T('الاسم', 'name'));
+      if (fill(boxes, d.title, 1)) filled.push(T('المسمى', 'title')); else if (!(boxes[1] && boxes[1].value) && !d.title) missed.push(T('المسمى', 'title'));
+      if (fill(boxes, d.company, 2)) filled.push(T('الشركة', 'company')); else if (!(boxes[2] && boxes[2].value) && !d.company) missed.push(T('الشركة', 'company'));
+      if (fill(boxes, d.years, 3)) filled.push(T('سنوات الخبرة', 'years')); else if (!(boxes[3] && boxes[3].value) && !d.years) missed.push(T('سنوات الخبرة', 'years'));
+      if (fill(boxes, d.skills, 4)) filled.push(T('المهارات', 'skills')); else if (!(boxes[4] && boxes[4].value) && !d.skills) missed.push(T('المهارات', 'skills'));
       var isPdf = /\.pdf$/i.test(f.name || '') || f.type === 'application/pdf';
       var garbled = looksGarbled(t);
       if (d.company) reviewHint(boxes[2], isPdf, garbled, T('اسم الشركة', 'company name'));
@@ -212,6 +212,6 @@
       if (missed.length) out += (out ? ' ' : '') + T('مقدرتش أطلّع ' + missed.join('، ') + ' من الملف ده — اكتبها بنفسك، مش هخمّن.', 'Could not read ' + missed.join(', ') + ' from this file. Type them in yourself — I will not guess.');
       if (!filled.length && !missed.length) out = T('الخانات كانت مليانة أصلًا، سيبتها زي ما هي.', 'The fields were already filled, so I left them alone.');
       say(out);
-    }).catch(function (e) { say(T('حصلت مشكلة في قراءة الملف.', 'Something went wrong reading the file.') + (e && e.message ? ' [' + e.message + ']' : '')); });
+    }).catch(function () { say(T('حصلت مشكلة في قراءة الملف.', 'Something went wrong reading the file.')); });
   });
 })();
