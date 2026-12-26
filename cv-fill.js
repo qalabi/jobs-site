@@ -153,6 +153,8 @@
       delete input.dataset.cvflag;
       var i = flagged.indexOf(input);
       if (i >= 0) flagged.splice(i, 1);
+      var form = document.getElementById('f');
+      if (form) form.dispatchEvent(new Event('input', { bubbles: true }));
     };
     input.addEventListener('input', done);
   }
@@ -207,6 +209,10 @@
       var garbled = looksGarbled(t);
       if (d.company) reviewHint(boxes[2], isPdf, garbled, T('اسم الشركة', 'company name'));
       if (d.title) reviewHint(boxes[1], isPdf, garbled, T('المسمى', 'job title'));
+      if (window.CVFLAGS && window.CVFLAGS.active()) {
+        var form0 = document.getElementById('f');
+        if (form0) form0.dispatchEvent(new Event('input', { bubbles: true }));
+      }
       var out = '';
       if (filled.length) out = T('اتعبّى: ' + filled.join('، ') + '.', 'Filled: ' + filled.join(', ') + '.');
       if (missed.length) out += (out ? ' ' : '') + T('مقدرتش أطلّع ' + missed.join('، ') + ' من الملف ده — اكتبها بنفسك، مش هخمّن.', 'Could not read ' + missed.join(', ') + ' from this file. Type them in yourself — I will not guess.');
