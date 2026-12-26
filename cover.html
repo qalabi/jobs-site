@@ -99,7 +99,7 @@ small,.note,.muted{font-size:13px}
       return;
     }
     if (cpBtn) { cpBtn.disabled = false; cpBtn.textContent = T('نسخ الخطاب','Copy the letter'); }
-    out.value = 'Dear Hiring Team at ' + c + ','\n\nI am applying for the ' + t + ' position' + (y ? ' with ' + y + ' years of experience' : '') + '.' + (s ? ' My key strengths include ' + s + '.' : '') + (w ? '\n\nA highlight from my work: ' + w + '.' : '') + '\n\nI believe my background fits what ' + c + ' is looking for, and I would welcome the chance to discuss how I can contribute. My CV is attached.\n\nKind regards,\n' + n;
+    out.value = 'Dear Hiring Team at ' + c + ',\n\nI am applying for the ' + t + ' position' + (y ? ' with ' + y + ' years of experience' : '') + '.' + (s ? ' My key strengths include ' + s + '.' : '') + (w ? '\n\nA highlight from my work: ' + w + '.' : '') + '\n\nI believe my background fits what ' + c + ' is looking for, and I would welcome the chance to discuss how I can contribute. My CV is attached.\n\nKind regards,\n' + n;
     }
   }
   box.addEventListener('input', build);
