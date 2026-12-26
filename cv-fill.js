@@ -212,6 +212,6 @@
       if (missed.length) out += (out ? ' ' : '') + T('مقدرتش أطلّع ' + missed.join('، ') + ' من الملف ده — اكتبها بنفسك، مش هخمّن.', 'Could not read ' + missed.join(', ') + ' from this file. Type them in yourself — I will not guess.');
       if (!filled.length && !missed.length) out = T('الخانات كانت مليانة أصلًا، سيبتها زي ما هي.', 'The fields were already filled, so I left them alone.');
       say(out);
-    }).catch(function () { say(T('حصلت مشكلة في قراءة الملف.', 'Something went wrong reading the file.')); });
+    }).catch(function (e) { say(T('حصلت مشكلة في قراءة الملف.', 'Something went wrong reading the file.') + (e && e.message ? ' [' + e.message + ']' : '')); });
   });
 })();
