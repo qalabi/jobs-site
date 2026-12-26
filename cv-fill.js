@@ -137,6 +137,26 @@
   }
 
 
+
+  var flagged = [];
+  window.CVFLAGS = {
+    active: function () { return flagged.length > 0; },
+    reset: function () { flagged.forEach(function (i) { try { delete i.dataset.cvflag; } catch (e) {} }); flagged = []; }
+  };
+  function flag(input, hintId) {
+    input.dataset.cvflag = '1';
+    if (flagged.indexOf(input) < 0) flagged.push(input);
+    var done = function () {
+      input.removeEventListener('input', done);
+      var h = document.getElementById(hintId);
+      if (h && h.parentNode) h.parentNode.removeChild(h);
+      delete input.dataset.cvflag;
+      var i = flagged.indexOf(input);
+      if (i >= 0) flagged.splice(i, 1);
+    };
+    input.addEventListener('input', done);
+  }
+
   function looksGarbled(t) {
     if (!t) return false;
     if (/[\uFB50-\uFEFF]/.test(t)) return true;
@@ -155,6 +175,7 @@
     d.textContent = T('راجع ' + label + ' من الملف' + (garbled ? ' — النص المستخرج فيه حروف مقلوبة أو ملزوقة' : ' — النص جاي من PDF فممكن يكون فيه حروف مقلوبة'),
       'Check the ' + label + ' against the file' + (garbled ? ' — the extracted text has flipped or joined letters' : ' — it came from a PDF, so letters may be flipped'));
     input.parentNode.insertBefore(d, input.nextSibling);
+    flag(input, id);
   }
 
   function fill(boxes, val, i) {
@@ -168,6 +189,7 @@
     var f = inp.files && inp.files[0];
     if (!f) return;
     if (!window.MQReader) { say(T('القارئ مش متحمّل، حدّث الصفحة وجرب تاني.', 'The reader did not load. Refresh and try again.')); return; }
+    if (window.CVFLAGS) window.CVFLAGS.reset();
     say(T('بنقرا الملف…', 'Reading the file…'));
     MQReader.read(f).then(function (res) {
       if (!res || res.needsOcr || res.kind === 'image') { say(T('ده ملف صورة، محتاج تحويله نص (OCR). ارفع PDF أو نص.', 'That is an image file and needs text conversion (OCR). Upload a PDF or text file.')); return; }

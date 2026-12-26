@@ -56,7 +56,7 @@ small,.note,.muted{font-size:13px}
     <textarea id="out" rows="16" style="width:100%;max-width:560px" aria-label="الخطاب"></textarea>
   </section>
 <script src="https://qalabi.github.io/invoice-check/reader.js?v=1"></script>
-<script src="cv-fill.js?v=2"></script>
+<script src="cv-fill.js?v=3"></script>
 </main>
 <script>
 (function () {
@@ -92,7 +92,14 @@ small,.note,.muted{font-size:13px}
       out.value = 'السادة/ ' + c + '،\n\nتحية طيبة،\n\nأتقدم لشغل وظيفة «' + t + '»' + (y ? '، ولدي خبرة ' + y + ' سنوات في المجال' : '') + '.' + (s ? ' أبرز مهاراتي: ' + s + '.' : '') + (w ? '\n\nومن إنجازاتي: ' + w + '.' : '') + '\n\nأرى أن خبرتي تناسب احتياجات ' + c + '، ويسعدني أن أناقش معكم كيف أضيف قيمة للفريق. مرفق سيرتي الذاتية.\n\nمع خالص التقدير،\n' + n;
     } else {
       out.dir = 'ltr';
-      out.value = 'Dear Hiring Team at ' + c + ',\n\nI am applying for the ' + t + ' position' + (y ? ' with ' + y + ' years of experience' : '') + '.' + (s ? ' My key strengths include ' + s + '.' : '') + (w ? '\n\nA highlight from my work: ' + w + '.' : '') + '\n\nI believe my background fits what ' + c + ' is looking for, and I would welcome the chance to discuss how I can contribute. My CV is attached.\n\nKind regards,\n' + n;
+      var cpBtn = document.getElementById('copy');
+    if (window.CVFLAGS && window.CVFLAGS.active()) {
+      out.value = T('صلّح الخانة المعلَّمة فوق الأول — القيمة اللي فيها جاية من الملف وممكن تكون مقلوبة، ومش هتتبعت في خطاب.','Fix the flagged field above first — its value came from the file and may be flipped. It will not go out in a letter.');
+      if (cpBtn) { cpBtn.disabled = true; cpBtn.textContent = T('صلّح الاسم الأول','Fix the name first'); }
+      return;
+    }
+    if (cpBtn) { cpBtn.disabled = false; cpBtn.textContent = T('نسخ الخطاب','Copy the letter'); }
+    out.value = 'Dear Hiring Team at ' + c + ','\n\nI am applying for the ' + t + ' position' + (y ? ' with ' + y + ' years of experience' : '') + '.' + (s ? ' My key strengths include ' + s + '.' : '') + (w ? '\n\nA highlight from my work: ' + w + '.' : '') + '\n\nI believe my background fits what ' + c + ' is looking for, and I would welcome the chance to discuss how I can contribute. My CV is attached.\n\nKind regards,\n' + n;
     }
   }
   box.addEventListener('input', build);
