@@ -176,8 +176,22 @@
     d.style.cssText = 'font-size:12px;color:#8a6d3b;margin-top:4px';
     d.textContent = T('راجع ' + label + ' من الملف' + (garbled ? ' — النص المستخرج فيه حروف مقلوبة أو ملزوقة' : ' — النص جاي من PDF فممكن يكون فيه حروف مقلوبة'),
       'Check the ' + label + ' against the file' + (garbled ? ' — the extracted text has flipped or joined letters' : ' — it came from a PDF, so letters may be flipped'));
+    var okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.textContent = T('راجعته ✓', 'Checked ✓');
+    okBtn.style.cssText = 'margin-inline-start:8px;font-size:12px;padding:2px 8px;border:1px solid #d8cdb9;background:#fff;border-radius:6px;cursor:pointer';
+    d.appendChild(okBtn);
     input.parentNode.insertBefore(d, input.nextSibling);
     flag(input, id);
+    okBtn.addEventListener('click', function () {
+      var h = document.getElementById(id);
+      if (h && h.parentNode) h.parentNode.removeChild(h);
+      delete input.dataset.cvflag;
+      var i = flagged.indexOf(input);
+      if (i >= 0) flagged.splice(i, 1);
+      var form = document.getElementById('f');
+      if (form) form.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   }
 
   function fill(boxes, val, i) {
