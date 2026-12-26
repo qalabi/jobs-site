@@ -136,6 +136,27 @@
     return out;
   }
 
+
+  function looksGarbled(t) {
+    if (!t) return false;
+    if (/[\uFB50-\uFEFF]/.test(t)) return true;
+    if (/(^|\s)\S{20,}(\s|$)/.test(t)) return true;
+    return false;
+  }
+  function reviewHint(input, isPdf, garbled, label) {
+    if (!input || !input.parentNode) return;
+    var id = 'cvh-' + (input.id || label);
+    var old = document.getElementById(id);
+    if (old) old.parentNode.removeChild(old);
+    if (!isPdf) return;
+    var d = document.createElement('div');
+    d.id = id;
+    d.style.cssText = 'font-size:12px;color:#8a6d3b;margin-top:4px';
+    d.textContent = T('راجع ' + label + ' من الملف' + (garbled ? ' — النص المستخرج فيه حروف مقلوبة أو ملزوقة' : ' — النص جاي من PDF فممكن يكون فيه حروف مقلوبة'),
+      'Check the ' + label + ' against the file' + (garbled ? ' — the extracted text has flipped or joined letters' : ' — it came from a PDF, so letters may be flipped'));
+    input.parentNode.insertBefore(d, input.nextSibling);
+  }
+
   function fill(boxes, val, i) {
     if (!boxes[i] || boxes[i].value || !val) return false;
     boxes[i].value = val;
@@ -160,6 +181,10 @@
       if (fill(boxes, d.company, 2)) filled.push(T('الشركة', 'company')); else if (!boxes[2].value && !d.company) missed.push(T('الشركة', 'company'));
       if (fill(boxes, d.years, 3)) filled.push(T('سنوات الخبرة', 'years')); else if (!boxes[3].value && !d.years) missed.push(T('سنوات الخبرة', 'years'));
       if (fill(boxes, d.skills, 4)) filled.push(T('المهارات', 'skills')); else if (!boxes[4].value && !d.skills) missed.push(T('المهارات', 'skills'));
+      var isPdf = /\.pdf$/i.test(f.name || '') || f.type === 'application/pdf';
+      var garbled = looksGarbled(t);
+      if (d.company) reviewHint(boxes[2], isPdf, garbled, T('اسم الشركة', 'company name'));
+      if (d.title) reviewHint(boxes[1], isPdf, garbled, T('المسمى', 'job title'));
       var out = '';
       if (filled.length) out = T('اتعبّى: ' + filled.join('، ') + '.', 'Filled: ' + filled.join(', ') + '.');
       if (missed.length) out += (out ? ' ' : '') + T('مقدرتش أطلّع ' + missed.join('، ') + ' من الملف ده — اكتبها بنفسك، مش هخمّن.', 'Could not read ' + missed.join(', ') + ' from this file. Type them in yourself — I will not guess.');

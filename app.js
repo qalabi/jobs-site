@@ -523,7 +523,13 @@ const totalJobs = () => {
   try { return scoped().length; } catch (e) { return (typeof DATA !== 'undefined' && DATA && DATA.jobs) ? DATA.jobs.length : 0; }
 };
 /* أثناء التحميل الجزئي: العدد الكلي المعلن في first.json (نفس رقم الفهرس) */
-const declaredTotal = () => (typeof DATA !== 'undefined' && DATA && DATA.total) ? DATA.total : totalJobs();
+/* الرقم المعلن يُستخدم فقط أثناء التحميل الجزئي كوعد بالباقي.
+   وبعد ما البيانات تكتمل، العدد = طول المصفوفة المعروضة فعلًا، مش رقم مكتوب في أي ملف. */
+const declaredTotal = () => {
+  if (typeof DATA === 'undefined' || !DATA) return 0;
+  if (DATA.partial && DATA.total) return DATA.total;
+  return totalJobs();
+};
 const totalSources = () => {
   if (typeof DATA === 'undefined' || !DATA || !DATA.jobs) return 0;
   const set = {};
