@@ -1490,7 +1490,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
    الدولة المختارة بس (c/AE.json، حوالي 9 كيلوبايت مضغوط) ← والباقي بينزل في
    الخلفية ويدخل من غير ما الزائر يعمل حاجة. لو الملفات دي مش موجودة (تحديث فشل)
    بترجع لـ data.json زي الأول. */
-const getJSON = (url) => fetch(url, { cache: 'no-store' }).then((r) => {
+/* صفحات /xx/ بتحمّل ملفات البيانات من جذر الموقع، مش من مجلد اللغة */
+const QA_BASE = (window.QA_FIXED_LANG && window.QA_FIXED_LANG !== 'ar' && window.QA_FIXED_LANG !== 'en') ? '/jobs-site/' : '';
+const QA_URL = (u) => (/^https?:|^\//.test(u) ? u : QA_BASE + u);
+const getJSON = (url) => fetch(QA_URL(url), { cache: 'no-store' }).then((r) => {
   if (!r.ok) throw new Error(`${r.status} ${url}`);
   return r.json();
 });
@@ -1501,7 +1504,7 @@ let AR_MAP = null, AR_PROMISE = null;
 function loadAr() {
   if (AR_MAP) return Promise.resolve(AR_MAP);
   if (!AR_PROMISE) {
-    AR_PROMISE = fetch('ar.json', { cache: 'no-store' })
+    AR_PROMISE = fetch(QA_URL('ar.json'), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : {}))
       .then((m) => { AR_MAP = m || {}; return AR_MAP; })
       .catch(() => { AR_MAP = {}; return AR_MAP; });
