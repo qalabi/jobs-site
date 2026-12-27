@@ -417,7 +417,11 @@ function removeSaved(job) {
 
 /* ---------------------------------------------------------- تنسيق */
 
-const LOCALE = () => (LANG === 'en' ? 'en-GB' : 'ar');
+const LOCALE = () => {
+  const f = window.QA_FIXED_LANG;
+  if (f && f !== 'ar' && f !== 'en') return f;
+  return LANG === 'en' ? 'en-GB' : 'ar';
+};
 
 function fmtDate(iso) {
   if (!iso) return null;
@@ -719,8 +723,21 @@ function enCountry(cc) {
     return regionNames.of(cc) || cc;
   } catch { return cc; }
 }
+let fixedRegionNames = null, fixedRegionLang = null;
+function fixedCountry(cc, lang) {
+  try {
+    if (!fixedRegionNames || fixedRegionLang !== lang) {
+      fixedRegionLang = lang;
+      fixedRegionNames = new Intl.DisplayNames([lang], { type: 'region' });
+    }
+    return fixedRegionNames.of(cc) || cc;
+  } catch { return cc; }
+}
 const countryName = (cc) => {
   if (cc === 'all') return tr('all_world');
+  const f = window.QA_FIXED_LANG;
+  /* أسماء الدول أسماء معيارية في كل لغة (Inde · Alemania · Россия) — الفلتر لازم يتقرأ بلغة الصفحة */
+  if (f && f !== 'ar' && f !== 'en') return fixedCountry(cc, f);
   return LANG === 'en' ? enCountry(cc) : (DATA.country[cc] || cc);
 };
 
@@ -1375,7 +1392,7 @@ function renderSources() {
     name.textContent = DATA.labels[key] || key;
     const detail = document.createElement('span');
     detail.className = 'src-detail';
-    detail.textContent = (LANG === 'en' ? SOURCE_DETAIL_EN[key] : SOURCE_DETAIL[key]) || tr('src_unknown');
+    detail.textContent = tr((LANG === 'en' ? SOURCE_DETAIL_EN[key] : SOURCE_DETAIL[key]) || tr('src_unknown'));
     const val = document.createElement('span');
     val.className = 'src-count';
     val.textContent = num(n);

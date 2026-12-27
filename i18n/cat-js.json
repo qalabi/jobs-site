@@ -140,7 +140,14 @@
   "closing_short": "La page n'envoie aucune candidature : chaque lien vous mène à l'offre d'origine dans une nouvelle fenêtre.",
   "load_all": "Charger toutes les offres",
   "load_all_hint": "Seules les offres de ce pays sont chargées. Appuyez pour charger le reste.",
-  "load_fail": "Impossible de charger les données. Lancez la page depuis un serveur local (python3 -m http.server) et non en ouvrant le fichier directement."
+  "load_fail": "Impossible de charger les données. Lancez la page depuis un serveur local (python3 -m http.server) et non en ouvrant le fichier directement.",
+  "لوحات شركات": "Job boards d'entreprises",
+  "لوحات شركتين": "Job boards de deux entreprises",
+  "لوحات 5 شركات": "Job boards de 5 entreprises",
+  "خلاصة RSS": "Flux RSS",
+  "واجهة API عامة": "API publique",
+  "واجهة API بإسناد، 19 سوقاً": "API avec attribution, 19 marchés",
+  "واجهة API عامة، مفتاح لكل دولة": "API publique, clé par pays"
  },
  "es": {
   "group_prefix": "Del grupo Masar —",
@@ -283,7 +290,14 @@
   "closing_short": "La página no envía ninguna candidatura: cada enlace te lleva a la oferta original en una ventana nueva.",
   "load_all": "Cargar todas las ofertas",
   "load_all_hint": "Solo se han cargado las ofertas de este país. Pulsa para cargar el resto.",
-  "load_fail": "No se han podido cargar los datos. Abre la página desde un servidor local (python3 -m http.server) y no abriendo el archivo directamente."
+  "load_fail": "No se han podido cargar los datos. Abre la página desde un servidor local (python3 -m http.server) y no abriendo el archivo directamente.",
+  "لوحات شركات": "Portales de empleo de empresas",
+  "لوحات شركتين": "Portales de dos empresas",
+  "لوحات 5 شركات": "Portales de 5 empresas",
+  "خلاصة RSS": "Fuente RSS",
+  "واجهة API عامة": "API pública",
+  "واجهة API بإسناد، 19 سوقاً": "API con atribución, 19 mercados",
+  "واجهة API عامة، مفتاح لكل دولة": "API pública, clave por país"
  },
  "de": {
   "group_prefix": "Aus der Masar-Gruppe —",
@@ -426,7 +440,14 @@
   "closing_short": "Die Seite sendet keine Bewerbung: jeder Link führt dich in einem neuen Fenster zur Originalanzeige.",
   "load_all": "Alle Anzeigen laden",
   "load_all_hint": "Nur die Anzeigen dieses Landes sind geladen. Tippe, um den Rest zu laden.",
-  "load_fail": "Die Daten konnten nicht geladen werden. Öffne die Seite über einen lokalen Server (python3 -m http.server) und nicht durch direktes Öffnen der Datei."
+  "load_fail": "Die Daten konnten nicht geladen werden. Öffne die Seite über einen lokalen Server (python3 -m http.server) und nicht durch direktes Öffnen der Datei.",
+  "لوحات شركات": "Unternehmens-Jobboards",
+  "لوحات شركتين": "Jobboards von zwei Unternehmen",
+  "لوحات 5 شركات": "Jobboards von 5 Unternehmen",
+  "خلاصة RSS": "RSS-Feed",
+  "واجهة API عامة": "Öffentliche API",
+  "واجهة API بإسناد، 19 سوقاً": "API mit Quellenangabe, 19 Märkte",
+  "واجهة API عامة، مفتاح لكل دولة": "Öffentliche API, Schlüssel pro Land"
  },
  "pt": {
   "group_prefix": "Do grupo Masar —",
@@ -569,7 +590,14 @@
   "closing_short": "A página não envia nenhuma candidatura: cada ligação leva-te à oferta original numa janela nova.",
   "load_all": "Carregar todas as ofertas",
   "load_all_hint": "Só as ofertas deste país foram carregadas. Carrega para trazer o resto.",
-  "load_fail": "Não foi possível carregar os dados. Abre a página a partir de um servidor local (python3 -m http.server) e não abrindo o ficheiro diretamente."
+  "load_fail": "Não foi possível carregar os dados. Abre a página a partir de um servidor local (python3 -m http.server) e não abrindo o ficheiro diretamente.",
+  "لوحات شركات": "Portais de emprego de empresas",
+  "لوحات شركتين": "Portais de duas empresas",
+  "لوحات 5 شركات": "Portais de 5 empresas",
+  "خلاصة RSS": "Feed RSS",
+  "واجهة API عامة": "API pública",
+  "واجهة API بإسناد، 19 سوقاً": "API com atribuição, 19 mercados",
+  "واجهة API عامة، مفتاح لكل دولة": "API pública, chave por país"
  },
  "ru": {
   "group_prefix": "Из группы Masar —",
@@ -712,7 +740,14 @@
   "closing_short": "Страница не отправляет ни одного отклика: каждая ссылка ведёт к исходному объявлению в новом окне.",
   "load_all": "Загрузить все объявления",
   "load_all_hint": "Загружены только объявления этой страны. Нажмите, чтобы загрузить остальное.",
-  "load_fail": "Не удалось загрузить данные. Откройте страницу с локального сервера (python3 -m http.server), а не открывая файл напрямую."
+  "load_fail": "Не удалось загрузить данные. Откройте страницу с локального сервера (python3 -m http.server), а не открывая файл напрямую.",
+  "لوحات شركات": "Доски вакансий компаний",
+  "لوحات شركتين": "Доски двух компаний",
+  "لوحات 5 شركات": "Доски 5 компаний",
+  "خلاصة RSS": "RSS-лента",
+  "واجهة API عامة": "Публичный API",
+  "واجهة API بإسناد، 19 سوقاً": "API с указанием источника, 19 рынков",
+  "واجهة API عامة، مفتاح لكل دولة": "Публичный API, ключ для каждой страны"
  },
  "zh": {
   "group_prefix": "来自 Masar 集团 —",
@@ -855,7 +890,14 @@
   "closing_short": "本页面不发送任何申请：每个链接都会在新窗口打开原始广告。",
   "load_all": "加载全部广告",
   "load_all_hint": "目前只加载了这个国家的广告。点一下加载其余的。",
-  "load_fail": "无法加载数据。请通过本地服务器打开页面（python3 -m http.server），不要直接打开文件。"
+  "load_fail": "无法加载数据。请通过本地服务器打开页面（python3 -m http.server），不要直接打开文件。",
+  "لوحات شركات": "企业招聘板",
+  "لوحات شركتين": "两家公司的招聘板",
+  "لوحات 5 شركات": "5 家公司的招聘板",
+  "خلاصة RSS": "RSS 订阅",
+  "واجهة API عامة": "公开 API",
+  "واجهة API بإسناد، 19 سوقاً": "带署名的 API，19 个市场",
+  "واجهة API عامة، مفتاح لكل دولة": "公开 API，每个国家一个密钥"
  },
  "hi": {
   "group_prefix": "Masar समूह से —",
@@ -998,7 +1040,14 @@
   "closing_short": "पेज कोई आवेदन नहीं भेजता: हर लिंक आपको नई विंडो में मूल विज्ञापन पर ले जाता है।",
   "load_all": "सारे विज्ञापन लाएँ",
   "load_all_hint": "सिर्फ़ इस देश के विज्ञापन लोड हुए हैं। बाकी लाने के लिए दबाएँ।",
-  "load_fail": "डेटा लोड नहीं हो सका। पेज को लोकल सर्वर से खोलें (python3 -m http.server), फ़ाइल सीधे खोलकर नहीं।"
+  "load_fail": "डेटा लोड नहीं हो सका। पेज को लोकल सर्वर से खोलें (python3 -m http.server), फ़ाइल सीधे खोलकर नहीं।",
+  "لوحات شركات": "कंपनियों के जॉब बोर्ड",
+  "لوحات شركتين": "दो कंपनियों के जॉब बोर्ड",
+  "لوحات 5 شركات": "5 कंपनियों के जॉब बोर्ड",
+  "خلاصة RSS": "RSS फ़ीड",
+  "واجهة API عامة": "सार्वजनिक API",
+  "واجهة API بإسناد، 19 سوقاً": "श्रेय के साथ API, 19 बाज़ार",
+  "واجهة API عامة، مفتاح لكل دولة": "सार्वजनिक API, हर देश के लिए कुंजी"
  },
  "id": {
   "group_prefix": "Dari grup Masar —",
@@ -1141,7 +1190,14 @@
   "closing_short": "Halaman ini tidak mengirim lamaran apa pun: setiap tautan membawa Anda ke iklan asli di jendela baru.",
   "load_all": "Muat semua iklan",
   "load_all_hint": "Hanya iklan negara ini yang dimuat. Tekan untuk memuat sisanya.",
-  "load_fail": "Data gagal dimuat. Buka halaman dari server lokal (python3 -m http.server), bukan dengan membuka berkasnya langsung."
+  "load_fail": "Data gagal dimuat. Buka halaman dari server lokal (python3 -m http.server), bukan dengan membuka berkasnya langsung.",
+  "لوحات شركات": "Papan lowongan perusahaan",
+  "لوحات شركتين": "Papan lowongan dua perusahaan",
+  "لوحات 5 شركات": "Papan lowongan 5 perusahaan",
+  "خلاصة RSS": "Feed RSS",
+  "واجهة API عامة": "API publik",
+  "واجهة API بإسناد، 19 سوقاً": "API dengan atribusi, 19 pasar",
+  "واجهة API عامة، مفتاح لكل دولة": "API publik, kunci per negara"
  },
  "tr": {
   "group_prefix": "Masar grubundan —",
@@ -1284,7 +1340,14 @@
   "closing_short": "Sayfa hiçbir başvuru göndermez: her bağlantı sizi yeni pencerede asıl ilana götürür.",
   "load_all": "Tüm ilanları yükle",
   "load_all_hint": "Yalnızca bu ülkenin ilanları yüklendi. Gerisini yüklemek için basın.",
-  "load_fail": "Veri yüklenemedi. Sayfayı yerel bir sunucudan açın (python3 -m http.server), dosyayı doğrudan açarak değil."
+  "load_fail": "Veri yüklenemedi. Sayfayı yerel bir sunucudan açın (python3 -m http.server), dosyayı doğrudan açarak değil.",
+  "لوحات شركات": "Şirket iş panoları",
+  "لوحات شركتين": "İki şirketin iş panoları",
+  "لوحات 5 شركات": "5 şirketin iş panoları",
+  "خلاصة RSS": "RSS akışı",
+  "واجهة API عامة": "Genel API",
+  "واجهة API بإسناد، 19 سوقاً": "Atıflı API, 19 pazar",
+  "واجهة API عامة، مفتاح لكل دولة": "Genel API, ülke başına anahtar"
  },
  "ur": {
   "group_prefix": "Masar گروپ سے —",
@@ -1427,6 +1490,13 @@
   "closing_short": "صفحہ کوئی درخواست نہیں بھیجتا: ہر لنک آپ کو نئی ونڈو میں اصل اشتہار پر لے جاتا ہے۔",
   "load_all": "تمام اشتہار لائیں",
   "load_all_hint": "صرف اس ملک کے اشتہار لوڈ ہوئے ہیں۔ باقی لانے کے لیے دبائیں۔",
-  "load_fail": "ڈیٹا لوڈ نہیں ہو سکا۔ صفحہ لوکل سرور سے کھولیں (python3 -m http.server)، فائل سیدھی کھول کر نہیں۔"
+  "load_fail": "ڈیٹا لوڈ نہیں ہو سکا۔ صفحہ لوکل سرور سے کھولیں (python3 -m http.server)، فائل سیدھی کھول کر نہیں۔",
+  "لوحات شركات": "کمپنیوں کے جاب بورڈ",
+  "لوحات شركتين": "دو کمپنیوں کے جاب بورڈ",
+  "لوحات 5 شركات": "5 کمپنیوں کے جاب بورڈ",
+  "خلاصة RSS": "RSS فیڈ",
+  "واجهة API عامة": "عوامی API",
+  "واجهة API بإسناد، 19 سوقاً": "حوالے کے ساتھ API، 19 بازار",
+  "واجهة API عامة، مفتاح لكل دولة": "عوامی API، ہر ملک کے لیے کلید"
  }
 }
