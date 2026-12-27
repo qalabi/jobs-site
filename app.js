@@ -435,8 +435,10 @@ function fmtStamp(iso) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
+  const f = window.QA_FIXED_LANG;
+  const h12 = !(f && f !== 'ar' && f !== 'en'); /* الفرنسية والألمانية وغيرها 24 ساعة */
   return new Intl.DateTimeFormat(LOCALE(), {
-    day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
+    day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: h12,
   }).format(d);
 }
 
