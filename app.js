@@ -229,6 +229,12 @@ try {
   if (_q === 'en' || _q === 'ar') { LANG = _q; try { localStorage.setItem(LANG_KEY, _q); } catch (e) {} }
 } catch (e) {}
 
+/* صفحة بلغة من المسار (/fr/ /de/ …): النصوص الثابتة مترجمة في الـHTML،
+   وما نغيّرش لغة الصفحة من هنا. طبقة qa-lang.js هي اللي بتترجم الباقي. */
+if (window.QA_FIXED_LANG && window.QA_FIXED_LANG !== 'ar' && window.QA_FIXED_LANG !== 'en') {
+  LANG = 'ar';
+}
+
 const tr = (key, ...args) => {
   const v = (I18N[LANG] || I18N.ar)[key];
   return typeof v === 'function' ? v(...args) : v;

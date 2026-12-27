@@ -160,7 +160,12 @@ def render(page, lang):
         return tag
     html = re.sub(r'<html\b[^>]*>', fix_html_tag, html, count=1)
 
-    html = html.replace('</head>', (EARLY % {'alts': alts_js(page), 'lang': lang}) + '</head>', 1)
+    extra = EARLY % {'alts': alts_js(page), 'lang': lang}
+    if lang not in ('ar', 'en'):
+        cat_js = json.dumps(cat.get(lang, {}), ensure_ascii=False, separators=(',', ':'))
+        extra += ("<script>window.QA_FIXED_LANG='%s';window.QA_CAT=%s;</script>"
+                  "<script src=\"/jobs-site/qa-lang.js?v=1\" defer></script>") % (lang, cat_js)
+    html = html.replace('</head>', extra + '</head>', 1)
     return html
 
 
