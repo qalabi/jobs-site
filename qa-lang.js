@@ -15,13 +15,28 @@
   var SKIP = {SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, OPTION: 1, TEXTAREA: 1};
   var store = new Map();
   function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function tr(text) {
     var k = norm(text);
     if (!k) return text;
     var v = CAT[k];
-    if (v === undefined) return text;
-    var lead = /^\s*/.exec(text)[0], trail = /\s*$/.exec(text)[0];
-    return lead + v + trail;
+    if (v !== undefined) {
+      var lead = /^\s*/.exec(text)[0], trail = /\s*$/.exec(text)[0];
+      return lead + v + trail;
+    }
+    var m = /^(.*\S)\s*(\([\d,.\s]+\))$/.exec(k);
+    if (m && CAT[m[1]] !== undefined) {
+      var lead2 = /^\s*/.exec(text)[0], trail2 = /\s*$/.exec(text)[0];
+      return lead2 + CAT[m[1]] + ' ' + m[2] + trail2;
+    }
+    var out = text, changed = false;
+    for (var i = 0; i < MONTHS.length; i++) {
+      if (out.indexOf(MONTHS[i]) > -1 && CAT[MONTHS[i]]) {
+        out = out.split(MONTHS[i]).join(CAT[MONTHS[i]]);
+        changed = true;
+      }
+    }
+    return changed ? out : text;
   }
   function apply() {
     setDir();
