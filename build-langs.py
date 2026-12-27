@@ -29,6 +29,28 @@ RTL = {'ar', 'ur'}
 KEEP = {'.git', 'dist', 'i18n', 'node_modules'}
 
 cat = json.load(open(os.path.join(ROOT, 'i18n', 'cat.json'), encoding='utf-8'))
+try:
+    cat_js = json.load(open(os.path.join(ROOT, 'i18n', 'cat-js.json'), encoding='utf-8'))
+except Exception:
+    cat_js = {}
+try:
+    js_ar = json.load(open(os.path.join(ROOT, 'i18n', 'js-ar.json'), encoding='utf-8'))
+except Exception:
+    js_ar = {}
+
+
+def js_catalogue(lang):
+    have = cat_js.get(lang, {})
+    html = cat.get(lang, {})
+    out = {}
+    for k, v in js_ar.items():
+        if k in have:
+            out[k] = have[k]
+        elif not v.get('args'):
+            tr_ = html.get(re.sub(r'\s+', ' ', v.get('t', '')).strip())
+            if tr_:
+                out[k] = tr_
+    return out
 AVAILABLE = ['ar', 'en'] + [l for l in ALL_LANGS if l not in ('ar', 'en') and l in cat and cat[l]]
 
 
@@ -163,8 +185,9 @@ def render(page, lang):
     extra = EARLY % {'alts': alts_js(page), 'lang': lang}
     if lang not in ('ar', 'en'):
         cat_js = json.dumps(cat.get(lang, {}), ensure_ascii=False, separators=(',', ':'))
-        extra += ("<script>window.QA_FIXED_LANG='%s';window.QA_CAT=%s;</script>"
-                  "<script src=\"/jobs-site/qa-lang.js?v=1\" defer></script>") % (lang, cat_js)
+        jsc = json.dumps(js_catalogue(lang), ensure_ascii=False, separators=(',', ':'))
+        extra += ("<script>window.QA_FIXED_LANG='%s';window.QA_CAT=%s;window.QA_JS_CAT=%s;</script>"
+                  "<script src=\"/jobs-site/qa-lang.js?v=1\" defer></script>") % (lang, cat_js, jsc)
     html = html.replace('</head>', extra + '</head>', 1)
     return html
 

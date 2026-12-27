@@ -236,6 +236,12 @@ if (window.QA_FIXED_LANG && window.QA_FIXED_LANG !== 'ar' && window.QA_FIXED_LAN
 }
 
 const tr = (key, ...args) => {
+  /* صفحة /xx/: الكتالوج الجاي من البناء بيغلب قاموس ar/en */
+  const js = window.QA_JS_CAT;
+  if (js && js[key] !== undefined) {
+    const t = js[key];
+    return args.length ? String(t).replace(/\{(\d+)\}/g, (m, i) => (args[+i] !== undefined ? args[+i] : m)) : t;
+  }
   const v = (I18N[LANG] || I18N.ar)[key];
   return typeof v === 'function' ? v(...args) : v;
 };
