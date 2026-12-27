@@ -187,7 +187,7 @@ def render(page, lang):
         cat_js = json.dumps(cat.get(lang, {}), ensure_ascii=False, separators=(',', ':'))
         jsc = json.dumps(js_catalogue(lang), ensure_ascii=False, separators=(',', ':'))
         extra += ("<script>window.QA_FIXED_LANG='%s';window.QA_CAT=%s;window.QA_JS_CAT=%s;</script>"
-                  "<script src=\"/jobs-site/qa-lang.js?v=1\" defer></script>") % (lang, cat_js, jsc)
+                  "<script src=\"/jobs-site/qa-lang.js?v=2\" defer></script>") % (lang, cat_js, jsc)
     html = html.replace('</head>', extra + '</head>', 1)
     return html
 
