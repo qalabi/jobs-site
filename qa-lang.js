@@ -12,7 +12,7 @@
     document.documentElement.setAttribute('lang', L);
     document.documentElement.setAttribute('dir', RTL ? 'rtl' : 'ltr');
   }
-  var SKIP = {SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, OPTION: 1, TEXTAREA: 1};
+  var SKIP = {SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, TEXTAREA: 1};
   var store = new Map();
   function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -67,7 +67,7 @@
   }
   function boot() {
     apply();
-    [60, 300, 900, 2000, 3500].forEach(function (t) { setTimeout(apply, t); });
+    [60, 300, 900, 2000, 3500, 6000, 9000].forEach(function (t) { setTimeout(apply, t); });
     if (window.MutationObserver) {
       new MutationObserver(function () { apply(); }).observe(document.body, {childList: true, subtree: true});
     }
