@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cover letter generator</title>
+<meta name="description" content="A ready cover letter in Arabic or English. It runs in your browser and sends nothing you type anywhere." />
+<link rel="stylesheet" href="/jobs-site/style.css?v=20" />
+<link rel="canonical" href="https://qalabi.github.io/jobs-site/zh/cover.html"><link rel="alternate" hreflang="ar" href="https://qalabi.github.io/jobs-site/cover.html"><link rel="alternate" hreflang="en" href="https://qalabi.github.io/jobs-site/cover-en.html"><link rel="alternate" hreflang="fr" href="https://qalabi.github.io/jobs-site/fr/cover.html"><link rel="alternate" hreflang="es" href="https://qalabi.github.io/jobs-site/es/cover.html"><link rel="alternate" hreflang="de" href="https://qalabi.github.io/jobs-site/de/cover.html"><link rel="alternate" hreflang="pt" href="https://qalabi.github.io/jobs-site/pt/cover.html"><link rel="alternate" hreflang="ru" href="https://qalabi.github.io/jobs-site/ru/cover.html"><link rel="alternate" hreflang="zh" href="https://qalabi.github.io/jobs-site/zh/cover.html"><link rel="alternate" hreflang="hi" href="https://qalabi.github.io/jobs-site/hi/cover.html"><link rel="alternate" hreflang="id" href="https://qalabi.github.io/jobs-site/id/cover.html"><link rel="alternate" hreflang="tr" href="https://qalabi.github.io/jobs-site/tr/cover.html"><link rel="alternate" hreflang="ur" href="https://qalabi.github.io/jobs-site/ur/cover.html"><link rel="alternate" hreflang="x-default" href="https://qalabi.github.io/jobs-site/cover.html"><script>window.QA_ALTS={"ar":"https://qalabi.github.io/jobs-site/cover.html","en":"https://qalabi.github.io/jobs-site/cover-en.html","fr":"https://qalabi.github.io/jobs-site/fr/cover.html","es":"https://qalabi.github.io/jobs-site/es/cover.html","de":"https://qalabi.github.io/jobs-site/de/cover.html","pt":"https://qalabi.github.io/jobs-site/pt/cover.html","ru":"https://qalabi.github.io/jobs-site/ru/cover.html","zh":"https://qalabi.github.io/jobs-site/zh/cover.html","hi":"https://qalabi.github.io/jobs-site/hi/cover.html","id":"https://qalabi.github.io/jobs-site/id/cover.html","tr":"https://qalabi.github.io/jobs-site/tr/cover.html","ur":"https://qalabi.github.io/jobs-site/ur/cover.html"};window.QA_THIS='zh';
+(function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
+if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=location.search.replace(/([?&])lang=[^&]*/,'').replace(/^[?&]/,'');location.replace(u+(s?'?'+s:'')+location.hash);}})();</script></head>
+<body>
+<main class="page">
+  <nav class="topbar">
+    <span class="brand"><img class="brand-mark" src="/jobs-site/brand/mark.svg" alt="" width="22" height="22"><span>Qataf</span></span>
+    <a class="btn chip" href="https://qalabi.github.io/jobs-site/tools-en.html" id="nav-tools">工具</a>
+    <a class="btn chip" href="https://qalabi.github.io/jobs-site/zh/" id="nav-back">返回职位</a>
+    <a class="btn chip" href="?lang=ar" id="plang">阿拉伯语</a>
+  </nav>
+  <header class="head">
+    <h1 id="h1">求职信生成器</h1>
+    <p class="intro" id="intro">填写字段即可得到一封可复制的信。固定模板，不使用人工智能，也不会把任何内容发送到服务器。发送前请阅读并修改这封信。</p>
+  </header>
+
+  <section class="block">
+    <div style="max-width:560px">
+      <label for="cvfile" style="font-weight:700;display:block;margin-bottom:6px" id="cvlabel">上传你的简历（PDF 或文本），我们来填写字段</label>
+      <input type="file" id="cvfile" accept=".pdf,.txt,.csv,.md,application/pdf,text/plain" />
+      <div id="cvmsg" style="font-size:13px;margin-top:6px;color:#555"></div>
+    </div>
+  </section>
+  <section class="block">
+    <div id="f" style="display:grid;gap:8px;max-width:560px"></div>
+    <div class="chips" style="margin:12px 0">
+      <button class="btn chip" id="l-ar" type="button">阿拉伯语</button>
+      <button class="btn chip" id="l-en" type="button">English</button>
+      <button class="btn chip" id="copy" type="button">复制这封信</button>
+    </div>
+    <textarea id="out" rows="16" style="width:100%;max-width:560px" aria-label="الخطاب"></textarea>
+  </section>
+<script src="https://qalabi.github.io/invoice-check/reader.js?v=1"></script>
+<script src="/jobs-site/cv-fill.js?v=8"></script>
+</main>
+<script>
+(function () {
+  var LANGKEY = 'jobs:lang:v1';
+  var LANG = (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (q === 'en' || q === 'ar') { try { localStorage.setItem(LANGKEY, q); } catch (e) {} return q; }
+    try { var v = localStorage.getItem(LANGKEY); if (v === 'en' || v === 'ar') return v; } catch (e) {}
+    try { var d = document.documentElement.getAttribute('lang'); if (d === 'en' || d === 'ar') return d; } catch (e) {}
+    return 'ar';
+  })();
+  function T(a, b) { return LANG === 'en' ? b : a; }
+  var F = [
+    ['name', 'اسمك', 'Your name', 'Mona Ahmed', 'Mona Ahmed'],
+    ['title', 'اسم الوظيفة', 'Job title', 'محاسب', 'Accountant'],
+    ['company', 'اسم الشركة', 'Company name', 'شركة النور', 'Al Noor'],
+    ['years', 'سنين الخبرة', 'Years of experience', '3', '3'],
+    ['skills', 'أهم 3 مهارات (بفاصلة)', 'Top 3 skills (comma separated)', 'Excel, تحليل مالي, إعداد التقارير', 'Excel, financial analysis, reporting'],
+    ['win', 'إنجاز واحد برقم (اختياري)', 'One achievement with a number (optional)', 'قللت وقت إقفال الشهر من 7 أيام لـ 4', 'I cut month-end close from 7 days to 4']
+  ];
+  var L = LANG, box = document.getElementById('f'), out = document.getElementById('out');
+  function fieldsHTML() {
+    return F.map(function (x) {
+      return '<label>' + T(x[1], x[2]) + '<input id="i-' + x[0] + '" placeholder="' + T(x[3], x[4]) + '" style="width:100%"></label>';
+    }).join('');
+  }
+  box.innerHTML = fieldsHTML();
+  function v(k) { var el = document.getElementById('i-' + k); return el ? (el.value || '').trim() : ''; }
+  function build() {
+    var n = v('name') || '…', t = v('title') || '…', c = v('company') || '…', y = v('years'), s = v('skills'), w = v('win');
+    if (L === 'ar') {
+      out.dir = 'rtl';
+      out.value = 'السادة/ ' + c + '،\n\nتحية طيبة،\n\nأتقدم لشغل وظيفة «' + t + '»' + (y ? '، ولدي خبرة ' + y + ' سنوات في المجال' : '') + '.' + (s ? ' أبرز مهاراتي: ' + s + '.' : '') + (w ? '\n\nومن إنجازاتي: ' + w + '.' : '') + '\n\nأرى أن خبرتي تناسب احتياجات ' + c + '، ويسعدني أن أناقش معكم كيف أضيف قيمة للفريق. مرفق سيرتي الذاتية.\n\nمع خالص التقدير،\n' + n;
+    } else {
+      out.dir = 'ltr';
+      out.value = 'Dear Hiring Team at ' + c + ',\n\nI am applying for the ' + t + ' position' + (y ? ' with ' + y + ' years of experience' : '') + '.' + (s ? ' My key strengths include ' + s + '.' : '') + (w ? '\n\nA highlight from my work: ' + w + '.' : '') + '\n\nI believe my background fits what ' + c + ' is looking for, and I would welcome the chance to discuss how I can contribute. My CV is attached.\n\nKind regards,\n' + n;
+    }
+  }
+  box.addEventListener('input', build);
+  document.getElementById('l-ar').onclick = function () { L = 'ar'; build(); };
+  document.getElementById('l-en').onclick = function () { L = 'en'; build(); };
+  document.getElementById('copy').onclick = function () { out.select(); try { navigator.clipboard.writeText(out.value); } catch (e) { document.execCommand('copy'); } };
+
+  /* لغة الصفحة نفسها */
+  function applyPageLang() {
+    var en = LANG === 'en';
+    document.documentElement.lang = en ? 'en' : 'ar';
+    document.documentElement.dir = en ? 'ltr' : 'rtl';
+    document.title = T('مولّد خطاب التقديم', 'Cover letter generator');
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', T('مولّد خطاب تقديم جاهز بالعربي والإنجليزي. يعمل في متصفحك ولا يرسل ما تكتبه لأي مكان.', 'A ready cover letter in Arabic or English. It runs in your browser and sends nothing you type anywhere.'));
+    var nt = document.getElementById('nav-tools'); if (nt) nt.textContent = T('الأدوات', 'Tools');
+    var nb = document.getElementById('nav-back'); if (nb) nb.textContent = T('رجوع للوظائف', 'Back to jobs');
+    var pl = document.getElementById('plang');
+    if (pl) { pl.textContent = en ? 'عربي' : 'EN'; pl.setAttribute('href', en ? '?lang=ar' : '?lang=en'); }
+    var h1 = document.getElementById('h1'); if (h1) h1.textContent = T('مولّد خطاب التقديم', 'Cover letter generator');
+    var intro = document.getElementById('intro');
+    if (intro) intro.textContent = T('املا الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ومفيش حاجة بتتبعت لأي سيرفر. راجع الخطاب وعدّله قبل ما ترسله.', 'Fill in the fields and get a ready letter to copy. Fixed templates, no AI, and nothing is sent to any server. Review the letter before you send it.');
+    var cp = document.getElementById('copy'); if (cp) cp.textContent = T('نسخ الخطاب', 'Copy the letter');
+    out.setAttribute('aria-label', T('الخطاب', 'The letter'));
+    var lg = document.querySelector('.legal-notice [data-i18n="legal"]');
+    if (lg) lg.textContent = en ? '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.' : '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.';
+  }
+  var lar = document.getElementById('l-ar');
+  if (lar) lar.textContent = LANG === 'en' ? 'Arabic' : 'عربي';
+  applyPageLang();
+  build();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyPageLang);
+})();
+</script>
+<div class="legal-notice" dir="auto" style="max-width:1100px;margin:26px auto 18px;padding:0 16px;font:400 12px/1.7 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#8a8f99;text-align:center;line-height:1.7"><span data-i18n="legal">© 2026 Qataf — 版权所有。未经书面许可，禁止复制本站、其设计或数据，也禁止转载。</span></div>
+</body>
+</html>
