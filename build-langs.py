@@ -145,6 +145,39 @@ def head_block(page, lang):
     return ''.join(out)
 
 
+
+
+_ARDESC = {}
+
+
+def _ar_desc(page):
+    if page not in _ARDESC:
+        h = open(os.path.join(ROOT, page), encoding='utf-8').read()
+        m = re.search(r'<meta name="description" content="([^"]*)"', h)
+        _ARDESC[page] = m.group(1) if m else ''
+    return _ARDESC[page]
+
+
+def localize_meta(html, lang, page):
+    if lang in ('ar', 'en'):
+        return html
+    table = cat.get(lang, {})
+    ar = _ar_desc(page)
+    def sub(m):
+        v = table.get(m.group(2)) or table.get(ar) or m.group(2)
+        return m.group(1) + v + m.group(3)
+    LOC = {'fr':'fr_FR','es':'es_ES','de':'de_DE','pt':'pt_BR','ru':'ru_RU','zh':'zh_CN','hi':'hi_IN','id':'id_ID','tr':'tr_TR','ur':'ur_PK'}
+    if lang in LOC:
+        html = re.sub(r'<meta property="og:locale" content="[^"]*">',
+                      '<meta property="og:locale" content="%s">' % LOC[lang], html)
+        html = re.sub(r'<meta property="og:site_name" content="[^"]*">',
+                      '<meta property="og:site_name" content="Qataf">', html)
+    for pat in (r'(<meta name="description" content=")([^"]*)(")',
+                r'(<meta property="og:description" content=")([^"]*)(")',
+                r'(<meta property="og:title" content=")([^"]*)(")'):
+        html = re.sub(pat, sub, html)
+    return html
+
 def render(page, lang):
     stem = page[:-5]
     src = os.path.join(ROOT, page if lang == 'ar' else ('index-en.html' if stem == 'index' else stem + '-en.html'))
@@ -181,6 +214,7 @@ def render(page, lang):
         tag = re.sub(r'\bdir="[^"]*"', 'dir="%s"' % ('rtl' if lang in RTL else 'ltr'), tag)
         return tag
     html = re.sub(r'<html\b[^>]*>', fix_html_tag, html, count=1)
+    html = localize_meta(html, lang, page)
 
     extra = EARLY % {'alts': alts_js(page), 'lang': lang}
     if lang not in ('ar', 'en'):
