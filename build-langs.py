@@ -158,6 +158,17 @@ def _ar_desc(page):
     return _ARDESC[page]
 
 
+
+ATTR_TX = {"مثال: Germany، البرازيل، Japan": {"fr": "ex. Allemagne, Brésil, Japon", "es": "p. ej. Alemania, Brasil, Japón", "de": "z. B. Deutschland, Brasilien, Japan", "pt": "ex.: Alemanha, Brasil, Japão", "ru": "напр. Германия, Бразилия, Япония", "zh": "例如：德国、巴西、日本", "hi": "जैसे: जर्मनी, ब्राज़ील, जापान", "id": "mis. Jerman, Brasil, Jepang", "tr": "örn. Almanya, Brezilya, Japonya", "ur": "مثلاً: جرمنی، برازیل، جاپان"}, "مثال: engineer، nurse، مبيعات": {"fr": "ex. ingénieur, infirmier, ventes", "es": "p. ej. ingeniero, enfermero, ventas", "de": "z. B. Ingenieur, Pflegekraft, Vertrieb", "pt": "ex.: engenheiro, enfermeiro, vendas", "ru": "напр. инженер, медсестра, продажи", "zh": "例如：工程师、护士、销售", "hi": "जैसे: इंजीनियर, नर्स, बिक्री", "id": "mis. insinyur, perawat, penjualan", "tr": "örn. mühendis, hemşire, satış", "ur": "مثلاً: انجینئر، نرس، سیلز"}, "مثال: Berlin، Toronto": {"fr": "ex. Berlin, Toronto", "es": "p. ej. Berlín, Toronto", "de": "z. B. Berlin, Toronto", "pt": "ex.: Berlim, Toronto", "ru": "напр. Берлин, Торонто", "zh": "例如：柏林、多伦多", "hi": "जैसे: बर्लिन, टोरंटो", "id": "mis. Berlin, Toronto", "tr": "örn. Berlin, Toronto", "ur": "مثلاً: برلن، ٹورنٹو"}, "مثال: accountant، nurse": {"fr": "ex. comptable, infirmier", "es": "p. ej. contable, enfermero", "de": "z. B. Buchhalter, Pflegekraft", "pt": "ex.: contador, enfermeiro", "ru": "напр. бухгалтер, медсестра", "zh": "例如：会计、护士", "hi": "जैसे: अकाउंटेंट, नर्स", "id": "mis. akuntan, perawat", "tr": "örn. muhasebeci, hemşire", "ur": "مثلاً: اکاؤنٹنٹ، نرس"}, "Account / الحساب": {"fr": "Compte", "es": "Cuenta", "de": "Konto", "pt": "Conta", "ru": "Аккаунт", "zh": "账户", "hi": "खाता", "id": "Akun", "tr": "Hesap", "ur": "اکاؤنٹ"}, "إغلاق": {"fr": "Fermer", "es": "Cerrar", "de": "Schließen", "pt": "Fechar", "ru": "Закрыть", "zh": "关闭", "hi": "बंद करें", "id": "Tutup", "tr": "Kapat", "ur": "بند کریں"}, "نوع البحث": {"fr": "Type de recherche", "es": "Tipo de búsqueda", "de": "Suchtyp", "pt": "Tipo de busca", "ru": "Тип поиска", "zh": "搜索类型", "hi": "खोज का प्रकार", "id": "Jenis pencarian", "tr": "Arama türü", "ur": "تلاش کی قسم"}, "كندا / السعودية / ألمانيا...": {"fr": "Canada / Arabie saoudite / Allemagne…", "es": "Canadá / Arabia Saudita / Alemania…", "de": "Kanada / Saudi-Arabien / Deutschland…", "pt": "Canadá / Arábia Saudita / Alemanha…", "ru": "Канада / Саудовская Аравия / Германия…", "zh": "加拿大 / 沙特阿拉伯 / 德国…", "hi": "कनाडा / सऊदी अरब / जर्मनी…", "id": "Kanada / Arab Saudi / Jerman…", "tr": "Kanada / Suudi Arabistan / Almanya…", "ur": "کینیڈا / سعودی عرب / جرمنی…"}, "مثال: 15,000 جنيه / $800": {"fr": "ex. 15 000 EGP / 800 $", "es": "p. ej. 15.000 EGP / $800", "de": "z. B. 15.000 EGP / 800 $", "pt": "ex.: 15.000 EGP / US$ 800", "ru": "напр. 15 000 EGP / 800 $", "zh": "例如：15,000 EGP / 800 美元", "hi": "जैसे: 15,000 EGP / $800", "id": "mis. 15.000 EGP / $800", "tr": "örn. 15.000 EGP / 800 $", "ur": "مثلاً: 15,000 EGP / 800 ڈالر"}, "المهام، المتطلبات، والخبرة المطلوبة": {"fr": "Missions, exigences et expérience demandée", "es": "Tareas, requisitos y experiencia requerida", "de": "Aufgaben, Anforderungen und nötige Erfahrung", "pt": "Tarefas, requisitos e experiência exigida", "ru": "Обязанности, требования и нужный опыт", "zh": "职责、要求和所需经验", "hi": "काम, आवश्यकताएँ और ज़रूरी अनुभव", "id": "Tugas, persyaratan, dan pengalaman yang dibutuhkan", "tr": "Görevler, gereksinimler ve gereken deneyim", "ur": "ذمہ داریاں، تقاضے اور مطلوبہ تجربہ"}, "jobs@company.com أو رابط النموذج": {"fr": "jobs@company.com ou le lien du formulaire", "es": "jobs@company.com o el enlace del formulario", "de": "jobs@company.com oder der Formularlink", "pt": "jobs@company.com ou o link do formulário", "ru": "jobs@company.com или ссылка на форму", "zh": "jobs@company.com 或表单链接", "hi": "jobs@company.com या फ़ॉर्म लिंक", "id": "jobs@company.com atau tautan formulir", "tr": "jobs@company.com veya form bağlantısı", "ur": "jobs@company.com یا فارم کا لنک"}, "واتساب أو بريد": {"fr": "WhatsApp ou e-mail", "es": "WhatsApp o correo", "de": "WhatsApp oder E-Mail", "pt": "WhatsApp ou e-mail", "ru": "WhatsApp или почта", "zh": "WhatsApp 或电子邮件", "hi": "WhatsApp या ईमेल", "id": "WhatsApp atau email", "tr": "WhatsApp veya e-posta", "ur": "واٹس ایپ یا ای میل"}, "الخطاب": {"fr": "Lettre de motivation", "es": "Carta de presentación", "de": "Anschreiben", "pt": "Carta de apresentação", "ru": "Сопроводительное письмо", "zh": "求职信", "hi": "कवर लेटर", "id": "Surat lamaran", "tr": "Ön yazı", "ur": "کور لیٹر"}}
+
+
+def localize_attrs(html, lang):
+    for ar, table in ATTR_TX.items():
+        v = table.get(lang)
+        if v:
+            html = html.replace('"%s"' % ar, '"%s"' % v)
+    return html
+
 def localize_meta(html, lang, page):
     if lang in ('ar', 'en'):
         return html
@@ -218,6 +229,7 @@ def render(page, lang):
         return tag
     html = re.sub(r'<html\b[^>]*>', fix_html_tag, html, count=1)
     html = localize_meta(html, lang, page)
+    html = localize_attrs(html, lang)
 
     extra = EARLY % {'alts': alts_js(page), 'lang': lang}
     if lang not in ('ar', 'en'):
