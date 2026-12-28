@@ -172,6 +172,9 @@ def localize_meta(html, lang, page):
                       '<meta property="og:locale" content="%s">' % LOC[lang], html)
         html = re.sub(r'<meta property="og:site_name" content="[^"]*">',
                       '<meta property="og:site_name" content="Qataf">', html)
+    html = html.replace('"inLanguage": "ar"', '"inLanguage": "%s"' % lang)
+    if ar:
+        html = re.sub(r'"description": "[^"]*"', lambda m: '"description": "%s"' % table.get(ar, ar).replace('"', '\\"'), html, count=1)
     for pat in (r'(<meta name="description" content=")([^"]*)(")',
                 r'(<meta property="og:description" content=")([^"]*)(")',
                 r'(<meta property="og:title" content=")([^"]*)(")'):
