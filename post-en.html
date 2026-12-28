@@ -54,6 +54,8 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
 (function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
 if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=location.search.replace(/([?&])lang=[^&]*/,'').replace(/^[?&]/,'');location.replace(u+(s?'?'+s:'')+location.hash);}})();</script><script>window.QA_ALTS={"ar":"https://qalabi.github.io/jobs-site/post.html","en":"https://qalabi.github.io/jobs-site/post-en.html","fr":"https://qalabi.github.io/jobs-site/fr/post.html","es":"https://qalabi.github.io/jobs-site/es/post.html","de":"https://qalabi.github.io/jobs-site/de/post.html","pt":"https://qalabi.github.io/jobs-site/pt/post.html","ru":"https://qalabi.github.io/jobs-site/ru/post.html","zh":"https://qalabi.github.io/jobs-site/zh/post.html","hi":"https://qalabi.github.io/jobs-site/hi/post.html","id":"https://qalabi.github.io/jobs-site/id/post.html","tr":"https://qalabi.github.io/jobs-site/tr/post.html","ur":"https://qalabi.github.io/jobs-site/ur/post.html"};window.QA_THIS='en';
 (function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
+if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=location.search.replace(/([?&])lang=[^&]*/,'').replace(/^[?&]/,'');location.replace(u+(s?'?'+s:'')+location.hash);}})();</script><script>window.QA_ALTS={"ar":"https://qalabi.github.io/jobs-site/post.html","en":"https://qalabi.github.io/jobs-site/post-en.html","fr":"https://qalabi.github.io/jobs-site/fr/post.html","es":"https://qalabi.github.io/jobs-site/es/post.html","de":"https://qalabi.github.io/jobs-site/de/post.html","pt":"https://qalabi.github.io/jobs-site/pt/post.html","ru":"https://qalabi.github.io/jobs-site/ru/post.html","zh":"https://qalabi.github.io/jobs-site/zh/post.html","hi":"https://qalabi.github.io/jobs-site/hi/post.html","id":"https://qalabi.github.io/jobs-site/id/post.html","tr":"https://qalabi.github.io/jobs-site/tr/post.html","ur":"https://qalabi.github.io/jobs-site/ur/post.html"};window.QA_THIS='en';
+(function(){var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
 if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=location.search.replace(/([?&])lang=[^&]*/,'').replace(/^[?&]/,'');location.replace(u+(s?'?'+s:'')+location.hash);}})();</script></head>
 <body>
 <main class="page">
@@ -189,7 +191,7 @@ document.getElementById("jobForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const d=Object.fromEntries(new FormData(e.target).entries());
   const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent=(window.POST_LANG==="en"?"Sending…":"بنبعت...");
-  try{ await QFORM.send('jobs-site', null, {access_key:W3F_KEY, from_name:"موقع وظائف — إعلان جديد", subject:`إعلان وظيفة — ${d.company} — ${d.title}`,
+  try{ await QFORM.send('jobs-site', null, {access_key:W3F_KEY, from_name:"Qataf — new listing", subject:`إعلان وظيفة — ${d.company} — ${d.title}`,
     "الشركة":d.company,"الدولة":d.country,"الوظيفة":d.title,"النوع":d.type,"الراتب":d.salary||"-","الوصف":d.details,"التقديم":d.apply,"التواصل":d.contact}); }catch(err){}
   e.target.innerHTML = '<div class="note">'+(window.POST_LANG==="en"?"We received your ad. We review it and reply within 24 hours.":"وصلنا إعلانك، وهنراجعه ونرد عليك خلال ٢٤ ساعة.")+'</div>';
 });

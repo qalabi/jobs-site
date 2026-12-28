@@ -131,7 +131,7 @@ async function requestSend(kind, lines) {
   const subject = (MONETIZE.requests.subjects[kind] || '') + ' — ' + location.hostname;
   const res = await QFORM.send('jobs-site', null, {
       access_key: MONETIZE.requests.key,
-      from_name: 'موقع وظائف',
+      from_name: 'قطاف',
       subject: subject,
       message: lines.join('\n')
     });
