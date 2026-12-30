@@ -209,8 +209,13 @@ try {
       name = countryName(cc, DATA);
       document.title = `${t('country_page')} ${name} — ${t('brand')}`;
     }
+    /* صفحة الفهرس (بلا ?c= ولا ?spec=) عندها عنوان وعدّاد ثابتين في الـHTML —
+       ما نكتبش فوقهم «لم نجد هذه الصفحة» ونلخبط الجدول اللي تحتها. */
+    const isIndexPage = !cc && !specAr;
+    if (isIndexPage) { /* نحتفظ بالعنوان والعدّاد الثابتين */ } else {
     el('place-h1').textContent = name || t('missing');
     el('place-count').textContent = list.length ? t('count', num(list.length), name) : t('count_none', name);
+    }
     const located = el('place-located');
     if (located) { located.hidden = isSpec || !list.length; located.textContent = isSpec ? '' : t('located', name); }
     const host = el('place-list');
