@@ -1712,7 +1712,11 @@ function loadAll() {
       if (state.view === 'jobs' || state.view === 'saved') { render(); switchView(state.view); }
     })).catch((err) => { FULL = null; throw err; });
   }
-  return FULL;
+  /* بعد ما يوصل الملف الكامل لازم العدّادات تُرسم من جديد — أول رسم بيحصل على
+     first.json (٣٠٠ إعلان) فالأرقام تفضل ٣٠٠ لو ما أعدناش الرسم. */
+  return FULL.then(function () {
+    try { if (state.view === 'jobs' || state.view === 'saved') { render(); switchView(state.view); } } catch (e) {}
+  });
 }
 
 /* على شبكة موفّرة (3G/2G/Save-Data) بنعرض زر «حمّل كل الإعلانات» بدل ما نسحب
