@@ -1673,6 +1673,8 @@ function startWith(cc) {
   if (QS.get('remote') === '1') state.remote = true;
   const sp = QS.get('spec');
   if (sp) state.spec = sp;
+  const ct = QS.get('ct');
+  if (ct) state.ct = ct;
   render();
   switchView(START_VIEW === 'saved' ? 'saved' : 'jobs');
 }
