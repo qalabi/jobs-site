@@ -30,7 +30,7 @@ const I18N = {
     employer_btn: 'لأصحاب العمل',
     remote_label: 'العمل عن بُعد', level_label: 'مستوى الخبرة',
     level_note: 'المستوى مقروء من عنوان الإعلان نفسه: تدريب، مبتدئ، خبير. وما لا يقوله العنوان لا نخمّنه.',
-    elig_label: 'يقبل متقدمين من خارج الدولة', elig_all: 'الكل', elig_sponsored: 'تأشيرة مذكورة', elig_relocation: 'دعم انتقال', elig_remote: 'عن بُعد من أي مكان', elig_unstated: 'غير مذكورة',
+    elig_label: 'أهلية التقديم من خارج البلد', elig_all: 'الكل', elig_sponsored: 'تأشيرة مذكورة', elig_relocation: 'دعم انتقال', elig_remote: 'عن بُعد من أي مكان', elig_unstated: 'أهلية غير مذكورة',
     elig_note: 'أغلب الإعلانات لا تذكر ذلك أصلاً، فالأرقام الصغيرة هي الواقع وليست خطأً. «غير مذكورة» لا تعني الرفض ولا القبول: تأكد من صفحة الإعلان.',
     tag_sponsored: 'تأشيرة مذكورة', tag_relocation: 'دعم انتقال', tag_remote: 'عن بُعد', tag_unstated: 'غير مذكورة',
     tag_hybrid: 'هجين', tag_office: 'من المكتب', tag_usonly: 'أمريكا فقط',
@@ -54,7 +54,8 @@ const I18N = {
     and2: (a, b) => `${a} و${b}`, remote_from: (x) => `عن بُعد — متاح من ${x}`, remote_from_n: (n) => `عن بُعد — متاح من ${n} دول`,
     sep: '، ', no_company: 'شركة غير مذكورة',
     fresh_mark: 'جديد', sal_unstated: 'غير معلن', salary_label: 'الراتب', fresh_label: 'تاريخ النشر',
-    salary_all: 'أي راتب', salary_stated: 'راتب مذكور', salary_none: 'راتب غير معلن',
+    salary_all: 'أي راتب', salary_stated: 'راتب مذكور', salary_text: 'فيه نص راتب', salary_none: 'راتب غير معلن',
+    salary_text_hint: 'الإعلان فيه كلام عن الراتب بس من غير رقم مقروء (زي «تنافسي» أو «حسب الخبرة») — الرقم المقروء هو اللي في «راتب مذكور».',
     fresh_all: 'أي تاريخ', fresh_only: 'خلال 7 أيام',
     scope_title: 'النطاق', scope_country: (c, n) => `في ${c} (${n})`, scope_remote: (n) => `عن بُعد (${n})`, scope_all: (n) => `كل العالم (${n})`,
     level_fix_title: 'المستوى حسب عنوان الإعلان', level_fix_note: 'إن كان العنوان لا يعكس المستوى، صحّحه هنا. التصحيح يبقى في هذا المتصفح.', level_fix_none: 'غير محدد', level_fix_saved: 'حُفظ التصحيح',
@@ -129,7 +130,7 @@ const I18N = {
     employer_btn: 'For employers',
     remote_label: 'Remote work', level_label: 'Experience level',
     level_note: 'The level is read from the job title itself: internship, junior, senior. What the title does not say, we do not guess.',
-    elig_label: 'Accepts applicants from abroad', elig_all: 'All', elig_sponsored: 'Visa mentioned', elig_relocation: 'Relocation support', elig_remote: 'Remote, open anywhere', elig_unstated: 'Not stated',
+    elig_label: 'Eligibility to apply from abroad', elig_all: 'All', elig_sponsored: 'Visa mentioned', elig_relocation: 'Relocation support', elig_remote: 'Remote, open anywhere', elig_unstated: 'Eligibility not stated',
     elig_note: 'Most listings do not say, so the small numbers are the data, not a bug. "Not stated" means neither a yes nor a no: check the listing page.',
     tag_sponsored: 'Visa mentioned', tag_relocation: 'Relocation support', tag_remote: 'Remote', tag_unstated: 'Not stated',
     tag_hybrid: 'Hybrid', tag_office: 'In-office', tag_usonly: 'US only',
@@ -153,7 +154,8 @@ const I18N = {
     and2: (a, b) => `${a} and ${b}`, remote_from: (x) => `Remote, available from ${x}`, remote_from_n: (n) => `Remote, available from ${n} countries`,
     sep: ', ', no_company: 'Company not stated',
     fresh_mark: 'New', sal_unstated: 'Not stated', salary_label: 'Salary', fresh_label: 'Posted',
-    salary_all: 'Any salary', salary_stated: 'Salary stated', salary_none: 'No salary stated',
+    salary_all: 'Any salary', salary_stated: 'Salary stated', salary_text: 'Salary text given', salary_none: 'No salary stated',
+    salary_text_hint: 'The listing mentions pay but without a readable figure (like “competitive” or “based on experience”). The readable figure is under “Salary stated”.',
     fresh_all: 'Any date', fresh_only: 'Last 7 days',
     scope_title: 'Scope', scope_country: (c, n) => `In ${c} (${n})`, scope_remote: (n) => `Remote (${n})`, scope_all: (n) => `Worldwide (${n})`,
     level_fix_title: 'Level read from the title', level_fix_note: 'If the title does not reflect the level, correct it here. The correction stays in this browser.', level_fix_none: 'Not stated', level_fix_saved: 'Correction saved',
@@ -708,6 +710,7 @@ function filtered(skipElig) {
     if (state.level && levelOf(job) !== state.level) return false;
     if (state.special === 'dollar' && !isDollar(job)) return false;
     if (state.special === 'visa' && !isVisa(job)) return false;
+    if (state.salary === 'text' && !job.sal) return false;
     if (state.salary === 'stated' && salState(job) !== 'stated') return false;
     if (state.salary === 'none' && salState(job) === 'stated') return false;
     if (state.fresh && !isFresh(job)) return false;

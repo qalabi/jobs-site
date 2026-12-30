@@ -205,6 +205,7 @@
       onClick();
     });
     host.appendChild(b);
+    return b;
   }
 
   function renderKpis() {
@@ -288,6 +289,10 @@
       const lab = (txt, n) => (ready ? `${txt} (${num(n)})` : txt);
       chip(sc, lab(J().tr('salary_all'), base.length), !s.salary, () => { s.salary = ''; s.shown = 24; J().render(); });
       chip(sc, lab(J().tr('salary_stated'), stated), s.salary === 'stated', () => { s.salary = 'stated'; s.shown = 24; J().render(); });
+      /* «فيه نص راتب» مش نفس «راتب مذكور»: الأول نص مكتوب، والتاني رقم اتقرأ واتحسب. */
+      const withText = ready ? base.filter((j) => j.sal).length : 0;
+      const tx = chip(sc, lab(J().tr('salary_text'), withText), s.salary === 'text', () => { s.salary = 'text'; s.shown = 24; J().render(); });
+      if (tx) tx.title = J().tr('salary_text_hint');
       chip(sc, lab(J().tr('salary_none'), base.length - stated), s.salary === 'none', () => { s.salary = 'none'; s.shown = 24; J().render(); });
     }
     const fc = el('fresh-chips');
