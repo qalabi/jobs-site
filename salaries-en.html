@@ -48,10 +48,11 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
   </nav>
   <header class="head">
     <h1 id="h1">مرتبات الوظائف حسب التخصص</h1>
-    <p class="intro" id="intro">من 10,611 إعلانًا، 2,592 فقط كتبوا مرتبًا (24%)، ومنهم 2,446 بعملة معروفة (23% من كل الإعلانات): دولار 1,923 · يورو 352 · جنيه إسترليني 121 · دولار سنغافوري 50. مفيش تحويل بين العملات: كل عملة بتتعرض لوحدها، والمرتب الشهري × 12 والساعة × 2080. النطاق مبني على إعلانات العملة المختارة فقط، والتخصص اللي أقل من 8 إعلانات مش بيظهر. الأرقام مؤشر من جزء من الإعلانات، مش متوسط السوق.</p>
+    <p class="intro" id="intro">من 10,619 إعلانًا، 2,592 كتبوا مرتبًا (24%)، منهم 2,446 بعملة معروفة (94% من اللي كتبوا مرتبًا). مفيش تحويل بين العملات: كل عملة بتتعرض لوحدها، والمرتب الشهري × 12 والساعة × 2080. التخصص اللي أقل من 8 إعلانات مش بيظهر. الأرقام مؤشر من جزء من الإعلانات، مش متوسط السوق.</p>
   </header>
   <section class="block">
     <div id="cur-chips" class="chips"></div>
+    <p class="note" id="cur-base" style="margin:.4rem 0 .8rem"></p>
     <div style="overflow-x:auto"><table id="tbl" style="width:100%;border-collapse:collapse"></table></div>
     <p class="intro" id="note"></p>
   </section>
@@ -83,7 +84,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     document.title = T('مرتبات الوظائف حسب التخصص', 'Job salaries by specialty');
     var h1 = document.getElementById('h1'); if (h1) h1.textContent = T('مرتبات الوظائف حسب التخصص', 'Job salaries by specialty');
     var intro = document.getElementById('intro');
-    if (intro) intro.textContent = T('من 10,611 إعلانًا، 2,592 فقط كتبوا مرتبًا (24%)، ومنهم 2,446 بعملة معروفة (23% من كل الإعلانات): دولار 1,923 · يورو 352 · جنيه إسترليني 121 · دولار سنغافوري 50. مفيش تحويل بين العملات: كل عملة بتتعرض لوحدها، والمرتب الشهري × 12 والساعة × 2080. النطاق مبني على إعلانات العملة المختارة فقط، والتخصص اللي أقل من 8 إعلانات مش بيظهر. الأرقام مؤشر من جزء من الإعلانات، مش متوسط السوق.', 'Calculated only from listings that state a salary (about 17% of them). Each currency is shown on its own with no conversion; a monthly salary is × 12 and an hourly rate × 2080. A specialty with fewer than 8 listings is not shown.');
+    if (intro) intro.textContent = T('من 10,619 إعلانًا، 2,592 كتبوا مرتبًا (24%)، منهم 2,446 بعملة معروفة (94% من اللي كتبوا مرتبًا). مفيش تحويل بين العملات: كل عملة بتتعرض لوحدها، والمرتب الشهري × 12 والساعة × 2080. التخصص اللي أقل من 8 إعلانات مش بيظهر. الأرقام مؤشر من جزء من الإعلانات، مش متوسط السوق.', 'Of 10,619 listings, 2,592 state a salary (24%) and 2,446 of those carry a known currency (94% of those that do). Nothing is converted: each currency is shown on its own, monthly × 12 and hourly × 2080. A specialty with fewer than 8 listings is hidden. These are a guide from a slice of the listings, not the whole market.');
     var nb = document.getElementById('nav-back'); if (nb) nb.textContent = T('رجوع للوظائف', 'Back to jobs');
     var pl = document.getElementById('plang');
     if (pl) { pl.textContent = en ? 'عربي' : 'EN'; pl.setAttribute('href', en ? '?lang=ar' : '?lang=en'); }
@@ -123,13 +124,16 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
       document.getElementById('cur-chips').innerHTML = list.map(function (c) {
         return '<button class="btn chip' + (c === cur ? ' on' : '') + '" data-c="' + c + '" type="button">' + c + '</button>';
       }).join(' ');
+      var curN = Object.keys(g).filter(function (k) { return k.split('|')[0] === cur; }).reduce(function (n, k) { return n + g[k].length; }, 0);
+      var cb = document.getElementById('cur-base');
+      if (cb) cb.textContent = T('مبني على ' + curN.toLocaleString('en-US') + ' إعلانًا بعملة ' + cur + '.', 'Based on ' + curN.toLocaleString('en-US') + ' listings priced in ' + cur + '.');
       var rows = Object.keys(g).filter(function (k) { return k.split('|')[0] === cur && g[k].length >= 8; })
         .map(function (k) { var a = g[k].slice(); return { s: k.split('|')[1], n: a.length, m: med(a), lo: med(a.slice(0, Math.ceil(a.length / 2))), hi: med(a.slice(a.length >> 1)) }; })
         .sort(function (a, b) { return b.m - a.m; });
-      var t = '<tr><th style="text-align:start">' + T('التخصص','Specialty') + '</th><th>' + T('النطاق الشائع','Common range') + '</th><th>' + T('عدد الإعلانات','Listings') + '</th></tr>';
+      var t = '<tr><th style="text-align:start">' + T('التخصص','Specialty') + '</th><th>' + T('الوسيط السنوي','Median yearly') + '</th><th>' + T('النطاق الشائع','Common range') + '</th><th>' + T('عدد الإعلانات','Listings') + '</th></tr>';
       rows.forEach(function (r) {
         var f = function (x) { return Math.round(x).toLocaleString('en-US'); };
-        t += '<tr style="border-top:1px solid var(--line,#ddd)"><td style="padding:8px 4px">' + specLabel(r.s) + '</td><td style="text-align:center">' + '<span dir="ltr">' + f(r.lo) + ' – ' + f(r.hi) + '</span>' + '</td><td style="text-align:center">' + r.n + '</td></tr>';
+        t += '<tr style="border-top:1px solid var(--line,#ddd)"><td style="padding:8px 4px">' + specLabel(r.s) + '</td><td style="text-align:center">' + f(r.m) + '</td><td style="text-align:center">' + '<span dir="ltr">' + f(r.lo) + ' – ' + f(r.hi) + '</span>' + '</td><td style="text-align:center">' + r.n + '</td></tr>';
       });
       document.getElementById('tbl').innerHTML = t;
     }
