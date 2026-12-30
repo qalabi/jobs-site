@@ -52,11 +52,14 @@ function jobCountry(job, idx) {
    10,673 قبل التحميل وبعدين 10,661 — رقمين مختلفين لنفس الحاجة. */
 const normKey = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const jobKey = (j) => `${normKey(j.t)}|${normKey(j.c)}|${normKey(j.loc)}`;
+/* إعلانان بنفس العنوان والشركة والمكان بس برابطين مختلفين هما وظيفتين
+   حقيقيتين (مطلوبان في مدينتين) — التكرار الحقيقي هو نفس الرابط. */
+const dedupeKey = (j) => String(j.url || j.k || jobKey(j)).trim().toLowerCase();
 function dedupeJobs(list) {
   const seen = new Set();
   const out = [];
   for (const j of list) {
-    const key = jobKey(j);
+    const key = dedupeKey(j);
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(j);

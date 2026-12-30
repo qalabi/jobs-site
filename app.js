@@ -615,7 +615,7 @@ function dedupeJobs(list) {
   const seen = new Set();
   const out = [];
   for (const j of list) {
-    const key = jobKey(j);
+    const key = String(j.url || j.k || jobKey(j)).trim().toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(j);
