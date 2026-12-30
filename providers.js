@@ -148,7 +148,7 @@ Object.assign(P.ar, {
   trades_title: 'الصنعات',
   trades_lead: 'اختار صنعة وتشوف اللي بيعرضها، أو سجّل صنعتك إنت. كل صنعة ليها لينكها الخاص.',
   trade_count: (n) => (n === 1 ? 'حرفي واحد' : n + ' حرفي'),
-  trade_empty: 'لسه مفيش حد مسجل',
+  trade_empty: 'لا يوجد مسجل بعد',
   filter_country: 'البلد',
   f_country: 'البلد',
   f_area: 'المنطقة أو الحي (اختياري)',
@@ -159,36 +159,36 @@ Object.assign(P.ar, {
   pick_country: 'اختر البلد',
   pick_city: 'اختر المدينة',
   sent_ok: 'وصلنا طلبك، واتحفظ في نفس مكان طلبات الوظائف. هنراجعه ونرد عليك قبل النشر، ولحد ساعتها ملفك ظاهر تحت كمسودة على جهازك بس.',
-  sent_fail: 'الطلب ما وصلش. جرّب تاني، أو انسخ نص الطلب وابعته لنا.',
-  see_draft: 'شوف ملفك زي ما هيبان',
+  sent_fail: 'الطلب ما لم يصل. أعد المحاولة، أو انسخ نص الطلب وأرسله إلينا.',
+  see_draft: 'اعرض ملفك كما سيظهر',
   years_line: (n) => n + ' سنة خبرة',
   photos_line: (n) => (n === 1 ? 'صورة واحدة من الشغل' : n + ' صور من الشغل'),
   years_label: 'سنوات الخبرة',
   scope_label: 'نطاق العمل',
   photos_label: 'صور من الشغل',
-  contact_hidden: 'التواصل بيظهر بعد مراجعة الطلب.',
-  draft_note: 'دي مسودة على جهازك إنت، مش ملف منشور: مفيش حد تاني شايفها، وبتفضل في المتصفح ده.',
-  profile_real_note: 'الملف ده اتراجع قبل النشر. البيانات مكتوبة من صاحب الشغل، والسعر والاتفاق بينك وبينه مباشرة.',
-  trade_page_note: (t) => 'دي صفحة صنعة ' + t + ': كل اللي بيعرضوها في الدليل.',
-  empty_title: 'الدليل لسه فاضي',
-  empty_body: 'مفيش حرفي مسجل هنا لحد الآن. مفيش أسماء ولا أسعار ولا أرقام على الصفحة، ومش هنحط أمثلة مخترعة عشان نملأ المكان. سجّل خدمتك تحت، ولما نراجعها تظهر للناس.',
+  contact_hidden: 'يظهر التواصل بعد مراجعة الطلب.',
+  draft_note: 'هذه مسودة على جهازك، وليست ملفًا منشورًا: لا يراها أحد غيرك، وتبقى في هذا المتصفح.',
+  profile_real_note: 'رُوجع هذا الملف قبل النشر. والبيانات مكتوبة من صاحب العمل، والسعر والاتفاق بينك وبينه مباشرة.',
+  trade_page_note: (t) => 'هذه صفحة صنعة ' + t + ': كل ما يُعرض فيها في الدليل.',
+  empty_title: 'الدليل فارغ حتى الآن',
+  empty_body: 'لا يوجد حرفي مسجل هنا حتى الآن. لا أسماء ولا أسعار ولا أرقام على الصفحة، ولن نضع أمثلة مخترعة لملء المكان. سجّل خدمتك أدناه، وستظهر للناس بعد مراجعتها.',
   empty_cta: 'سجّل خدمتك',
   filter_area: 'المنطقة اللي محتاج فيها الخدمة',
   area_ph: 'اكتب الحي أو المنطقة (اختياري)',
   area_note: 'لما تكتب منطقتك، اللي بيشتغل فيها يظهر الأول.',
   drafts_title: 'مسودات محفوظة على جهازك',
-  drafts_note: 'دي ملفات كتبتها أنت في المتصفح ده، ومحفوظة على جهازك بس، ومش منشورة للناس ولا حد تاني شايفها.',
+  drafts_note: 'هذه ملفات كتبتها في هذا المتصفح، ومحفوظة على جهازك فقط، وغير منشورة للناس ولا يراها أحد غيرك.',
   draft_badge: 'مسودة على جهازك',
-  draft_del: 'امسح',
-  saved_local: 'التسجيل مش بيتبعت لسيرفر لسه: بياناتك اتحفظت على جهازك بس، وظهرت تحت كمسودة عشان تشوف شكل ملفك. زرار النسخ بياخد نسخة تبعتها بنفسك.',
-  req_title: 'محتاج حد يشتغل؟',
-  req_lead: 'اكتب إيه الشغل اللي محتاجه وفين، والطلب بيتحفظ على جهازك وبيظهر تحت. مش منشور للناس لسه.',
-  req_need: 'الشغل اللي محتاجه',
-  req_when: 'امتى (اختياري)',
+  draft_del: 'احذف',
+  saved_local: 'لا يُرسل التسجيل إلى خادم بعد: حُفظت بياناتك على جهازك فقط، وظهرت أدناه كمسودة لترى شكل ملفك. زر النسخ يأخذ نسخة ترسلها بنفسك.',
+  req_title: 'تحتاج من يعمل؟',
+  req_lead: 'اكتب ما العمل الذي تحتاجه وأين، ويُحفظ الطلب على جهازك ويظهر أدناه. وهو غير منشور للناس بعد.',
+  req_need: 'العمل الذي تحتاجه',
+  req_when: 'متى (اختياري)',
   req_submit: 'احفظ الطلب',
   req_list_title: 'طلبات محفوظة على جهازك',
-  req_none: 'مفيش طلبات محفوظة.',
-  req_saved: 'الطلب اتحفظ على جهازك.',
+  req_none: 'لا طلبات محفوظة.',
+  req_saved: 'حُفظ الطلب على جهازك.',
   local_only: 'على جهازك بس'
 });
 Object.assign(P.en, {
@@ -276,7 +276,7 @@ function verifiedMark(p, small) {
   const b = mk('span', 'mark verified' + (small ? ' small' : ''));
   const why = LANG === 'en'
     ? 'Checked by the site team on ' + p.verified.at + ': ' + (p.verified.method === 'phone' ? 'the number was called' : 'the work was seen') + '. This mark is set by the team, never by the visitor.'
-    : 'اتأكدنا منه بنفسنا بتاريخ ' + p.verified.at + ': ' + (p.verified.method === 'phone' ? 'اتصلنا بالرقم' : 'شوفنا الشغل') + '. العلامة بيحطها فريق الموقع، مش الزائر.';
+    : 'اتأكدنا منه بنفسنا بتاريخ ' + p.verified.at + ': ' + (p.verified.method === 'phone' ? 'اتصلنا بالرقم' : 'شوفنا الشغل') + '. العلامة يضعها فريق الموقع، لا الزائر.';
   b.innerHTML = (window.VERIFIED_ICON || '') + (small ? '' : '<span class="mark-word">' + (LANG === 'en' ? 'Verified' : 'موثوق') + '</span>');
   b.title = why;
   b.setAttribute('role', 'img');
@@ -792,7 +792,7 @@ function renderProfile(root, id) {
   pv.appendChild(mk('h2', 'block-label', LANG === 'en' ? 'Your profile preview' : 'معاينة ملفك'));
   pv.appendChild(mk('p', 'pv-note', LANG === 'en'
     ? 'What you pick here is stored in this browser on your device only. Nothing is uploaded and nobody else sees it: this is a preview of your profile, not a published one.'
-    : 'اللي تختاره هنا بيتحفظ في المتصفح على جهازك بس. مفيش حاجة بتترفع ولا حد تاني بيشوفها: دي معاينة لملفك، مش ملف منشور.'));
+    : 'ما تختاره هنا يُحفظ في المتصفح على جهازك فقط. لا يُرفع شيء ولا يراه أحد غيرك: هذه معاينة لملفك، وليست ملفًا منشورًا.'));
 
   const avWrap = mk('div', 'pv-avrow');
   const av = mk('div', 'pv-avatar');
@@ -849,7 +849,7 @@ function renderProfile(root, id) {
   pv.appendChild(mk('h2', 'block-label', LANG === 'en' ? 'Work gallery' : 'معرض شغلك'));
   pv.appendChild(mk('p', 'pv-note', LANG === 'en'
     ? 'Add up to six photos of your work with a one-line caption each. They stay in this browser.'
-    : 'ضيف لحد ست صور من شغلك، وكل صورة بوصف في سطر. بتفضل في المتصفح ده.'));
+    : 'أضف حتى ست صور من عملك، وكل صورة بوصف في سطر. وتبقى في هذا المتصفح.'));
   if (!Array.isArray(local.gallery)) local.gallery = [];
   const gal = mk('div', 'pv-gallery');
   function drawGallery() {
@@ -871,7 +871,7 @@ function renderProfile(root, id) {
       gal.appendChild(card);
     });
     if (!local.gallery.length) {
-      gal.appendChild(mk('p', 'pv-empty', LANG === 'en' ? 'No photos yet.' : 'مفيش صور لسه.'));
+      gal.appendChild(mk('p', 'pv-empty', LANG === 'en' ? 'No photos yet.' : 'لا صور بعد.'));
     }
     addBtn.hidden = local.gallery.length >= 6;
   }
