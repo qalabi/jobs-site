@@ -553,7 +553,10 @@ const declaredTotal = () => {
   return totalJobs();
 };
 const totalSources = () => {
-  if (typeof DATA === 'undefined' || !DATA || !DATA.jobs) return 0;
+  if (typeof DATA === 'undefined' || !DATA) return 0;
+  /* عدد المصادر الحقيقي من إحصاء الملف نفسه، مش من الجزء المحمَّل */
+  if (DATA.stats && DATA.stats.bySource) return Object.keys(DATA.stats.bySource).length;
+  if (!DATA.jobs) return 0;
   const set = {};
   DATA.jobs.forEach((j) => { if (j && j.src) set[j.src] = 1; });
   return Object.keys(set).length;
@@ -1251,7 +1254,8 @@ function renderElig(pool) {
 
 function render() {
   if (!DATA) return;
-  el('fact').textContent = tr('fact', num(totalJobs()), num(totalSources()));
+  /* أثناء التحميل الجزئي نعرض العدد المعلن الكامل، مش عدد الجزء اللي وصل */
+  el('fact').textContent = tr('fact', num(declaredTotal()), num(totalSources()));
   const btn = el('country-btn');
   btn.hidden = state.country === null;
   if (state.country !== null) btn.textContent = tr('country_btn', countryName(state.country));
@@ -1322,7 +1326,7 @@ function renderJourney() {
   const host = el('jn4-d');
   if (!host || !DATA) return;
   const stats = DATA.stats || {};
-  const total = totalJobs();
+  const total = declaredTotal();
   const sources = stats.bySource ? Object.keys(stats.bySource).length : (DATA.sources || []).length;
   host.textContent = tr('jn4_d', num(total), num(sources));
 }
