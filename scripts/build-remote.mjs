@@ -26,6 +26,7 @@ const ctCount = new Map();
 for (const j of anywhere) if (j.ct) ctCount.set(j.ct, (ctCount.get(j.ct) || 0) + 1);
 const cts = [...ctCount.entries()].sort((a, b) => b[1] - a[1]);
 
+const arDate = (iso) => { const t = new Date(iso); const p = (x) => String(x).padStart(2, '0'); return `${p(t.getUTCDate())}/${p(t.getUTCMonth() + 1)}/${t.getUTCFullYear()}`; };
 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const card = (j) => `<li class="job">
@@ -42,7 +43,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>وظائف عن بُعد — متاحة من أي مكان في العالم | Qataf</title>
-<meta name="description" content="${n(anywhere.length)} إعلان وظيفة عن بُعد متاح من أي مكان في العالم، مفلتر بالتخصص ونوع التعاقد، ومع كل إعلان شركته ومصدره ورابطه الأصلي. آخر تحديث ${new Date(d.generatedAt).toISOString().slice(0, 10)}.">
+<meta name="description" content="${n(anywhere.length)} إعلان وظيفة عن بُعد متاح من أي مكان في العالم، مفلتر بالتخصص ونوع التعاقد، ومع كل إعلان شركته ومصدره ورابطه الأصلي. آخر تحديث ${arDate(d.generatedAt)}.">
 <link rel="canonical" href="https://qalabi.github.io/jobs-site/remote.html">
 <link rel="stylesheet" href="brand/identity.css?v=26">
 <link rel="stylesheet" href="style.css?v=8">
@@ -67,7 +68,7 @@ h2{font-size:1.05rem;margin:1.6rem 0 .4rem}
   </nav>
   <header class="head">
     <h1>وظائف عن بُعد — متاحة من أي مكان في العالم</h1>
-    <p class="count">${n(anywhere.length)} إعلانًا مكانه في الإعلان «أي مكان» أو «عالمي» أو «موزّع»، من أصل ${n(remoteAll.length)} إعلانًا عن بُعد في الموقع · آخر تحديث ${new Date(d.generatedAt).toISOString().slice(0, 10)}</p>
+    <p class="count">${n(anywhere.length)} إعلانًا مكانه في الإعلان «أي مكان» أو «عالمي» أو «موزّع»، من أصل ${n(remoteAll.length)} إعلانًا عن بُعد في الموقع · آخر تحديث ${arDate(d.generatedAt)}</p>
     <p class="count">الإعلانات دي مش بتتحسب جوه عدد أي دولة، لأن مكانها مش دولة واحدة. عدّاد الموقع كله: ${n(d.stats.withCountry)} إعلانًا له دولة + ${n(d.stats.remoteAnywhere)} عن بُعد من أي مكان + ${n(d.stats.unspecified)} بلا موقع محدد = ${n(d.stats.total)} إعلانًا.</p>
   </header>
 
