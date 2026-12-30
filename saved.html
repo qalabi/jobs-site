@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title id="page-title">محفوظاتي — الوظائف</title>
+<title id="page-title">محفوظاتي | قطاف</title>
 <meta name="theme-color" content="#081020" />
 <meta name="robots" content="noindex, follow" />
 <meta name="description" content="الإعلانات التي حفظتها على هذا الجهاز. الحفظ داخل المتصفح، بلا حساب ولا تسجيل دخول." />
@@ -114,6 +114,11 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
       emptyTitle: 'محفوظاتي فاضية',
       emptyBody: 'اضغط «احفظ» على أي إعلان في صفحة الوظائف ويرجع لك هنا. المحفوظات تُخزَّن في هذا المتصفح على هذا الجهاز، فلا تحتاج حساباً ولا تسجيل دخول.',
       go: 'روح للوظائف',
+      more: 'مش لاقي حاجة تحفظها؟ جرّب من هنا:',
+      l_remote: 'وظائف عن بُعد',
+      l_country: 'وظائف حسب الدولة',
+      l_spec: 'وظائف حسب التخصص',
+      tip: 'الحفظ بيفضل هنا حتى لو الإعلان اختفى من قائمة اليوم — ده اللي يميّز المحفوظات عن البحث.',
       foot: 'الحفظ في هذا المتصفح على هذا الجهاز فقط. لا حساب، ولا بريد، ولا رقم هاتف.'
     },
     en: { legal: '© 2026 Qataf — Copying this site, its design or its data, or republishing it without written permission, is not allowed.',
@@ -137,6 +142,11 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
       emptyTitle: 'Nothing saved yet',
       emptyBody: 'Tap "Save" on any listing on the jobs page and it shows up here. Saved jobs are stored in this browser on this device, so you need no account or sign-in.',
       go: 'Go to jobs',
+      more: 'Nothing worth saving yet? Try one of these:',
+      l_remote: 'Remote jobs',
+      l_country: 'Jobs by country',
+      l_spec: 'Jobs by specialty',
+      tip: 'A saved listing stays here even after it drops off today\'s list — that is what saving is for.',
       foot: 'Saved in this browser on this device only. No account, no email, no phone number.'
     }
   };
@@ -280,7 +290,27 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     a.className = 'btn secondary';
     a.href = 'index.html';
     a.textContent = s.go;
-    box.append(strong, p, a);
+    var more = document.createElement('p');
+    more.className = 'muted';
+    more.style.margin = '10px 0 4px';
+    more.textContent = s.more;
+    var row = document.createElement('div');
+    row.style.display = 'flex';
+    row.style.gap = '8px';
+    row.style.flexWrap = 'wrap';
+    [['remote.html', s.l_remote], ['country.html', s.l_country], ['specialty.html', s.l_spec]].forEach(function (pair) {
+      var l = document.createElement('a');
+      l.className = 'btn line';
+      l.href = pair[0];
+      l.textContent = pair[1];
+      row.appendChild(l);
+    });
+    var tip = document.createElement('p');
+    tip.className = 'muted';
+    tip.style.fontSize = '12.5px';
+    tip.style.marginTop = '10px';
+    tip.textContent = s.tip;
+    box.append(strong, p, a, more, row, tip);
     return box;
   }
 
