@@ -163,7 +163,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
       var t = '<tr><th style="text-align:start">' + T('التخصص','Specialty') + '</th><th>' + T('الوسيط السنوي','Median yearly') + '</th><th>' + T('النطاق الشائع','Common range') + '</th><th>' + T('عدد الإعلانات','Listings') + '</th></tr>';
       rows.forEach(function (r) {
         var f = function (x) { return Math.round(x).toLocaleString('en-US'); };
-        t += '<tr style="border-top:1px solid var(--line,#ddd)"><td style="padding:8px 4px">' + specLabel(r.s) + '</td><td style="text-align:center">' + f(r.m) + '</td><td style="text-align:center">' + f(r.lo) + ' – ' + f(r.hi) + '</td><td style="text-align:center">' + r.n + '</td></tr>';
+        t += '<tr style="border-top:1px solid var(--line,#ddd)"><td style="padding:8px 4px">' + specLabel(r.s) + '</td><td style="text-align:center">' + f(r.m) + '</td><td style="text-align:center">' + '<span dir="ltr">' + f(r.lo) + ' – ' + f(r.hi) + '</span>' + '</td><td style="text-align:center">' + r.n + '</td></tr>';
       });
       document.getElementById('tbl').innerHTML = t;
     }
