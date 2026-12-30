@@ -30,7 +30,7 @@ const arDate = (iso) => { const t = new Date(iso); const p = (x) => String(x).pa
 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const card = (j) => `<li class="job">
-  <a class="job-t" href="${esc(j.lg || '#')}" rel="nofollow noopener" target="_blank">${esc(j.t)}</a>
+  <a class="job-t" href="${esc(j.url || j.lg || '#')}" rel="nofollow noopener" target="_blank">${esc(j.t)}</a>
   <p class="job-m">${esc(j.c || 'شركة غير مذكورة')} · ${esc(j.specAr || '')}${j.ct && CT[j.ct] ? ' · ' + CT[j.ct] : ''}</p>
   <p class="job-l">الموقع في الإعلان: ${esc(j.loc || 'غير مذكور')}</p>
 </li>`;
