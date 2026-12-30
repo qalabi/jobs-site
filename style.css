@@ -687,3 +687,8 @@ body.acct-view #hero, body.acct-view #why{display:none}
 }
 
 @media(max-width:640px){.feed-head>div:first-child{flex:1 1 100%;min-width:0}.btn.chip,.rail .btn.chip,.topbar .btn.chip,.chips .btn.chip,.feed-head .btn.chip{min-height:44px;display:inline-flex;align-items:center;padding-top:8px;padding-bottom:8px}}
+
+/* وسوم نوع العمل من نص الإعلان نفسه: هجين · من المكتب · أمريكا فقط */
+.mark.hybrid{background:#eef3fb;border-color:#cddcf2;color:#2557a7}
+.mark.office{background:#f4f1ea;border-color:#e2d9c6;color:#7a5c1e}
+.mark.usonly{background:#f7eeee;border-color:#ecd2d2;color:#9b2c2c}

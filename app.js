@@ -33,6 +33,7 @@ const I18N = {
     elig_label: 'يقبل متقدمين من خارج الدولة', elig_all: 'الكل', elig_sponsored: 'تأشيرة مذكورة', elig_relocation: 'دعم انتقال', elig_remote: 'عن بُعد من أي مكان', elig_unstated: 'غير مذكورة',
     elig_note: 'أغلب الإعلانات لا تذكر ذلك أصلاً، فالأرقام الصغيرة هي الواقع وليست خطأً. «غير مذكورة» لا تعني الرفض ولا القبول: تأكد من صفحة الإعلان.',
     tag_sponsored: 'تأشيرة مذكورة', tag_relocation: 'دعم انتقال', tag_remote: 'عن بُعد', tag_unstated: 'غير مذكورة',
+    tag_hybrid: 'هجين', tag_office: 'من المكتب', tag_usonly: 'أمريكا فقط',
     why_sponsored: (p) => `ذكر الإعلان: «${p}»`, why_relocation: (p) => `ذكر الإعلان: «${p}» (دعم انتقال، لا تأشيرة)`, why_remote: (p) => `الموقع في الإعلان: «${p}»`,
     dollar_title: 'وظائف عن بُعد بالدولار', visa_title: 'إعلانات تذكر التأشيرة',
     alerts_title: 'تنبيهاتي (في هذا المتصفح)',
@@ -131,6 +132,7 @@ const I18N = {
     elig_label: 'Accepts applicants from abroad', elig_all: 'All', elig_sponsored: 'Visa mentioned', elig_relocation: 'Relocation support', elig_remote: 'Remote, open anywhere', elig_unstated: 'Not stated',
     elig_note: 'Most listings do not say, so the small numbers are the data, not a bug. "Not stated" means neither a yes nor a no: check the listing page.',
     tag_sponsored: 'Visa mentioned', tag_relocation: 'Relocation support', tag_remote: 'Remote', tag_unstated: 'Not stated',
+    tag_hybrid: 'Hybrid', tag_office: 'In-office', tag_usonly: 'US only',
     why_sponsored: (p) => `The listing says: "${p}"`, why_relocation: (p) => `The listing says: "${p}" (relocation help, not a visa)`, why_remote: (p) => `Location in the listing: "${p}"`,
     dollar_title: 'Remote jobs paid in dollars', visa_title: 'Listings that mention a visa',
     alerts_title: 'My alerts (in this browser)',
@@ -972,6 +974,15 @@ function jobCard(job, options = {}) {
     rmMark.className = 'mark remote';
     rmMark.textContent = tr('tag_remote');
     marks.appendChild(rmMark);
+  }
+  /* وسوم نوع العمل: الإعلان نفسه بيقول هجين/من المكتب/أمريكا فقط، والزائر لازم يشوفها */
+  const workTags = Array.isArray(job.tg) ? job.tg : [];
+  for (const [code, key, cls] of [['hyb', 'tag_hybrid', 'hybrid'], ['off', 'tag_office', 'office'], ['uso', 'tag_usonly', 'usonly']]) {
+    if (!workTags.includes(code)) continue;
+    const wm = document.createElement('span');
+    wm.className = `mark ${cls}`;
+    wm.textContent = tr(key);
+    marks.appendChild(wm);
   }
   if (isFresh(job)) {
     const fr = document.createElement('span');
