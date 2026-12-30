@@ -281,17 +281,23 @@
     const sc = el('salary-chips');
     if (sc) {
       sc.textContent = '';
-      const stated = base.filter((j) => J().salState(j) === 'stated').length;
-      chip(sc, `${J().tr('salary_all')} (${num(base.length)})`, !s.salary, () => { s.salary = ''; s.shown = 24; J().render(); });
-      chip(sc, `${J().tr('salary_stated')} (${num(stated)})`, s.salary === 'stated', () => { s.salary = 'stated'; s.shown = 24; J().render(); });
-      chip(sc, `${J().tr('salary_none')} (${num(base.length - stated)})`, s.salary === 'none', () => { s.salary = 'none'; s.shown = 24; J().render(); });
+      /* الأعداد ما تظهرش غير لما البيانات كلها تكون وصلت: أول ما الصفحة تفتح
+         بيوصل جزء من الإعلانات بس، فالرقم بيطلع أقل من الحقيقة ويخالف العدّاد فوق. */
+      const ready = !(J().DATA && J().DATA.partial);
+      const stated = ready ? base.filter((j) => J().salState(j) === 'stated').length : 0;
+      const lab = (txt, n) => (ready ? `${txt} (${num(n)})` : txt);
+      chip(sc, lab(J().tr('salary_all'), base.length), !s.salary, () => { s.salary = ''; s.shown = 24; J().render(); });
+      chip(sc, lab(J().tr('salary_stated'), stated), s.salary === 'stated', () => { s.salary = 'stated'; s.shown = 24; J().render(); });
+      chip(sc, lab(J().tr('salary_none'), base.length - stated), s.salary === 'none', () => { s.salary = 'none'; s.shown = 24; J().render(); });
     }
     const fc = el('fresh-chips');
     if (fc) {
       fc.textContent = '';
-      const fresh = base.filter((j) => J().isFresh(j)).length;
-      chip(fc, `${J().tr('fresh_all')} (${num(base.length)})`, !s.fresh, () => { s.fresh = false; s.shown = 24; J().render(); });
-      chip(fc, `${J().tr('fresh_only')} (${num(fresh)})`, s.fresh, () => { s.fresh = true; s.shown = 24; J().render(); });
+      const ready = !(J().DATA && J().DATA.partial);
+      const fresh = ready ? base.filter((j) => J().isFresh(j)).length : 0;
+      const lab = (txt, n) => (ready ? `${txt} (${num(n)})` : txt);
+      chip(fc, lab(J().tr('fresh_all'), base.length), !s.fresh, () => { s.fresh = false; s.shown = 24; J().render(); });
+      chip(fc, lab(J().tr('fresh_only'), fresh), s.fresh, () => { s.fresh = true; s.shown = 24; J().render(); });
     }
   }
 
