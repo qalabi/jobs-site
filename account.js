@@ -36,6 +36,7 @@ const A = {
     phone: 'رقم الموبايل', phone_ph: 'مثال: 01012345678', phone_note: 'بنستخدمه للتواصل عن حسابك فقط، ومش بيظهر لأي شركة.', phone_on_file: 'الموبايل المسجل', err_phone: 'اكتب رقم موبايل صحيح، 7 أرقام على الأقل.',
     sign_in: 'ادخل', sign_up: 'أنشئ حساباً', forgot: 'نسيت كلمة السر؟', browse: 'تصفح بدون حساب',
     sign_up_title: 'حساب جديد', sign_up_lead: 'بريد وكلمة سر فقط. تقدر تكمّل ملفك بعدين.',
+    cv_needs_confirm: 'خطوة مهمة: رفع السيرة الذاتية محتاج تأكيد بريدك. بعد التسجيل افتح بريدك واضغط لينك التأكيد، وبعدها ادخل وارفعها — الرفع ما بيشتغلش قبل كده.',
     no_account: 'ما عندك حساب؟', have_account: 'عندك حساب؟',
     reset_sent: 'لو البريد مسجّل عندنا، وصلك رابط لتعيين كلمة سر جديدة.',
     confirm_sent: 'وصلتك رسالة تأكيد على بريدك. اضغط الرابط فيها، وبعدها ادخل بنفس البريد وكلمة السر.',
@@ -96,6 +97,7 @@ const A = {
     phone: 'Mobile number', phone_ph: 'e.g. 01012345678', phone_note: 'Used to reach you about your account only. Never shown to a company.', phone_on_file: 'Mobile on file', err_phone: 'Enter a valid mobile number, at least 7 digits.',
     sign_in: 'Sign in', sign_up: 'Create account', forgot: 'Forgot password?', browse: 'Browse without an account',
     sign_up_title: 'New account', sign_up_lead: 'Email and password only. You can fill in your profile later.',
+    cv_needs_confirm: 'One thing first: uploading your CV needs a confirmed email. After signing up, open your inbox and click the link, then sign in and upload. Upload does not work before that.',
     no_account: 'No account yet?', have_account: 'Already have an account?',
     reset_sent: 'If that email is registered, a reset link is on its way.',
     confirm_sent: 'We sent a confirmation link to your email. Open it, then sign in with the same address and password.',
@@ -243,6 +245,8 @@ function renderAuth(host) {
     card.appendChild(h('h2', '', mode === 'in' ? atr('sign_in_title') : atr('sign_up_title')));
     card.appendChild(h('p', 'lead', seekerMode ? atr('seekers_lead') : (mode === 'in' ? atr('sign_in_lead') : atr('sign_up_lead'))));
     const msgHost = h('div'); card.appendChild(msgHost);
+    /* التنبيه يظهر قبل التسجيل، مش بعد ما يدوس ويلاقي خانة السيرة مقفولة */
+    if (mode === 'up') card.appendChild(h('p', 'note', atr('cv_needs_confirm')));
 
     const email = h('input'); email.type = 'email'; email.autocomplete = 'email'; email.dir = 'ltr'; email.required = true;
     const pass = h('input'); pass.type = 'password'; pass.autocomplete = mode === 'in' ? 'current-password' : 'new-password'; pass.dir = 'ltr'; pass.required = true;
@@ -460,7 +464,7 @@ function docsPanel() {
     const { error } = await client().storage.from(BUCKET).upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
     pick.disabled = false; pick.textContent = atr('upload');
     input.value = '';
-    if (error) { msg(msgHost, atr('err_network')); return; }
+    if (error) { msg(msgHost, atr('err_network') + (error.message ? ` (${error.message})` : '')); return; }
     await loadAccount(); drawFiles(listHost, msgHost); toast(atr('saved_ok'));
   });
 
