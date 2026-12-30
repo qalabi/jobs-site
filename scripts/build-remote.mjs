@@ -82,7 +82,7 @@ const S = {
     back: 'Zurück zu den Jobs', nav: 'Nahe Seiten',
     navItems: [['de/index.html', 'Alle Jobs'], ['de/country.html', 'Jobs nach Land'], ['de/specialty.html', 'Jobs nach Fachbereich'], ['de/salaries.html', 'Gehälter'], ['visa.html', 'Visa']],
     legal: '© 2026 Qataf — alle Rechte vorbehalten.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'Vollzeit', parttime: 'Teilzeit', contract: 'Vertrag', temporary: 'Befristet', internship: 'Praktikum', freelance: 'Freiberuflich' },
   },
   es: {
     dir: 'ltr', lang: 'es', out: 'es/remote.html',
@@ -97,7 +97,7 @@ const S = {
     back: 'Volver a empleos', nav: 'Páginas cercanas',
     navItems: [['es/index.html', 'Todos los empleos'], ['es/country.html', 'Empleos por país'], ['es/specialty.html', 'Empleos por área'], ['es/salaries.html', 'Salarios'], ['visa.html', 'Visados']],
     legal: '© 2026 Qataf — todos los derechos reservados.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'Jornada completa', parttime: 'Media jornada', contract: 'Contrato', temporary: 'Temporal', internship: 'Prácticas', freelance: 'Autónomo' },
   },
   fr: {
     dir: 'ltr', lang: 'fr', out: 'fr/remote.html',
@@ -112,7 +112,7 @@ const S = {
     back: 'Retour aux emplois', nav: 'Pages proches',
     navItems: [['fr/index.html', 'Tous les emplois'], ['fr/country.html', 'Emplois par pays'], ['fr/specialty.html', 'Emplois par domaine'], ['fr/salaries.html', 'Salaires'], ['visa.html', 'Visas']],
     legal: '© 2026 Qataf — tous droits réservés.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'Temps plein', parttime: 'Temps partiel', contract: 'Contrat', temporary: 'Temporaire', internship: 'Stage', freelance: 'Indépendant' },
   },
   pt: {
     dir: 'ltr', lang: 'pt', out: 'pt/remote.html',
@@ -127,7 +127,7 @@ const S = {
     back: 'Voltar às vagas', nav: 'Páginas próximas',
     navItems: [['pt/index.html', 'Todas as vagas'], ['pt/country.html', 'Vagas por país'], ['pt/specialty.html', 'Vagas por área'], ['pt/salaries.html', 'Salários'], ['visa.html', 'Vistos']],
     legal: '© 2026 Qataf — todos os direitos reservados.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'Tempo integral', parttime: 'Meio período', contract: 'Contrato', temporary: 'Temporário', internship: 'Estágio', freelance: 'Autônomo' },
   },
   ru: {
     dir: 'ltr', lang: 'ru', out: 'ru/remote.html',
@@ -142,7 +142,7 @@ const S = {
     back: 'К вакансиям', nav: 'Близкие страницы',
     navItems: [['ru/index.html', 'Все вакансии'], ['ru/country.html', 'Вакансии по странам'], ['ru/specialty.html', 'Вакансии по сферам'], ['ru/salaries.html', 'Зарплаты'], ['visa.html', 'Визы']],
     legal: '© 2026 Qataf — все права защищены.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'Полная занятость', parttime: 'Частичная занятость', contract: 'Договор', temporary: 'Временная', internship: 'Стажировка', freelance: 'Фриланс' },
   },
   zh: {
     dir: 'ltr', lang: 'zh', out: 'zh/remote.html',
@@ -157,7 +157,7 @@ const S = {
     back: '返回职位', nav: '相关页面',
     navItems: [['zh/index.html', '全部职位'], ['zh/country.html', '按国家'], ['zh/specialty.html', '按领域'], ['zh/salaries.html', '薪资'], ['visa.html', '签证']],
     legal: '© 2026 Qataf — 版权所有。',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: '全职', parttime: '兼职', contract: '合同', temporary: '临时', internship: '实习', freelance: '自由职业' },
   },
   hi: {
     dir: 'ltr', lang: 'hi', out: 'hi/remote.html',
@@ -172,7 +172,7 @@ const S = {
     back: 'नौकरियों पर वापस', nav: 'आसपास के पेज',
     navItems: [['hi/index.html', 'सभी नौकरियाँ'], ['hi/country.html', 'देश के अनुसार'], ['hi/specialty.html', 'क्षेत्र के अनुसार'], ['hi/salaries.html', 'वेतन'], ['visa.html', 'वीज़ा']],
     legal: '© 2026 Qataf — सर्वाधिकार सुरक्षित.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'पूर्णकालिक', parttime: 'अंशकालिक', contract: 'अनुबंध', temporary: 'अस्थायी', internship: 'इंटर्नशिप', freelance: 'फ्रीलांस' },
   },
   id: {
     dir: 'ltr', lang: 'id', out: 'id/remote.html',
@@ -187,7 +187,7 @@ const S = {
     back: 'Kembali ke lowongan', nav: 'Halaman terdekat',
     navItems: [['id/index.html', 'Semua lowongan'], ['id/country.html', 'Menurut negara'], ['id/specialty.html', 'Menurut bidang'], ['id/salaries.html', 'Gaji'], ['visa.html', 'Visa']],
     legal: '© 2026 Qataf — semua hak dilindungi.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'Penuh waktu', parttime: 'Paruh waktu', contract: 'Kontrak', temporary: 'Sementara', internship: 'Magang', freelance: 'Lepas' },
   },
   tr: {
     dir: 'ltr', lang: 'tr', out: 'tr/remote.html',
@@ -202,7 +202,7 @@ const S = {
     back: 'İlanlara dön', nav: 'Yakın sayfalar',
     navItems: [['tr/index.html', 'Tüm ilanlar'], ['tr/country.html', 'Ülkeye göre'], ['tr/specialty.html', 'Alana göre'], ['tr/salaries.html', 'Maaşlar'], ['visa.html', 'Vizeler']],
     legal: '© 2026 Qataf — tüm hakları saklıdır.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'Tam zamanlı', parttime: 'Yarı zamanlı', contract: 'Sözleşmeli', temporary: 'Geçici', internship: 'Staj', freelance: 'Serbest' },
   },
   ur: {
     dir: 'rtl', lang: 'ur', out: 'ur/remote.html',
@@ -217,7 +217,7 @@ const S = {
     back: 'نوکریوں پر واپس', nav: 'قریبی صفحات',
     navItems: [['ur/index.html', 'تمام نوکریاں'], ['ur/country.html', 'ملک کے مطابق'], ['ur/specialty.html', 'شعبے کے مطابق'], ['ur/salaries.html', 'تنخواہیں'], ['visa.html', 'ویزا']],
     legal: '© 2026 Qataf — جملہ حقوق محفوظ ہیں.',
-    spec: (s) => SPEC_EN[s] || s, ct: CT_EN,
+    spec: (s) => SPEC_EN[s] || s, ct: { fulltime: 'مکمل وقت', parttime: 'جزوی وقت', contract: 'معاہدہ', temporary: 'عارضی', internship: 'انٹرنشپ', freelance: 'فری لانس' },
   },
 };
 
