@@ -69,6 +69,8 @@ export function buildIndex(ROOT = HERE) {
   const rawJobs = Array.isArray(data.jobs) ? data.jobs : [];
   const jobs = dedupeJobs(rawJobs);
   if (jobs.length !== rawJobs.length) console.log(`اتشال ${rawJobs.length - jobs.length} إعلان مكرر قبل بناء الملفات`);
+  /* العدد المعروض = صفوف data.json كلها (نفس stats.total). المكرر بيتشال من ملفات
+     الشُعب بس عشان ما يظهرش مرتين، مش من العدّاد — العدّاد لازم يطابق data.json. */
   const idx = ccIndex(data.country);
 
   const counts = {};
@@ -82,8 +84,8 @@ export function buildIndex(ROOT = HERE) {
     groups.get(cc).push(job);
   }
 
-  const fixedStats = { ...(data.stats || {}), total: jobs.length };
-  const meta = { ...data, stats: fixedStats, counts, indexBuiltAt: data.generatedAt, total: jobs.length };
+  const fixedStats = { ...(data.stats || {}), total: rawJobs.length };
+  const meta = { ...data, stats: fixedStats, counts, indexBuiltAt: data.generatedAt, total: rawJobs.length };
   delete meta.jobs;
   fs.writeFileSync(path.join(ROOT, 'idx.json'), JSON.stringify(meta));
 
@@ -109,7 +111,7 @@ export function buildIndex(ROOT = HERE) {
     }
     return o;
   });
-  fs.writeFileSync(path.join(ROOT, 'all.json'), JSON.stringify({ ...data, stats: fixedStats, total: jobs.length, jobs: slim, vcodes, partial: false }));
+  fs.writeFileSync(path.join(ROOT, 'all.json'), JSON.stringify({ ...data, stats: fixedStats, total: rawJobs.length, jobs: slim, vcodes, partial: false }));
 
   /* a/<n>.json: all.json مقسوم شرايح متتابعة بنفس حقول الكارت كاملة.
      الصفحة بتحمّل الأولى وتعرضها، وبعدها التانية وهكذا — فالبحث بيوسّع
@@ -122,7 +124,7 @@ export function buildIndex(ROOT = HERE) {
   for (let i = 0; i < nChunks; i++) {
     fs.writeFileSync(path.join(adir, `${i}.json`), JSON.stringify({ i, jobs: ordered.slice(i * CHUNK, (i + 1) * CHUNK) }));
   }
-  fs.writeFileSync(path.join(adir, 'index.json'), JSON.stringify({ generatedAt: data.generatedAt, size: CHUNK, chunks: nChunks, total: jobs.length, vcodes }));
+  fs.writeFileSync(path.join(adir, 'index.json'), JSON.stringify({ generatedAt: data.generatedAt, size: CHUNK, chunks: nChunks, total: rawJobs.length, vcodes }));
   for (const f of fs.readdirSync(adir)) {
     const m = /^(\d+)\.json$/.exec(f);
     if (m && Number(m[1]) >= nChunks) fs.unlinkSync(path.join(adir, f));
@@ -142,7 +144,7 @@ export function buildIndex(ROOT = HERE) {
      تعرض وظائف حقيقية في أقل من ثانية على شبكة موبايل. الباقي بينزل في الخلفية. */
   const byDate = [...jobs].sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')));
   const first = byDate.slice(0, 300);
-  fs.writeFileSync(path.join(ROOT, 'first.json'), JSON.stringify({ generatedAt: data.generatedAt, partial: true, first: first.length, total: jobs.length, jobs: first }));
+  fs.writeFileSync(path.join(ROOT, 'first.json'), JSON.stringify({ generatedAt: data.generatedAt, partial: true, first: first.length, total: rawJobs.length, jobs: first }));
 
   /* ملفات دول مالهاش إعلانات النهاردة تتشال، عشان مافيش ملفات قديمة معلّقة. */
   const keep = new Set([...groups.keys()].map((cc) => `${cc}.json`));

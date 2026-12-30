@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node
 import { createHash } from 'node:crypto';
 import { promises as dns } from 'node:dns';
 import { dirname, join } from 'node:path';
+import { applyPlaceMap } from './place-map.mjs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -1328,6 +1329,10 @@ async function main() {
     sources: status,
     jobs,
   };
+
+  // توسيع خريطة المكان: الإعلان اللي مكانه مدينة معروفة أو «عن بُعد من أي مكان»
+  // بياخد دولته بدل ما يفضل من غير دولة. الطبقة المشتقة بس (m و tg و stats).
+  try { applyPlaceMap(out); } catch (err) { console.error(`تعذّر توسيع خريطة المكان: ${err.message}`); }
 
   writeFileSync(OUT, `${JSON.stringify(out)}\n`);
 
