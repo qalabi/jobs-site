@@ -96,7 +96,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     <form class="post" id="jobForm">
       <div class="two">
         <div class="f"><label id="l-company">اسم الشركة</label><input name="company" required></div>
-        <div class="f"><label id="l-country">الدولة</label><input name="country" required placeholder="كندا / السعودية / ألمانيا..."></div>
+        <div class="f"><label id="l-country">الدولة</label><input name="country" required placeholder="اكتب الدولة"></div>
       </div>
       <div class="two">
         <div class="f"><label id="l-title">المسمى الوظيفي</label><input name="title" required></div>
@@ -104,7 +104,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
           <select name="type"><option>دوام كامل</option><option>دوام جزئي</option><option>عن بُعد</option><option>تدريب</option><option>عمل حر</option></select>
         </div>
       </div>
-      <div class="f"><label id="l-salary">الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="مثال: 15,000 جنيه / $800"></div>
+      <div class="f"><label id="l-salary">الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="مثال: $800 أو €750"></div>
       <div class="f"><label id="l-details">وصف الوظيفة والمهام</label><textarea name="details" rows="5" required placeholder="المهام، المتطلبات، والخبرة المطلوبة"></textarea></div>
       <div class="f"><label id="l-apply">طريقة التقديم (بريد أو رابط)</label><input name="apply" required placeholder="jobs@company.com أو رابط النموذج"></div>
       <div class="f"><label id="l-email">بريد الشركة (إجباري)</label><input name="email" type="email" required placeholder="hr@company.com" dir="ltr" autocomplete="off"></div>
@@ -149,8 +149,8 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     set('n1', 'بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.', 'We reject commission-only ads, network marketing, and any ad that is not a real job.');
     set('n2', 'لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.', 'If you want the ad at the top of the results (a featured listing), say so in the description and we send you the details in our reply.');
     var map = {
-      country: ['كندا / السعودية / ألمانيا...', 'Canada / Saudi Arabia / Germany…'],
-      salary: ['مثال: 15,000 جنيه / $800', 'e.g. 15,000 EGP / $800'],
+      country: ['اكتب الدولة', 'Type the country'],
+      salary: ['مثال: $800 أو €750', 'e.g. $800 or €750'],
       details: ['المهام، المتطلبات، والخبرة المطلوبة', 'Duties, requirements and experience needed'],
       apply: ['jobs@company.com أو رابط النموذج', 'jobs@company.com or a form link'],
       contact: ['واتساب أو بريد', 'WhatsApp or email'],

@@ -77,7 +77,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     <form class="post" id="jobForm">
       <div class="two">
         <div class="f"><label id="l-company">اسم الشركة</label><input name="company" required></div>
-        <div class="f"><label id="l-country">الدولة</label><input name="country" required placeholder="Canada / Saudi Arabia / Germany…"></div>
+        <div class="f"><label id="l-country">الدولة</label><input name="country" required placeholder="Type the country"></div>
       </div>
       <div class="two">
         <div class="f"><label id="l-title">المسمى الوظيفي</label><input name="title" required></div>
@@ -85,7 +85,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
           <select name="type"><option>دوام كامل</option><option>دوام جزئي</option><option>عن بُعد</option><option>تدريب</option><option>عمل حر</option></select>
         </div>
       </div>
-      <div class="f"><label id="l-salary">الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="e.g. 15,000 EGP / $800"></div>
+      <div class="f"><label id="l-salary">الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="e.g. $800 or €750"></div>
       <div class="f"><label id="l-details">وصف الوظيفة والمهام</label><textarea name="details" rows="5" required placeholder="Duties, requirements and experience needed"></textarea></div>
       <div class="f"><label id="l-apply">طريقة التقديم (بريد أو رابط)</label><input name="apply" required placeholder="jobs@company.com or the form link"></div>
       <div class="f"><label id="l-email">بريد الشركة (إجباري)</label><input name="email" type="email" required placeholder="hr@company.com" dir="ltr" autocomplete="off"></div>
@@ -131,7 +131,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     set('n2', 'لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.', 'If you want the ad at the top of the results (a featured listing), say so in the description and we send you the details in our reply.');
     var map = {
       country: ['Canada / Saudi Arabia / Germany…', 'Canada / Saudi Arabia / Germany…'],
-      salary: ['e.g. 15,000 EGP / $800', 'e.g. 15,000 EGP / $800'],
+      salary: ['e.g. $800 or €750', 'e.g. $800 or €750'],
       details: ['Duties, requirements and experience needed', 'Duties, requirements and experience needed'],
       apply: ['jobs@company.com or the form link', 'jobs@company.com or a form link'],
       contact: ['WhatsApp or email', 'WhatsApp or email']
