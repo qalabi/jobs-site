@@ -1,0 +1,5 @@
+{
+  "_note": "إعلانات أصحاب العمل المنشورة. كل إعلان يوصل من صفحة النشر للمراجعة، وما ينشرش تلقائيًا. الإضافة بمراجعة بشرية فقط.",
+  "_fields": "id, title, company, country, type, salary, details, apply, posted",
+  "jobs": []
+}
