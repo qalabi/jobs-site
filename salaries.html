@@ -69,7 +69,22 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     <h1 id="h1">مرتبات الوظائف حسب التخصص</h1>
     <p class="intro" id="intro">محسوبة من الإعلانات اللي ذكرت مرتب فقط (حوالي 17% منها). كل عملة لوحدها بدون تحويل، والمرتب الشهري × 12 والساعة × 2080. التخصص اللي أقل من 8 إعلانات مش بيظهر.</p>
   </header>
-  <section class="block">
+  <style id="staticFacts">
+#static-facts{margin:2rem 0 1rem}
+#static-facts table{width:100%;border-collapse:collapse;margin-block:1rem 1.6rem;font-size:15px}
+#static-facts th,#static-facts td{border-bottom:1px solid #e6e8ec;padding:.5rem .6rem;text-align:start}
+#static-facts th{font-weight:600;background:#f6f7f9}
+#static-facts td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+#static-facts .note{color:#5b6472;font-size:14px}
+</style><section class="block" id="static-facts">
+<h2>كم إعلان في كل تخصص، وكم واحد منها يذكر راتبًا</h2>
+<p class="note">محسوبة من ملف بيانات الموقع في 2026-12-30: 10,611 إعلانًا، منها <strong>2,592</strong> يذكر راتبًا صريحًا. من دول، <strong>345</strong> إعلانًا فقط بعملة معروفة في الحقل، والباقي مبلغ مكتوب داخل نص الإعلان من غير رمز عملة — عشان كده الصفحة تعرض أعداد الإعلانات لكل تخصص، ومش بتنشر متوسطًا لأي تخصص إلا لما العملة تكون معروفة.</p>
+<table><caption>التخصصات: إجمالي الإعلانات، ومنها ما يذكر راتبًا</caption>
+<thead><tr><th scope="col">التخصص</th><th scope="col">الإعلانات</th><th scope="col">بذكر راتب</th><th scope="col">النسبة</th></tr></thead>
+<tbody><tr><td>هندسة البرمجيات</td><td class="num">3,117</td><td class="num">879</td><td class="num">28%</td></tr><tr><td>تخصصات أخرى</td><td class="num">1,648</td><td class="num">382</td><td class="num">23%</td></tr><tr><td>المبيعات وتطوير الأعمال</td><td class="num">1,526</td><td class="num">314</td><td class="num">21%</td></tr><tr><td>البيانات والذكاء الاصطناعي</td><td class="num">1,062</td><td class="num">251</td><td class="num">24%</td></tr><tr><td>العمليات والإدارة</td><td class="num">1,008</td><td class="num">237</td><td class="num">24%</td></tr><tr><td>المالية والمحاسبة</td><td class="num">429</td><td class="num">73</td><td class="num">17%</td></tr><tr><td>التسويق والمحتوى</td><td class="num">424</td><td class="num">67</td><td class="num">16%</td></tr><tr><td>إدارة المنتج</td><td class="num">401</td><td class="num">132</td><td class="num">33%</td></tr><tr><td>الأمن السيبراني</td><td class="num">348</td><td class="num">103</td><td class="num">30%</td></tr><tr><td>دعم العملاء</td><td class="num">203</td><td class="num">48</td><td class="num">24%</td></tr><tr><td>الموارد البشرية والتوظيف</td><td class="num">190</td><td class="num">29</td><td class="num">15%</td></tr><tr><td>القانون والامتثال</td><td class="num">177</td><td class="num">53</td><td class="num">30%</td></tr><tr><td>التصميم</td><td class="num">86</td><td class="num">24</td><td class="num">28%</td></tr></tbody></table>
+<p class="note">الإعلان اللي مش بيذكر راتب مش معناه إنه بلا راتب — معناه إن الشركة ما كتبتوش. الأرقام بتتغيّر مع كل تحديث.</p>
+</section>
+<section class="block">
     <div id="cur-chips" class="chips"></div>
     <div style="overflow-x:auto"><table id="tbl" style="width:100%;border-collapse:collapse"></table></div>
     <p class="intro" id="note"></p>
