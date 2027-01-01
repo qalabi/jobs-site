@@ -454,6 +454,7 @@ writeFileSync(smPath, sm);
 try {
   const { execFileSync } = await import('node:child_process');
   console.error(execFileSync('node', ['scripts/clean-links.mjs'], { encoding: 'utf8' }).trim());
+  console.error(execFileSync('node', ['scripts/sync-counts.mjs'], { encoding: 'utf8' }).trim());
 } catch (e) { console.error(`تعذّر توليد الروابط النظيفة: ${e.message}`); }
 
 /* مانيفست الروابط النظيفة: الواجهة بتقراه عشان توزّع صفحات نظيفة بدل باراميتر */
