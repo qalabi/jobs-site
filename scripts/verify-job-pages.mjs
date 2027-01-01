@@ -43,7 +43,8 @@ function visibleText(html) {
     .replace(/<[^>]+>/g, ' ');
 }
 
-const jobDirs = readdirSync(join(ROOT, 'job')).filter((d) => statSync(join(ROOT, 'job', d)).isDirectory());
+const jobDirs = readdirSync(join(ROOT, 'job'))
+  .filter((d) => /^[a-f0-9]{8}$/.test(d) && statSync(join(ROOT, 'job', d)).isDirectory());
 let checked = 0;
 let withSalary = 0;
 

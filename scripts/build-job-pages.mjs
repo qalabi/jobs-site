@@ -14,7 +14,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { locAr } from './places-ar.mjs';
+import { locAr, CC_AR } from './places-ar.mjs';
 
 const ROOT = process.cwd();
 const SITE = 'https://qalabi.github.io/jobs-site';
@@ -271,8 +271,23 @@ ${footerHtml(2)}
   const dir = join(ROOT, 'job', job.k);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), html);
-  pages.push({ k: job.k, url, title: ar.t, company: job.c, spec: job.spec, loc: job.loc, locAr: placeAr, posted: job.posted, valid });
+  pages.push({ k: job.k, url, title: ar.t, company: job.c, spec: job.spec, m: job.m || [], loc: job.loc, locAr: placeAr, posted: job.posted, valid });
 }
+
+/* ---------------------------------------------------------------- مجموعات الدولة والتخصص */
+/* كل صفحة وظيفة لازم تكون موصولة من مكان تاني، وإلا تبقى صفحة يتيمة محركات البحث مش بتلاقيها. */
+const byCountry = new Map();
+const bySpec = new Map();
+for (const p of pages) {
+  const cc = (p.m && p.m[0]) || '';
+  if (!cc || !CC_AR[cc]) continue;   // بلا دولة معروفة: تفضل في /job/ بس
+  if (!byCountry.has(cc)) byCountry.set(cc, []);
+  byCountry.get(cc).push(p);
+  const sp = p.spec || 'أخرى';
+  if (!bySpec.has(sp)) bySpec.set(sp, []);
+  bySpec.get(sp).push(p);
+}
+const specSlug = (sp) => Buffer.from(sp).toString('hex').slice(0, 24);
 
 /* ---------------------------------------------------------------- صفحة كل الوظائف */
 const list = pages
@@ -294,6 +309,15 @@ ${headerHtml(1)}
 <p class="crumb"><a href="../">قطاف</a> › الوظائف</p>
 <h1>الوظائف المختارة</h1>
 <p class="sub">${pages.length} وظيفة عندها وصف كامل وشركة ومكان وراتب أو نوع توظيف، ونُشرت خلال آخر ٣٠ يوماً. التقديم على موقع الشركة مباشرة.</p>
+<h2>حسب الدولة</h2>
+<ul class="rel">
+${[...byCountry].sort((a, b) => b[1].length - a[1].length).map(([cc, items]) => `<li><a href="country/${cc}/">وظائف في ${esc(CC_AR[cc] || cc)}<small>${items.length} وظيفة</small></a></li>`).join('\n')}
+</ul>
+<h2>حسب التخصص</h2>
+<ul class="rel">
+${[...bySpec].sort((a, b) => b[1].length - a[1].length).map(([sp, items]) => `<li><a href="spec/${specSlug(sp)}/">وظائف ${esc(sp)}<small>${items.length} وظيفة</small></a></li>`).join('\n')}
+</ul>
+<h2>كل الوظائف</h2>
 <ul class="rel">
 ${list}
 </ul>
@@ -310,11 +334,17 @@ const pool = data.jobs.filter((j) => j.src !== 'jooble');
 const built = new Set(pages.map((p) => p.k));
 const companyPages = [];
 for (const [name, list_] of companies) {
-  const allQualified = pool.filter((j) => j.c === name && built.has(j.k) === true);
-  const allForCompany = pool.filter((j) => j.c === name && j.posted >= '2026-12-02' && j.k);
+  const inWindow = new Set(pool.filter((j) => j.c === name && j.k && j.posted >= '2026-12-02').map((j) => j.k));
+  const allQualified = pool.filter((j) => j.c === name && built.has(j.k) && inWindow.has(j.k));
+  /* صفحة الشركة تتبني بقاعدة المالك: تغطية كاملة لنافذة آخر ٣٠ يوم، أو ≤١٠ وظائف.
+     والقاعدة الأخطر: الصفحة بتقول سكوبها بالحرف وتلينك على صفحة الشركة الرسمية —
+     صفحة بتعرض ٩ من ٢٥ من غير ما تقول، بتخلي الشركة تبان أصغر من حجمها. */
+  const allForCompany = pool.filter((j) => j.c === name && j.k && j.posted >= '2026-12-02');
+  if (allForCompany.length > 10) continue;
   if (allForCompany.length !== allQualified.length) continue;   // مش كاملة: ما نبنيهاش
   const s = slug(name);
   const url = `${SITE}/company/${s}/`;
+  const careers = (() => { try { return new URL(list_[0].url).origin; } catch { return ''; } })();
   const rows = list_
     .slice()
     .sort((a, b) => String(b.posted).localeCompare(String(a.posted)))
@@ -349,7 +379,7 @@ ${headerHtml(2)}
 <main class="wrap">
 <p class="crumb"><a href="../../">قطاف</a> › <a href="../">الوظائف</a> › <span class="ltr">${esc(name)}</span></p>
 <h1>وظائف <span class="ltr">${esc(name)}</span></h1>
-<p class="sub">${list_.length} وظيفة متاحة عندنا الآن. القائمة دي كل اللي عندنا لـ <span class="ltr">${esc(name)}</span>، مش عيّنة منها.</p>
+<p class="sub">${list_.length} وظيفة من <span class="ltr">${esc(name)}</span> عندنا الآن، منشورة خلال آخر ٣٠ يوم. القائمة دي كل اللي وصلنا للشركة في النافذة دي، مش كل وظايفها — القائمة الكاملة على <a href="${esc(careers)}" target="_blank" rel="nofollow noopener">صفحة الشركة الرسمية</a>.</p>
 <ul class="rel">
 ${rows}
 </ul>
@@ -362,6 +392,46 @@ ${footerHtml(2)}
   companyPages.push({ name, slug: s, url, count: list_.length });
 }
 
+/* ------------------------------------------- صفحات الدولة والتخصص: مسارات زحف حقيقية */
+/* كل صفحة وظيفة لازم تكون موصولة من مكان تاني، وإلا تبقى صفحة يتيمة محركات البحث مش بتلاقيها. */
+const groupPages = [];
+function listing({ dir, url, title, desc, items, backLabel }) {
+  const depth = dir.split('/').filter(Boolean).length + 1;
+  const rows = items
+    .slice()
+    .sort((a, b) => String(b.posted).localeCompare(String(a.posted)))
+    .map((p) => `<li><a href="${'../'.repeat(depth)}job/${p.k}/">${esc(p.title)}<small><span class="ltr">${esc(p.company)}</span> · ${esc(p.locAr || '')} · ${fmtDate(p.posted)}</small></a></li>`)
+    .join('\n');
+  const target = join(ROOT, dir);
+  mkdirSync(target, { recursive: true });
+  writeFileSync(join(target, 'index.html'), `${head({ title, desc, canonical: url, jsonld: null, depth })}
+<body>
+${headerHtml(depth)}
+<main class="wrap">
+<p class="crumb"><a href="${'../'.repeat(depth)}">قطاف</a> › <a href="${'../'.repeat(depth)}job/">الوظائف</a> › ${esc(backLabel)}</p>
+<h1>${esc(title.replace(' | قطاف', ''))}</h1>
+<p class="sub">${items.length} وظيفة، كل واحدة بإعلان كامل ولينك تقديم على موقع صاحب العمل.</p>
+<ul class="rel">
+${rows}
+</ul>
+</main>
+${footerHtml(depth)}
+</body>
+</html>
+`);
+  groupPages.push({ url, title });
+}
+for (const [cc, items] of byCountry) {
+  const name = CC_AR[cc] || cc;
+  listing({ dir: `job/country/${cc}`, url: `${SITE}/job/country/${cc}/`, title: `وظائف في ${name} | قطاف`,
+    desc: `${items.length} وظيفة في ${name} بإعلان كامل ولينك تقديم على صاحب العمل.`, items, backLabel: name });
+}
+for (const [sp, items] of bySpec) {
+  const sg = specSlug(sp);
+  listing({ dir: `job/spec/${sg}`, url: `${SITE}/job/spec/${sg}/`, title: `وظائف ${sp} | قطاف`,
+    desc: `${items.length} وظيفة في ${sp} بإعلان كامل ولينك تقديم على صاحب العمل.`, items, backLabel: sp });
+}
+
 /* ---------------------------------------------------------------- خريطة الموقع */
 const smPath = join(ROOT, 'sitemap.xml');
 let sm = readFileSync(smPath, 'utf8');
@@ -369,6 +439,7 @@ const block = [
   ...pages.map((p) => `  <url><loc>${p.url}</loc><lastmod>${p.posted}T09:00:00${TZ}</lastmod></url>`),
   `  <url><loc>${SITE}/job/</loc></url>`,
   ...companyPages.map((c) => `  <url><loc>${c.url}</loc></url>`),
+  ...groupPages.map((g) => `  <url><loc>${g.url}</loc></url>`),
 ].join('\n');
 const marker = /<!-- job-pages:start -->[\s\S]*?<!-- job-pages:end -->/;
 const wrapped = `<!-- job-pages:start -->\n${block}\n  <!-- job-pages:end -->`;
@@ -384,6 +455,7 @@ const keep = new Set(pages.map((p) => p.k));
 let removed = 0;
 for (const d of readdirSync(join(ROOT, 'job'))) {
   if (!statSync(join(ROOT, 'job', d)).isDirectory()) continue;
+  if (!/^[a-f0-9]{8}$/.test(d)) continue;   // country/ و spec/ مجلدات تجميع، مش صفحات وظايف
   if (keep.has(d)) continue;
   rmSync(join(ROOT, 'job', d), { recursive: true, force: true });
   removed += 1;
