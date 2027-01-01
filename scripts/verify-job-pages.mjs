@@ -129,6 +129,20 @@ for (const c of manifest.companies) {
   if (canon !== `${SITE}/company/${c.slug}/`) problems.push(`شركة ${c.name}: canonical غلط`);
 }
 
+/* المانيفست اللي الشيبس بتقراه: لو ضاع أو قدم، الشيبس هترجع للباراميتر من غير ما حد ياخد باله */
+{
+  const p = join(ROOT, 'data/clean-links.json');
+  if (!existsSync(p)) problems.push('data/clean-links.json مش موجود — الشيبس هتوزّع باراميتر');
+  else {
+    const m = JSON.parse(readFileSync(p, 'utf8'));
+    const wantC = readdirSync(join(ROOT, 'job/country')).filter((d) => /^[A-Z]{2}$/.test(d)).sort();
+    const wantS = readdirSync(join(ROOT, 'job/spec')).filter((d) => /^[a-f0-9]+$/.test(d)).sort();
+    if (JSON.stringify([...(m.countries || [])].sort()) !== JSON.stringify(wantC)) problems.push('clean-links.json: قائمة الدول مش مطابقة لصفحات الدول');
+    const gotS = Object.values(m.specs || {}).sort();
+    if (JSON.stringify(gotS) !== JSON.stringify(wantS)) problems.push('clean-links.json: التخصصات مش مطابقة لصفحات التخصصات');
+  }
+}
+
 const sm = readFileSync(join(ROOT, 'sitemap.xml'), 'utf8');
 for (const k of jobDirs) if (!sm.includes(`${SITE}/job/${k}/`)) problems.push(`${k}: مش في خريطة الموقع`);
 /* والاتجاه التاني: خريطة الموقع ما تنشرش رابط لصفحة مش موجودة أو مش عدّت البوابة */
