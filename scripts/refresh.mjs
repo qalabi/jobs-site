@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { buildIndex } from './build-index.mjs';
-import { fromBoards, tokenOf } from './boards.mjs';
+import { fromBoards, tokenOf, BOARDS } from './boards.mjs';
 
 // نفس المصنِّف الذي تستعمله الصفحة (visa.js): قواعد واحدة وصارمة في الجهتين.
 const { visaOf } = createRequire(import.meta.url)('../visa.js');
@@ -1107,9 +1107,22 @@ async function main() {
     }
     for (const job of fresh) ATS_LIVE.add(job.url);
     const okBoards = new Set(res.ok.map((t) => String(t).toLowerCase()));
+    // لوحة نجحت اليوم: نعرف إعلاناتها بالرمز، أو باسم الشركة لما الرابط على نطاق الشركة نفسها
+    // (HelloFresh مثلاً: careers.hellofresh.com/global/en/job/8497670?gh_jid=…). من غير الاسم
+    // كانت إعلاناتها تُحفظ للأبد ولا تُحدَّث ولا تُنظَّف، فتفقد وصفها وتتحول لأشباح.
+    const nameOf = (t) => {
+      const b = (BOARDS[src] || []).find((x) => String(x.t).toLowerCase() === String(t).toLowerCase());
+      return b ? String(b.n).trim().toLowerCase() : '';
+    };
+    const okNames = new Set(res.ok.map((t) => nameOf(t)).filter(Boolean));
+    const norm = (u) => String(u || '').split('#')[0].replace(/\/$/, '').toLowerCase();
+    const freshUrls = new Set(fresh.map((j) => norm(j.url)));
     const stale = kept.filter((j) => {
       const tk = tokenOf(src, j.url).toLowerCase();
-      return !tk || !okBoards.has(tk); // لوحة فشلت أو رابط غير معروف: يبقى
+      if (tk) return !okBoards.has(tk); // لوحة فشلت أو رابط غير معروف: يبقى
+      const nm = String(j.c || '').trim().toLowerCase();
+      if (nm && okNames.has(nm)) return !freshUrls.has(norm(j.url)); // اللوحة سُحبت والإعلان مش فيها = صاحبه شاله
+      return true;
     });
     const seenUrl = new Set();
     const seenName = new Set();
@@ -1292,9 +1305,23 @@ async function main() {
     .map(({ n, ...r }) => r);
 
   // ---------------------------------------------------------- فصل الوصف الكامل
+  // الإعلان المنقول من تشغيل سابق يوصل بدون d (لأن d بيتشال بعد ما يتحفظ في desc/).
+  // قبل أي مسح، نقرا الشظايا الموجودة ونرجّع النص لمفتاحه: من غيره كان الوصف يضيع نهائياً
+  // (باج حقيقي: 374 إعلاناً بلا وصف ولا مفتاح في تشغيل 1/1).
+  const shardDesc = {};
+  for (const ch of '0123456789abcdef') {
+    try {
+      Object.assign(shardDesc, JSON.parse(readFileSync(join(DESC_DIR, `${ch}.json`), 'utf8')));
+    } catch { /* أول تشغيل أو شظية ناقصة */ }
+  }
   const shards = {};
   let descCount = 0;
+  let descRestored = 0;
   for (const job of jobs) {
+    if (!job.d) {
+      const k = job.k || jobKey(job.url);
+      if (shardDesc[k]) { job.d = shardDesc[k]; job.k = k; descRestored += 1; }
+    }
     if (!job.d) { delete job.k; continue; }
     if (!job.k) job.k = jobKey(job.url);
     const ch = job.k[0];
@@ -1302,6 +1329,7 @@ async function main() {
     delete job.d;
     descCount += 1;
   }
+  if (descRestored) console.error(`الوصف: ${descRestored} إعلاناً استُرجع نصه من الشظايا`);
   mkdirSync(DESC_DIR, { recursive: true });
   for (const ch of '0123456789abcdef') {
     // مفاتيح مرتّبة: ملف الوصف ما تتغيّرش بايتاته لمجرد اختلاف ترتيب الإعلانات،
