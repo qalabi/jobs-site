@@ -279,13 +279,15 @@ ${footerHtml(2)}
 const byCountry = new Map();
 const bySpec = new Map();
 for (const p of pages) {
-  const cc = (p.m && p.m[0]) || '';
-  if (!cc || !CC_AR[cc]) continue;   // بلا دولة معروفة: تفضل في /job/ بس
-  if (!byCountry.has(cc)) byCountry.set(cc, []);
-  byCountry.get(cc).push(p);
-  const sp = p.spec || 'أخرى';
+  /* التخصص بيتحسب الأول: الوظيفة اللي بلا دولة معروفة لازم تفضل في صفحة تخصصها،
+     وإلا تبقى صفحة يتيمة ليها مدخل واحد بس. */
+  const sp = p.spec || 'تخصصات أخرى';
   if (!bySpec.has(sp)) bySpec.set(sp, []);
   bySpec.get(sp).push(p);
+  const cc = (p.m && p.m[0]) || '';
+  if (!cc || !CC_AR[cc]) continue;   // بلا دولة معروفة: مفيش صفحة دولة (ما بنخمّنش دولة)
+  if (!byCountry.has(cc)) byCountry.set(cc, []);
+  byCountry.get(cc).push(p);
 }
 const specSlug = (sp) => Buffer.from(sp).toString('hex').slice(0, 24);
 
