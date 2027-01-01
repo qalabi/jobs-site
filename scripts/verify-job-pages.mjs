@@ -127,6 +127,14 @@ for (const c of manifest.companies) {
 
 const sm = readFileSync(join(ROOT, 'sitemap.xml'), 'utf8');
 for (const k of jobDirs) if (!sm.includes(`${SITE}/job/${k}/`)) problems.push(`${k}: مش في خريطة الموقع`);
+/* والاتجاه التاني: خريطة الموقع ما تنشرش رابط لصفحة مش موجودة أو مش عدّت البوابة */
+const smJobs = [...sm.matchAll(/<loc>[^<]*\/job\/([a-f0-9]{8})\/<\/loc>/g)].map((m) => m[1]);
+for (const k of new Set(smJobs)) {
+  if (!jobDirs.includes(k)) problems.push(`خريطة الموقع فيها ${k} ومفيش صفحة له على القرص`);
+}
+const dupes = smJobs.length - new Set(smJobs).size;
+if (dupes) problems.push(`خريطة الموقع فيها ${dupes} رابط وظيفة مكرر`);
+if (!sm.includes(`${SITE}/job/</loc>`)) problems.push('صفحة /job/ مش في خريطة الموقع');
 
 console.log(`صفحات مفحوصة: ${checked} · براتب في الـschema: ${withSalary} · صفحات شركات: ${manifest.companies.length}`);
 if (warn.length) {
