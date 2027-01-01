@@ -12,7 +12,7 @@
  *
  * التشغيل: node scripts/build-job-pages.mjs
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { locAr } from './places-ar.mjs';
 
@@ -361,7 +361,24 @@ writeFileSync(smPath, sm);
 
 writeFileSync(join(ROOT, 'data/job-pages.json'), `${JSON.stringify({ builtAt: new Date().toISOString(), pages, companies: companyPages }, null, 1)}\n`);
 
-/* صفحات قديمة لوظائف ماتت: تتشال */
-const manifestPath = join(ROOT, 'data/job-pages.json');
-void manifestPath;
+/* صفحات قديمة لوظائف ماتت أو قفلت: تتشال.
+   وظيفة منتهية على صفحة حيّة أسوأ من صفحة مش موجودة — الزائر بيتقدّم على وظيفة مقفولة.
+   البناء بيعمل مصالحة كاملة: اللي مش في قائمة اليوم بيتشال، مش بيفضل نسخة قديمة. */
+const keep = new Set(pages.map((p) => p.k));
+let removed = 0;
+for (const d of readdirSync(join(ROOT, 'job'))) {
+  if (!statSync(join(ROOT, 'job', d)).isDirectory()) continue;
+  if (keep.has(d)) continue;
+  rmSync(join(ROOT, 'job', d), { recursive: true, force: true });
+  removed += 1;
+}
+/* صفحة شركة اتشالت (مش كاملة أو الشركة خرجت): تتشال هي كمان */
+const keepCo = new Set(companyPages.map((c) => c.slug));
+for (const d of existsSync(join(ROOT, 'company')) ? readdirSync(join(ROOT, 'company')) : []) {
+  if (!statSync(join(ROOT, 'company', d)).isDirectory()) continue;
+  if (keepCo.has(d)) continue;
+  rmSync(join(ROOT, 'company', d), { recursive: true, force: true });
+  removed += 1;
+}
+if (removed) console.error(`اتشال ${removed} صفحة قديمة (وظيفة قفلت أو شركة مش كاملة)`);
 console.error(`صفحات وظائف: ${pages.length} · شركات: ${companyPages.length} (${companyPages.map((c) => `${c.name} ${c.count}`).join(' · ')}) · خريطة الموقع: ${(sm.match(/<loc>/g) || []).length} رابط`);
