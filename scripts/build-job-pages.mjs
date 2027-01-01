@@ -450,6 +450,18 @@ const wrapped = `<!-- job-pages:start -->\n${block}\n  <!-- job-pages:end -->`;
 sm = marker.test(sm) ? sm.replace(marker, wrapped) : sm.replace('</urlset>', `${wrapped}\n</urlset>`);
 writeFileSync(smPath, sm);
 
+/* الروابط الداخلية: صفحات نظيفة بدل باراميتر */
+try {
+  const { execFileSync } = await import('node:child_process');
+  console.error(execFileSync('node', ['scripts/clean-links.mjs'], { encoding: 'utf8' }).trim());
+} catch (e) { console.error(`تعذّر توليد الروابط النظيفة: ${e.message}`); }
+
+/* مانيفست الروابط النظيفة: الواجهة بتقراه عشان توزّع صفحات نظيفة بدل باراميتر */
+writeFileSync(join(ROOT, 'data/clean-links.json'), JSON.stringify({
+  countries: [...byCountry.keys()].sort(),
+  specs: Object.fromEntries([...bySpec.keys()].map((sp) => [sp, specSlug(sp)])),
+}, null, 0));
+
 writeFileSync(join(ROOT, 'data/job-pages.json'), `${JSON.stringify({ builtAt: new Date().toISOString(), pages, companies: companyPages }, null, 1)}\n`);
 
 /* صفحات قديمة لوظائف ماتت أو قفلت: تتشال.

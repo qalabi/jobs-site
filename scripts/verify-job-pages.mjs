@@ -140,6 +140,23 @@ const dupes = smJobs.length - new Set(smJobs).size;
 if (dupes) problems.push(`خريطة الموقع فيها ${dupes} رابط وظيفة مكرر`);
 if (!sm.includes(`${SITE}/job/</loc>`)) problems.push('صفحة /job/ مش في خريطة الموقع');
 
+/* قاعدة: أي رابط داخلي بباراميتر (غير ?v= لنسخة الملف) بيتحذّر — الرابط اللي بنوزّعه هو اللي بيتزحف */
+{
+  const fsx = await import('node:fs');
+  const files = fsx.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+  let param = 0; const sample = [];
+  for (const f of files) {
+    const s = fsx.readFileSync(join(ROOT, f), 'utf8');
+    for (const m of s.matchAll(/href="([^"]*\?[^"]*)"/g)) {
+      const u = m[1];
+      if (/[?&]v=\d+/.test(u) && !/[?&](c|s|spec|remote|lang)=/.test(u)) continue;
+      param += 1;
+      if (sample.length < 5) sample.push(`${f}: ${u.slice(0, 50)}`);
+    }
+  }
+  if (param) console.log(`\nروابط بباراميتر في الصفحات الثابتة: ${param} — ${sample.join(' · ')}`);
+}
+
 console.log(`صفحات مفحوصة: ${checked} · براتب في الـschema: ${withSalary} · صفحات شركات: ${manifest.companies.length}`);
 if (risky.length) console.log(`\n«كلمة + في» (خطر تلبيس الحرف في الحجم الصغير): ${risky.length} صفحة — ${risky.slice(0, 6).map((x) => x.split(':')[0]).join(' · ')}`);
 if (warn.length) {

@@ -352,14 +352,17 @@
     const countries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 16);
     for (const [cc, n] of countries) {
       const a = mk('a', 'btn chip', `${(D.country || {})[cc] || J().countryName(cc)} (${n})`);
-      a.href = `country.html?c=${encodeURIComponent(cc)}`;
+      /* صفحة الدولة النظيفة لو موجودة: الرابط اللي بنوزّعه هو اللي بيتزحف */
+      a.href = (window.QA_CLEAN && window.QA_CLEAN.countries && window.QA_CLEAN.countries.includes(cc))
+        ? `job/country/${cc}/` : `country.html?c=${encodeURIComponent(cc)}`;
       cHost.appendChild(a);
     }
     const specs = new Map();
     for (const j of D.jobs) specs.set(j.specAr, (specs.get(j.specAr) || 0) + 1);
     for (const [s, n] of [...specs.entries()].sort((a, b) => b[1] - a[1])) {
       const a = mk('a', 'btn chip', `${J().specLabel(s)} (${n})`);
-      a.href = `specialty.html?s=${encodeURIComponent(s)}`;
+      a.href = (window.QA_CLEAN && window.QA_CLEAN.specs && window.QA_CLEAN.specs[s])
+        ? `job/spec/${window.QA_CLEAN.specs[s]}/` : `specialty.html?s=${encodeURIComponent(s)}`;
       sHost.appendChild(a);
     }
     cHost.dataset.ready = '1';
