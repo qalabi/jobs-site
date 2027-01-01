@@ -34,6 +34,7 @@ for (const w of ['api', 'sdk', 'sql', 'python', 'rust', 'golang', 'javascript', 
 
 const problems = [];
 const warn = [];
+const risky = [];
 
 function visibleText(html) {
   return html
@@ -110,6 +111,9 @@ for (const k of jobDirs) {
   if (latin.size) warn.push(`${k}: كلمات لاتينية في النص: ${[...latin].join(', ')}`);
 
   if ((text.match(/[\u0600-\u06FF]/g) || []).length < 200) warn.push(`${k}: نص عربي قليل (${(text.match(/[\u0600-\u06FF]/g) || []).length} حرف)`);
+  /* «كلمة غير موصولة + في»: الحرف اللي بعدها ممكن يتلبس (المقر في ← المقرئ). تنبيه مش خطأ. */
+  const risk = (text.match(/\S*[\u0627\u062F\u0630\u0631\u0632\u0648]\s+في\b/g) || []).length;
+  if (risk) risky.push(`${k}: ${risk}`);
 }
 
 /* صفحات الشركات: لازم تعرض كل وظائف الشركة اللي عندنا، مش عيّنة */
@@ -137,6 +141,7 @@ if (dupes) problems.push(`خريطة الموقع فيها ${dupes} رابط و�
 if (!sm.includes(`${SITE}/job/</loc>`)) problems.push('صفحة /job/ مش في خريطة الموقع');
 
 console.log(`صفحات مفحوصة: ${checked} · براتب في الـschema: ${withSalary} · صفحات شركات: ${manifest.companies.length}`);
+if (risky.length) console.log(`\n«كلمة + في» (خطر تلبيس الحرف في الحجم الصغير): ${risky.length} صفحة — ${risky.slice(0, 6).map((x) => x.split(':')[0]).join(' · ')}`);
 if (warn.length) {
   console.log(`\nتنبيهات (${warn.length}):`);
   for (const w of warn.slice(0, 25)) console.log(`  • ${w}`);

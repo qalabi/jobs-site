@@ -1,5 +1,5 @@
 {
- "builtAt": "2027-01-01T11:07:15.952Z",
+ "builtAt": "2027-01-01T11:07:40.676Z",
  "pages": [
   {
    "k": "98f2644b",
@@ -1760,6 +1760,62 @@
    "locAr": "آسيا والمحيط الهادئ",
    "posted": "2026-12-31",
    "valid": "2027-03-01"
+  },
+  {
+   "k": "5bf2fab4",
+   "url": "https://qalabi.github.io/jobs-site/job/5bf2fab4/",
+   "title": "أخصائي مراقبة مواد",
+   "company": "BYD",
+   "spec": "تخصصات أخرى",
+   "m": [
+    "US"
+   ],
+   "loc": "Lancaster, CA",
+   "locAr": "كاليفورنيا",
+   "posted": "2026-12-08",
+   "valid": "2027-02-06"
+  },
+  {
+   "k": "669e90c2",
+   "url": "https://qalabi.github.io/jobs-site/job/669e90c2/",
+   "title": "أخصائي تسويق رقمي وتوليد عملاء",
+   "company": "BYD",
+   "spec": "التسويق والمحتوى",
+   "m": [
+    "CA"
+   ],
+   "loc": "Toronto, ON, Canada",
+   "locAr": "تورونتو، كندا",
+   "posted": "2026-12-04",
+   "valid": "2027-02-02"
+  },
+  {
+   "k": "d4e8fa8b",
+   "url": "https://qalabi.github.io/jobs-site/job/d4e8fa8b/",
+   "title": "مدير موارد بشرية — كندا",
+   "company": "BYD",
+   "spec": "الموارد البشرية والتوظيف",
+   "m": [
+    "CA"
+   ],
+   "loc": "Toronto, ON, Canada",
+   "locAr": "تورونتو، كندا",
+   "posted": "2026-12-04",
+   "valid": "2027-02-02"
+  },
+  {
+   "k": "ef2ba36c",
+   "url": "https://qalabi.github.io/jobs-site/job/ef2ba36c/",
+   "title": "مخطط ومشتري وسائط إعلانية",
+   "company": "BYD",
+   "spec": "التسويق والمحتوى",
+   "m": [
+    "CA"
+   ],
+   "loc": "Toronto, ON, Canada",
+   "locAr": "تورونتو، كندا",
+   "posted": "2026-12-04",
+   "valid": "2027-02-02"
   }
  ],
  "companies": [
@@ -1768,6 +1824,12 @@
    "slug": "canonical",
    "url": "https://qalabi.github.io/jobs-site/company/canonical/",
    "count": 5
+  },
+  {
+   "name": "BYD",
+   "slug": "byd",
+   "url": "https://qalabi.github.io/jobs-site/company/byd/",
+   "count": 10
   },
   {
    "name": "Linear",

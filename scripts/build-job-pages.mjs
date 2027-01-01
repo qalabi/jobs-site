@@ -330,7 +330,9 @@ ${footerHtml(1)}
 /* ---------------------------------------------------------------- صفحات الشركات */
 /* شركة بتاخد صفحة لما كل وظايفها المرشحة عندها صفحة — يعني الصفحة تعرض كل حاجة عندنا،
    مش عيّنة. الشركات الكبيرة (٣٥٧ وظيفة) محتاجة ترجمة عناوين كاملة الأول. */
-const pool = data.jobs.filter((j) => j.src !== 'jooble');
+/* البركة لصفحات الشركات: بلا مجمّعات — اسم الشركة عند المجمّع ممكن يكون مكتب توظيف،
+   ولينكه مش لينك صاحب العمل. */
+const pool = data.jobs.filter((j) => j.src !== 'jooble' && !/jooble\.org|adzuna\.|indeed\.|linkedin\./.test(j.url || ''));
 const built = new Set(pages.map((p) => p.k));
 const companyPages = [];
 for (const [name, list_] of companies) {
