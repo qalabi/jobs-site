@@ -34,8 +34,23 @@ const addDays = (iso, n) => {
 };
 const fmtDate = (iso) => {
   const [y, m, d] = iso.split('-');
-  return `${Number(d)}/${Number(m)}/${y}`;
+  return `${String(Number(d)).padStart(2, '0')}/${String(Number(m)).padStart(2, '0')}/${y}`;
 };
+/* الراتب كما ورد، بدون نقطة أو فاصلة زايدة في الآخر. مفيش إعادة تنسيق للأرقام:
+   الرقم اللي في الإعلان هو الرقم اللي يظهر. */
+const salText = (j) => String(j.sal || '').trim().replace(/[.,;\s]+$/, '');
+/* مبلغ صغير (أقل من ١٠ آلاف) غالباً شهري أو أجر ساعة، والإعلان ما بيقولش الفترة.
+   من غير توضيح، الزائر بيقارنه براتب سنوي — وده مقارنة غلط. */
+function salaryPeriodNote(j) {
+  const raw = salText(j);
+  if (!raw) return '';
+  const nums = [...raw.matchAll(/(\d[\d,.]*)\s*([kK])?/g)]
+    .map((m) => Number(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1)).filter(Number.isFinite);
+  if (!nums.length) return '';
+  if (/hour|hourly|per hour|\/\s*h\b/i.test(raw)) return 'الأجر بالساعة كما ورد في الإعلان.';
+  if (Math.min(...nums) < 10000) return 'المبلغ كما ورد في الإعلان من غير تحديد الفترة (شهرية أو سنوية).';
+  return '';
+}
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const TYPE = {
@@ -162,7 +177,7 @@ const headerHtml = (depth) => {
 const footerHtml = (depth) => {
   const up = '../'.repeat(depth);
   return `<footer><div class="wrap">
-قطاف يجمع إعلانات وظائف منشورة على مواقع أصحاب العمل. التقديم دايماً على موقع الشركة، والبيانات المعروضة هي المعلنة في الإعلان وقت النشر.
+قطاف يجمع إعلانات وظائف منشورة على مواقع أصحاب العمل. التقديم دائماً على موقع الشركة، والبيانات المعروضة هي المعلنة في الإعلان وقت النشر.
 </div></footer>`;
 };
 
@@ -180,6 +195,7 @@ for (const job of picked) {
   const salary = salaryNode(job);
   const place = locationNode(job);
   const placeAr = locAr(job.loc) || 'غير محدد في الإعلان';
+  const salNote = salaryPeriodNote(job);
 
   const jsonld = {
     '@context': 'https://schema.org',
@@ -202,7 +218,7 @@ for (const job of picked) {
     ['الشركة', `<span class="ltr">${esc(job.c)}</span>`],
     ['المكان', esc(placeAr)],
     ['نوع التوظيف', TYPE_AR[type] || 'غير مذكور في الإعلان'],
-    ['الراتب المعلن', job.sal ? `<b class="ltr">${esc(job.sal)}</b>` : 'غير معلن في الإعلان'],
+    ['الراتب المعلن', job.sal ? `<b class="ltr">${esc(salText(job))}</b>${salNote ? `<br><small class="muted">${esc(salNote)}</small>` : ''}` : 'غير معلن في الإعلان'],
     ['تاريخ النشر', fmtDate(job.posted)],
     ['آخر يوم متوقع للإعلان', fmtDate(valid)],
   ];
@@ -231,9 +247,9 @@ ${headerHtml(2)}
 <h1>${esc(ar.t)}</h1>
 <p class="sub"><b><span class="ltr">${esc(job.c)}</span></b> · ${esc(placeAr)}${job.spec ? ` · ${esc(job.spec)}` : ''}</p>
 <ul class="tags">
-${job.sal ? `<li>الراتب: <span class="ltr">${esc(job.sal)}</span></li>` : ''}
+${job.sal ? `<li>الراتب: <span class="ltr">${esc(salText(job))}</span></li>` : ''}
 ${TYPE_AR[type] ? `<li>${TYPE_AR[type]}</li>` : ''}
-<li>نُشر ${fmtDate(job.posted)}</li>
+<li>نشر ${fmtDate(job.posted)}</li>
 </ul>
 <table class="facts"><tbody>
 ${facts.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('\n')}
@@ -243,7 +259,7 @@ ${facts.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('\n')}
 <h2>المتطلبات الأساسية</h2>
 <ul class="reqs">${ar.r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 <div class="cta"><a class="btn" href="${esc(job.url)}" target="_blank" rel="nofollow noopener">قدّم على موقع الشركة ↗</a></div>
-<p class="note">لينك التقديم يودّي على إعلان <span class="ltr">${esc(job.c)}</span> نفسه. قطاف ما بتستقبلش سير ذاتية وما بتتدخلش في الطلب. الإعلان نُشر ${fmtDate(job.posted)}، ولو الشركة قفلته هنشيل الصفحة.</p>
+<p class="note">لينك التقديم يودّي على إعلان <span class="ltr">${esc(job.c)}</span> نفسه. قطاف ما بتستقبلش سير ذاتية وما بتتدخلش في الطلب. الإعلان نشر ${fmtDate(job.posted)}، ولو الشركة قفلته هنشيل الصفحة.</p>
 <h2>وظائف قريبة</h2>
 <ul class="rel">${related}</ul>
 </main>
@@ -304,7 +320,7 @@ for (const [name, list_] of companies) {
     .sort((a, b) => String(b.posted).localeCompare(String(a.posted)))
     .map((j) => {
       const ar = arabic[j.k];
-      return `<li><a href="../../job/${j.k}/">${esc(ar.t)}<small>${esc(locAr(j.loc) || '')}${TYPE_AR[typeKey(j)] ? ` · ${TYPE_AR[typeKey(j)]}` : ''}${j.sal ? ` · <span class="ltr">${esc(j.sal)}</span>` : ''}</small></a></li>`;
+      return `<li><a href="../../job/${j.k}/">${esc(ar.t)}<small>${esc(locAr(j.loc) || '')}${TYPE_AR[typeKey(j)] ? ` · ${TYPE_AR[typeKey(j)]}` : ''}${j.sal ? ` · <span class="ltr">${esc(salText(j))}</span>` : ''}</small></a></li>`;
     })
     .join('\n');
   const jsonld = {
@@ -337,7 +353,7 @@ ${headerHtml(2)}
 <ul class="rel">
 ${rows}
 </ul>
-<p class="note">لو الوظيفة مش موجودة هنا، معناها إنها اتقفلت أو نُشرت قبل آخر ٣٠ يوم. صفحة الشركة الرسمية فيها القائمة الكاملة.</p>
+<p class="note">لو الوظيفة مش موجودة هنا، معناها إنها اتقفلت أو نشرت قبل آخر ٣٠ يوم. صفحة الشركة الرسمية فيها القائمة الكاملة.</p>
 </main>
 ${footerHtml(2)}
 </body>
