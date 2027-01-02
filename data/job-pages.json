@@ -1,5 +1,5 @@
 {
- "builtAt": "2027-01-01T13:16:41.627Z",
+ "builtAt": "2027-01-02T06:28:09.955Z",
  "pages": [
   {
    "k": "98f2644b",
@@ -1726,42 +1726,6 @@
    "valid": "2027-02-10"
   },
   {
-   "k": "866bbfec",
-   "url": "https://qalabi.github.io/jobs-site/job/866bbfec/",
-   "title": "أخصائي موارد بشرية أول — آسيا والمحيط الهادئ",
-   "company": "Canonical",
-   "spec": "الموارد البشرية والتوظيف",
-   "m": [
-    "ID",
-    "MY",
-    "CN",
-    "SG",
-    "TH",
-    "VN",
-    "PH",
-    "IN",
-    "PK",
-    "BD",
-    "HK",
-    "TW",
-    "JP",
-    "KR",
-    "LK",
-    "NP",
-    "KH",
-    "MM",
-    "LA",
-    "MN",
-    "BN",
-    "AU",
-    "NZ"
-   ],
-   "loc": "APAC",
-   "locAr": "آسيا والمحيط الهادئ",
-   "posted": "2026-12-31",
-   "valid": "2027-03-01"
-  },
-  {
    "k": "5bf2fab4",
    "url": "https://qalabi.github.io/jobs-site/job/5bf2fab4/",
    "title": "أخصائي مراقبة مواد",
@@ -1816,6 +1780,20 @@
    "locAr": "تورونتو، كندا",
    "posted": "2026-12-04",
    "valid": "2027-02-02"
+  },
+  {
+   "k": "12ce75b3",
+   "url": "https://qalabi.github.io/jobs-site/job/12ce75b3/",
+   "title": "مهندس حلول — الشركات الصغيرة والمتوسطة",
+   "company": "GitLab",
+   "spec": "هندسة البرمجيات",
+   "m": [
+    "US"
+   ],
+   "loc": "Remote, United States",
+   "locAr": "عن بُعد من الولايات المتحدة",
+   "posted": "2026-12-24",
+   "valid": "2027-02-22"
   }
  ],
  "companies": [
@@ -1823,7 +1801,7 @@
    "name": "Canonical",
    "slug": "canonical",
    "url": "https://qalabi.github.io/jobs-site/company/canonical/",
-   "count": 5
+   "count": 4
   },
   {
    "name": "BYD",
