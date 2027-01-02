@@ -22,22 +22,6 @@ TRADES: [
   { id: 'appliances', ar: 'صيانة أجهزة', en: 'Appliance repair' }
   ],
 
-/* تصنيفات الخدمات المهنية: نفس الباب (خدمات)، تصنيف مختلف عن الحرف. */
-PRO_TRADES: [
-  { id: 'dev', ar: 'برمجة وتطوير', en: 'Web & software', pro: true },
-  { id: 'design', ar: 'تصميم وجرافيك', en: 'Design', pro: true },
-  { id: 'marketing', ar: 'تسويق', en: 'Marketing', pro: true },
-  { id: 'content', ar: 'محتوى وسيو', en: 'Content & SEO', pro: true },
-  { id: 'translation', ar: 'ترجمة', en: 'Translation', pro: true },
-  { id: 'writing', ar: 'كتابة', en: 'Writing', pro: true },
-  { id: 'video', ar: 'مونتاج وتصوير', en: 'Video & photo', pro: true },
-  { id: 'social', ar: 'سوشيال ميديا', en: 'Social media', pro: true },
-  { id: 'accounting', ar: 'محاسبة', en: 'Accounting', pro: true },
-  { id: 'tutoring', ar: 'دروس خصوصية', en: 'Tutoring', pro: true },
-  { id: 'va', ar: 'مساعد عن بعد', en: 'Virtual assistant', pro: true },
-  { id: 'consulting', ar: 'استشارات', en: 'Consulting', pro: true }
-  ],
-
 /* البلدان: الدول العربية الأول، وبعدها بلاد فيها مصريين وعرب بيشتغلوا.
    البلد والمدينة بيتستخدموا في الفلترة وفي التسجيل. */
 COUNTRIES: [

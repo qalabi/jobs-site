@@ -5,8 +5,6 @@
 const W3F_KEY = '5540ae43-bff3-4137-b36d-840a585f30c6';
 
 const { TRADES, CITIES, PROVIDERS } = window.PROVIDERS_DATA;
-const PRO = window.PROVIDERS_DATA.PRO_TRADES || [];
-const ALL_TRADES = TRADES.concat(PRO);
 const COUNTRIES = window.PROVIDERS_DATA.COUNTRIES || [];
 
 /* نفس نقطة استقبال طلبات الموقع: التسجيل بيروح لنفس الشيت اللي بتوصل عليه
@@ -26,14 +24,14 @@ function qformSend(form, fields) {
 
 const P = {
   ar: {
-    title: 'خدمات — دليل مقدّمي الخدمات | قطاف',
-    nav: 'خدمات',
+    title: 'الحرفيون — مهن مهارية وحرفية ودليل حرفيين',
+    nav: 'الحرفيون',
     back_dir: 'رجوع للدليل',
     back: 'رجوع للوظائف',
-    h1: 'خدمات',
-    intro: 'سباك، كهربائي، نجار، ومبرمج، مصمم، مترجم، مدرّس: كل من يقدّم خدمة يعرض هنا ما يعمله وسعره وطريقة الوصول إليه، وأنت تختار وتتواصل معه مباشرة. الموقع لا ينسّق ولا يستلم أي مبلغ.',
+    h1: 'الحرفيون — مهن مهارية وحرفية',
+    intro: 'سباك، كهربائي، عامل نظافة، نجار، أو أي عامل خدمة: هنا يعرض كل واحد خدماته وسعره وطريقة الوصول إليه، وأنت تختار وتتواصل معه مباشرة. الموقع لا ينسّق ولا يستلم أي مبلغ.',
     sample_banner: 'كل الملفات المعروضة الآن أمثلة توضيحية: لا أسماء حقيقية ولا أرقام ولا مواقع. تستبدل بملفات حقيقية بعد المراجعة.',
-    filter_trade: 'التصنيف',
+    filter_trade: 'الخدمة',
     filter_city: 'المدينة',
     all: 'الكل',
     search: 'ابحث في الخدمات أو المدن',
@@ -72,7 +70,7 @@ const P = {
     register_lead: 'اكتب بياناتك وخدماتك وسعرك، ونراجع الطلب قبل النشر. النشر مجاني في الفترة الحالية، ولا نطلب دفعا على الصفحة.',
     f_name: 'اسمك',
     f_contact: 'رقم الهاتف أو واتساب',
-    f_trade: 'تصنيف خدمتك',
+    f_trade: 'الخدمة',
     f_city: 'المدينة والحي',
     f_services: 'خدماتك (حتى ثلاث خدمات، كل واحدة في سطر)',
     f_price: 'سعرك بالساعة', f_currency: 'العملة (اختياري)',
@@ -88,22 +86,15 @@ const P = {
     need: 'اكتب اسمك والصنعة والبلد والمدينة ونطاق شغلك (أو خدماتك).',
     rules: 'لا نعرض أرقاما أو أسماء لم نتحقق منها، ولا نعرض أسماء عملاء.',
     no_pay: 'لا يوجد دفع على الصفحة: الاتفاق بينك وبين صاحب الخدمة مباشرة.',
-    email_subject: 'طلب نشر خدمة',
-    group_trades: 'حرف ومهن',
-    group_pro: 'مهارات وخدمات احترافية',
-    intent_q: 'إنت جاي تعمل إيه؟',
-    intent_provider: 'مقدّم خدمة — سجّل خدمتك تحت',
-    intent_client: 'عميل — اختار تصنيف وابحث',
-    intent_other: 'مش عارف؟ شوف البابين',
-    register_lead2: 'حرفي أو فريلانسر: اكتب تصنيفك وخدماتك وسعرك، ونراجع الطلب قبل النشر.'
+    email_subject: 'طلب نشر خدمة'
   },
   en: {
-    title: 'Services — service provider directory | Qataf',
-    nav: 'Services',
+    title: 'Tradespeople — skilled trades and directory',
+    nav: 'Tradespeople',
     back_dir: 'Back to the directory',
     back: 'Back to jobs',
-    h1: 'Services',
-    intro: 'A plumber, electrician or carpenter, and a developer, designer, translator or tutor: anyone who provides a service lists what they do, their rate and how to reach them. You pick and contact them directly. The site takes no cut and no payment.',
+    h1: 'Tradespeople — skilled trades',
+    intro: 'A plumber, electrician, cleaner, carpenter or any service worker lists what they do, their rate and how to reach them. You pick and contact them directly. The site takes no cut and no payment.',
     sample_banner: 'Every profile here is a sample: no real names, numbers or websites. Real profiles replace them after review.',
     filter_trade: 'Service',
     filter_city: 'City',
@@ -149,21 +140,14 @@ const P = {
     need: 'Write your name, trade, country, city and where you work (or your services).',
     rules: 'We show no numbers or names we have not checked, and no client names.',
     no_pay: 'No payment on this page: you and the provider agree directly.',
-    email_subject: 'Service listing request',
-    group_trades: 'Trades',
-    group_pro: 'Professional skills',
-    intent_q: 'What are you here for?',
-    intent_provider: 'Service provider — list your service below',
-    intent_client: 'Client — pick a category and search',
-    intent_other: 'Not sure? See both doors',
-    register_lead2: 'Trade or freelancer: write your category, services and rate; we review before publishing.'
+    email_subject: 'Service listing request'
   }
 };
 
 Object.assign(P.ar, {
-  trades_title: 'التصنيفات',
-  trades_lead: 'اختار تصنيف وتشوف اللي بيعرضه، أو سجّل خدمتك إنت. كل تصنيف ليه لينكه الخاص.',
-  trade_count: (n) => (n === 1 ? 'مقدّم خدمة واحد' : n + ' مقدّم خدمة'),
+  trades_title: 'الصنعات',
+  trades_lead: 'اختار صنعة وتشوف اللي بيعرضها، أو سجّل صنعتك إنت. كل صنعة ليها لينكها الخاص.',
+  trade_count: (n) => (n === 1 ? 'حرفي واحد' : n + ' حرفي'),
   trade_empty: 'لا يوجد مسجل بعد',
   filter_country: 'البلد',
   f_country: 'البلد',
@@ -187,7 +171,7 @@ Object.assign(P.ar, {
   profile_real_note: 'روجع هذا الملف قبل النشر. والبيانات مكتوبة من صاحب العمل، والسعر والاتفاق بينك وبينه مباشرة.',
   trade_page_note: (t) => 'هذه صفحة صنعة ' + t + ': كل ما يعرض فيها في الدليل.',
   empty_title: 'الدليل فارغ حتى الآن',
-  empty_body: 'لا يوجد مقدّم خدمة مسجل هنا حتى الآن. لا أسماء ولا أسعار ولا أرقام على الصفحة، ولن نضع أمثلة مخترعة لملء المكان. سجّل خدمتك أدناه، وستظهر للناس بعد مراجعتها.',
+  empty_body: 'لا يوجد حرفي مسجل هنا حتى الآن. لا أسماء ولا أسعار ولا أرقام على الصفحة، ولن نضع أمثلة مخترعة لملء المكان. سجّل خدمتك أدناه، وستظهر للناس بعد مراجعتها.',
   empty_cta: 'سجّل خدمتك',
   filter_area: 'المنطقة اللي محتاج فيها الخدمة',
   area_ph: 'اكتب الحي أو المنطقة (اختياري)',
@@ -208,9 +192,9 @@ Object.assign(P.ar, {
   local_only: 'على جهازك بس'
 });
 Object.assign(P.en, {
-  trades_title: 'Categories',
-  trades_lead: 'Pick a category to see who lists it, or list your own. Every category has its own link.',
-  trade_count: (n) => (n === 1 ? '1 provider' : n + ' providers'),
+  trades_title: 'Trades',
+  trades_lead: 'Pick a trade to see who lists it, or list your own. Every trade has its own link.',
+  trade_count: (n) => (n === 1 ? '1 tradesperson' : n + ' tradespeople'),
   trade_empty: 'Nobody listed yet',
   filter_country: 'Country',
   f_country: 'Country',
@@ -234,7 +218,7 @@ Object.assign(P.en, {
   profile_real_note: 'This profile was reviewed before publishing. The details come from the tradesperson, and the price and the agreement are between you and them.',
   trade_page_note: (t) => 'This is the ' + t + ' page: everyone listing that trade in the directory.',
   empty_title: 'The directory is empty',
-  empty_body: 'No service provider is listed here yet. There are no names, rates or numbers on this page, and we will not fill the space with invented examples. List your service below and it appears once we review it.',
+  empty_body: 'No tradesperson is listed here yet. There are no names, rates or numbers on this page, and we will not fill the space with invented examples. List your service below and it appears once we review it.',
   empty_cta: 'List your service',
   filter_area: 'The area you need the work in',
   area_ph: 'Type the neighbourhood or area (optional)',
@@ -261,7 +245,7 @@ const pt = (k, ...a) => {
 };
 const el2 = (id) => document.getElementById(id);
 const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const tradeOf = (id) => ALL_TRADES.find((t) => t.id === id) || null;
+const tradeOf = (id) => TRADES.find((t) => t.id === id) || null;
 const cityOf = (id) => CITIES.find((c) => c.id === id) || null;
 const nameOf = (item) => (item ? (item[LANG] || item.ar) : '');
 const money = (n, currency) => [new Intl.NumberFormat('en-US').format(n), currency].filter(Boolean).join(' ');
@@ -269,11 +253,6 @@ const money = (n, currency) => [new Intl.NumberFormat('en-US').format(n), curren
 const countryOf = (id) => COUNTRIES.find((c) => c.id === id) || null;
 
 let pstate = { trade: 'all', country: 'all', city: 'all', q: '', area: '' };
-try {
-  const uq = new URLSearchParams(location.search);
-  const tq = uq.get('trade');
-  if (tq) pstate.trade = tq;
-} catch (e) {}
 try {
   const usp = new URLSearchParams(location.search);
   if (usp.get('trade') && TRADES.some((t) => t.id === usp.get('trade'))) pstate.trade = usp.get('trade');
@@ -307,21 +286,6 @@ function verifiedMark(p, small) {
 
 function tradeCount(id) { return PROVIDERS.filter((x) => x.trade === id).length; }
 
-function intentStrip() {
-  const box = mk('div', 'intent-strip');
-  const qi = window.QATAF_INTENT;
-  const cur = qi ? qi.get() : '';
-  box.appendChild(mk('b', '', pt('intent_q')));
-  const row = mk('div', 'intent-row');
-  const a1 = mk('a', 'btn accent', pt('intent_provider')); a1.href = '#register';
-  const a2 = mk('a', 'btn line', pt('intent_client')); a2.href = '#cats';
-  row.append(a1, a2);
-  box.appendChild(row);
-  if (cur === 'provider') a1.classList.add('on');
-  if (cur === 'client') a2.classList.add('on');
-  return box;
-}
-
 function renderList(root) {
   root.textContent = '';
   const bb = document.getElementById('back-btn');
@@ -333,27 +297,21 @@ function renderList(root) {
   head.appendChild(mk('h1', '', pt('h1')));
   head.appendChild(mk('p', 'intro', pt('intro')));
   root.appendChild(head);
-  root.appendChild(intentStrip());
 
   /* الصنعات: كل صنعة ليها لينكها وفلترها */
   const tSec = mk('section', 'block');
-  tSec.id = 'cats';
   tSec.appendChild(mk('h2', 'block-label', pt('trades_title')));
   tSec.appendChild(mk('p', 'note', pt('trades_lead')));
-  for (const [glabel, glist] of [[pt('group_trades'), TRADES], [pt('group_pro'), PRO]]) {
-    if (!glist.length) continue;
-    tSec.appendChild(mk('h3', 'trade-group-label', glabel));
-    const tgrid = mk('div', 'trade-grid');
-    for (const t of glist) {
-      const a = mk('a', 'trade-tile' + (pstate.trade === t.id ? ' on' : '') + (t.pro ? ' pro' : ''));
-      a.href = 'providers.html?trade=' + encodeURIComponent(t.id);
-      a.appendChild(mk('b', '', t[LANG] || t.ar));
-      const n = tradeCount(t.id);
-      a.appendChild(mk('span', '', n ? pt('trade_count', n) : pt('trade_empty')));
-      tgrid.appendChild(a);
-    }
-    tSec.appendChild(tgrid);
+  const tgrid = mk('div', 'trade-grid');
+  for (const t of TRADES) {
+    const a = mk('a', 'trade-tile' + (pstate.trade === t.id ? ' on' : ''));
+    a.href = 'providers.html?trade=' + encodeURIComponent(t.id);
+    a.appendChild(mk('b', '', t[LANG] || t.ar));
+    const n = tradeCount(t.id);
+    a.appendChild(mk('span', '', n ? pt('trade_count', n) : pt('trade_empty')));
+    tgrid.appendChild(a);
   }
+  tSec.appendChild(tgrid);
   root.appendChild(tSec);
 
   if (!allProviders().length) {
@@ -380,7 +338,7 @@ function renderList(root) {
     return b;
   };
   tradeChips.appendChild(tradeBtn('all', pt('all')));
-  for (const t of ALL_TRADES) tradeChips.appendChild(tradeBtn(t.id, t[LANG] || t.ar));
+  for (const t of TRADES) tradeChips.appendChild(tradeBtn(t.id, t[LANG] || t.ar));
   tradeWrap.appendChild(tradeChips);
   filters.appendChild(tradeWrap);
 
@@ -594,7 +552,7 @@ function registerBlock() {
   section.id = 'register';
   const card = mk('div', 'req-card');
   card.appendChild(mk('h2', '', pt('register_title')));
-  card.appendChild(mk('p', 'lead', pt('register_lead2') || pt('register_lead')));
+  card.appendChild(mk('p', 'lead', pt('register_lead')));
 
   const form = mk('form', 'prov-form');
   form.noValidate = true;
@@ -609,11 +567,7 @@ function registerBlock() {
   const gridB = mk('div', 'grid2');
   const trade = mk('select'); trade.name = 'trade';
   trade.appendChild(new Option(pt('pick_trade'), ''));
-  for (const [gl, glist] of [[pt('group_trades'), TRADES], [pt('group_pro'), PRO]]) {
-    const og = document.createElement('optgroup'); og.label = gl;
-    for (const t of glist) og.appendChild(new Option(t[LANG] || t.ar, t.id));
-    trade.appendChild(og);
-  }
+  for (const t of TRADES) trade.appendChild(new Option(t[LANG] || t.ar, t.id));
   const years = mk('input'); years.name = 'years'; years.type = 'number'; years.min = '0'; years.max = '60'; years.inputMode = 'numeric';
   gridB.append(field(pt('f_trade'), trade), field(pt('f_years'), years));
   form.appendChild(gridB);
