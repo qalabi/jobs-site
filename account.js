@@ -145,6 +145,21 @@ const A = {
     loading: 'Loading…',
   },
 };
+const IT = {
+  ar: { intent_q: 'إنت جاي تعمل إيه؟', intent_note: 'بيوجّهك للمكان الصح، وتقدر تغيّره بعدين من حسابك.', my_type: 'نوع حسابك', change: 'غيّر', saved: 'اتغيّر' },
+  en: { intent_q: 'What are you here for?', intent_note: 'It points you to the right place; you can change it later from your account.', my_type: 'Account type', change: 'Change', saved: 'Changed' }
+};
+const itx = (k) => ((IT[window.JOBS ? window.JOBS.LANG : 'ar'] || IT.ar)[k] || IT.ar[k]);
+function intentOpts() {
+  return (window.QATAF_INTENT && window.QATAF_INTENT.OPTS) || [
+    { id: 'seeker', ar: 'باحث عن عمل' }, { id: 'provider', ar: 'مقدّم خدمة' },
+    { id: 'employer', ar: 'صاحب عمل' }, { id: 'client', ar: 'عميل' }
+  ];
+}
+function intentDest(id) {
+  if (window.QATAF_INTENT) return window.QATAF_INTENT.hrefFor(id);
+  return { seeker: '#results', provider: 'providers.html#register', employer: 'post.html', client: 'providers.html' }[id] || '';
+}
 const atr = (k, ...a) => { const v = (A[window.JOBS ? window.JOBS.LANG : 'ar'] || A.ar)[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); };
 const lang = () => (window.JOBS ? window.JOBS.LANG : 'ar');
 const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -209,6 +224,8 @@ function renderAccount() {
     host.appendChild(h('p', 'lead', atr('seekers_intro')));
   }
 
+  host.appendChild(intentRow());
+
   const tabs = h('div', 'acct-tabs');
   for (const [k, label] of [['profile', atr('tab_profile')], ['prefs', atr('tab_prefs')], ['apps', atr('tab_apps')]]) {
     const b = h('button', k === acctTab ? 'selected' : '', label);
@@ -237,9 +254,41 @@ function renderAccount() {
   host.appendChild(h('p', 'note', atr('del_account_note')));
 }
 
+function intentRow() {
+  const meta = (session && session.user && session.user.user_metadata) || {};
+  const cur = meta.intent || (window.QATAF_INTENT ? window.QATAF_INTENT.get() : '');
+  const box = h('div', 'note');
+  box.style.cssText = 'background:#FBEDE4;border-radius:12px;padding:10px 12px;margin:0 0 12px';
+  const line = h('p', '', itx('my_type') + ': ' + (cur ? intentLabel(cur) : '—'));
+  line.style.margin = '0 0 8px';
+  box.appendChild(line);
+  const grid = h('div');
+  grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px';
+  for (const o of intentOpts()) {
+    const b = h('button', 'btn chip' + (o.id === cur ? ' selected' : ''), o.ar);
+    b.type = 'button';
+    b.addEventListener('click', async () => {
+      const c = client();
+      if (!c) return;
+      const { error } = await c.auth.updateUser({ data: { intent: o.id } });
+      if (!error && window.QATAF_INTENT) window.QATAF_INTENT.set(o.id);
+      if (session && session.user && session.user.user_metadata) session.user.user_metadata.intent = o.id;
+      renderAccount();
+    });
+    grid.appendChild(b);
+  }
+  box.appendChild(grid);
+  return box;
+}
+let forceSignup = false;
+function intentLabel(id) {
+  const o = intentOpts().filter((x) => x.id === id)[0];
+  return o ? o.ar : id;
+}
+
 function renderAuth(host) {
   const card = h('div', 'auth-card');
-  let mode = 'in';
+  let mode = forceSignup ? 'up' : 'in';
   const draw = () => {
     card.textContent = '';
     card.appendChild(h('h2', '', mode === 'in' ? atr('sign_in_title') : atr('sign_up_title')));
@@ -258,6 +307,18 @@ function renderAuth(host) {
     const phone = h('input'); phone.type = 'tel'; phone.dir = 'ltr'; phone.autocomplete = 'tel'; phone.inputMode = 'tel'; phone.placeholder = atr('phone_ph');
     const f3 = h('label', 'field'); f3.append(h('span', '', atr('phone')), phone, h('span', 'hint', atr('phone_note')));
     if (mode === 'up') card.appendChild(f3);
+
+    let intentSel = null;
+    if (mode === 'up') {
+      intentSel = h('select');
+      intentSel.setAttribute('aria-label', itx('intent_q'));
+      for (const o of intentOpts()) intentSel.appendChild(new Option(o.ar, o.id));
+      const saved = window.QATAF_INTENT ? window.QATAF_INTENT.get() : '';
+      intentSel.value = saved || 'seeker';
+      const f4 = h('label', 'field');
+      f4.append(h('span', '', itx('intent_q')), intentSel, h('span', 'hint', itx('intent_note')));
+      card.appendChild(f4);
+    }
 
     const go = h('button', 'btn accent', mode === 'in' ? atr('sign_in') : atr('sign_up'));
     go.type = 'button'; go.style.width = '100%';
@@ -294,7 +355,7 @@ function renderAuth(host) {
       const c = client();
       const res = mode === 'in'
         ? await c.auth.signInWithPassword({ email: e, password: p })
-        : await c.auth.signUp({ email: e, password: p, options: { data: { phone: ph } } });
+        : await c.auth.signUp({ email: e, password: p, options: { data: { phone: ph, intent: (intentSel ? intentSel.value : '') } } });
       go.disabled = false;
       if (res.error) {
         const t = (res.error.message || '') + ' ' + (res.error.code || '');
@@ -323,8 +384,14 @@ function renderAuth(host) {
           ? 'الحساب ده حساب مدار، مش حساب المواقع. اعمل حساب جديد هنا أو ادخل بحساب من المواقع التانية.'
           : 'تعذّر التحقق من الحساب. جرّب تاني.', 'err');
       }
+      if (mode === 'up' && intentSel && window.QATAF_INTENT) window.QATAF_INTENT.set(intentSel.value);
+      else if (session.user && session.user.user_metadata && session.user.user_metadata.intent && window.QATAF_INTENT) {
+        window.QATAF_INTENT.set(session.user.user_metadata.intent);
+      }
       await loadAccount(); acctTab = 'profile'; renderAccount();
       if (window.JOBS) window.JOBS.render();
+      const dest = mode === 'up' && intentSel ? intentDest(intentSel.value) : '';
+      if (dest) setTimeout(() => { location.href = dest; }, 500);
     });
   };
   draw();
@@ -1077,6 +1144,17 @@ function bootAccount() {
     if (window.JOBS) window.JOBS.switchView('account');
     window.scrollTo({ top: 0 });
   });
+  if (location.hash === '#signup' || location.hash === '#account') {
+    if (location.hash === '#signup') { forceSignup = true; seekerMode = false; }
+    const openAcct = () => {
+      renderAccount();
+      if (window.JOBS) window.JOBS.switchView('account');
+      window.scrollTo({ top: 0 });
+    };
+    openAcct();
+    setTimeout(openAcct, 700);
+    window.addEventListener('load', openAcct);
+  }
   const seekBtn = document.getElementById('seekers-btn');
   if (seekBtn) seekBtn.addEventListener('click', () => { if (window.ACC) window.ACC.openSeekers(); });
   const langBtn = document.getElementById('lang-btn');
