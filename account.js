@@ -1170,7 +1170,7 @@ function bootAccount() {
       window.scrollTo({ top: 0 });
     };
     openAcct();
-    [600, 1500, 2800].forEach((d) => setTimeout(openAcct, d));
+    [600, 1500, 2800, 4500].forEach((d) => setTimeout(openAcct, d));
   }
   const seekBtn = document.getElementById('seekers-btn');
   if (seekBtn) seekBtn.addEventListener('click', () => { if (window.ACC) window.ACC.openSeekers(); });
