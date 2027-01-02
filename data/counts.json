@@ -1,12 +1,12 @@
 {
- "total": 10503,
- "withCountry": 9956,
- "remoteOnly": 31,
- "noLoc": 516,
- "countries": 125,
- "countrySum": 18850,
- "salCount": 2541,
+ "total": 10417,
+ "withCountry": 9865,
+ "remoteOnly": 32,
+ "noLoc": 520,
+ "countries": 120,
+ "countrySum": 18545,
+ "salCount": 2529,
  "salPct": 24,
- "curCount": 2505,
+ "curCount": 2492,
  "curPct": 99
 }
