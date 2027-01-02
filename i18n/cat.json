@@ -23,7 +23,6 @@
   "تجهيز السيرة الذاتية": "Préparer le CV",
   "تصفية": "Filtrer",
   "لأصحاب العمل": "Pour les employeurs",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "Si la demande n'est pas arrivée, réessayez ou copiez le texte depuis le champ.",
   "مرتبات الوظائف حسب التخصص": "Salaires par spécialité",
   "موقع بسيط": "Site simple",
   "نص الطلب": "Texte de la demande",
@@ -47,7 +46,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "De vraies annonces issues de sources ouvertes, filtrées sur votre pays.",
   "إعلانك في مقدمة القائمة": "Votre annonce en tête de liste",
   "إنت": "Vous",
-  "إيه اللي بيميّز الصفحة دي": "Ce qui distingue cette page",
   "ابحث عن دولة": "Chercher un pays",
   "ابدأ من المحطة التي أنت فيها": "Commencez à l'étape où vous êtes",
   "ابعت الإعلان": "Publier l'annonce",
@@ -104,7 +102,6 @@
   "دوام جزئي": "Temps partiel",
   "دوام كامل": "Temps plein",
   "رابط الإعلان": "Lien de l'annonce",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "Votre parcours vers l'emploi n'est pas une seule annonce… ce sont 5 étapes",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "Un CV en quatre modèles + un profil professionnel + un portfolio.",
@@ -215,7 +212,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "Envoyez les détails du poste : nous les vérifions avant publication sous 24 heures. La publication est gratuite pour le moment, et il n'y a aucun paiement sur cette page.",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "Nous refusons uniquement les annonces à commission, le marketing de réseau et toute annonce qui n'est pas un vrai emploi.",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "Si vous voulez que l'annonce apparaisse en tête des résultats (annonce sponsorisée), écrivez-le dans la description du poste et nous vous envoyons les détails dans la réponse.",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "La demande est envoyée directement depuis la page, et il n'y a aucun paiement sur le site."
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "La demande est envoyée directement depuis la page, et il n'y a aucun paiement sur le site.",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "Si la demande n'est pas arrivée, réessayez ou copiez le texte depuis le champ.",
+  "ما الذي يميّز هذه الصفحة": "Ce qui distingue cette page",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "Votre parcours vers l'emploi n'est pas une seule annonce… ce sont 5 étapes"
  },
  "es": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — Todos los derechos reservados. Queda prohibido copiar el sitio, su diseño o sus datos, o redistribuirlos sin permiso escrito.",
@@ -241,7 +241,6 @@
   "تجهيز السيرة الذاتية": "Preparar el CV",
   "تصفية": "Filtrar",
   "لأصحاب العمل": "Para empleadores",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "Si la solicitud no llegó, inténtalo otra vez o copia el texto del cuadro.",
   "مرتبات الوظائف حسب التخصص": "Salarios por especialidad",
   "موقع بسيط": "Sitio sencillo",
   "نص الطلب": "Texto de la solicitud",
@@ -265,7 +264,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "Anuncios reales de fuentes abiertas, filtrados por tu país.",
   "إعلانك في مقدمة القائمة": "Tu anuncio al principio de la lista",
   "إنت": "Tú",
-  "إيه اللي بيميّز الصفحة دي": "Qué distingue esta página",
   "ابحث عن دولة": "Buscar un país",
   "ابدأ من المحطة التي أنت فيها": "Empieza por la etapa en la que estás",
   "ابعت الإعلان": "Publicar el anuncio",
@@ -322,7 +320,6 @@
   "دوام جزئي": "Media jornada",
   "دوام كامل": "Jornada completa",
   "رابط الإعلان": "Enlace del anuncio",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "Tu camino al empleo no es un solo anuncio… son 5 etapas",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "Un CV con cuatro plantillas + un perfil profesional + un portafolio.",
@@ -433,7 +430,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "Envía los detalles del puesto y los revisamos antes de publicar en 24 horas. La publicación es gratis por ahora, y no hay ningún pago en esta página.",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "Solo rechazamos los anuncios de comisiones, el marketing multinivel y cualquier anuncio que no sea un empleo real.",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "Si quieres que el anuncio aparezca al principio de los resultados (anuncio destacado), escríbelo en la descripción del puesto y te enviamos los detalles en la respuesta.",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "La solicitud se envía desde la página al momento, y no hay ningún pago en el sitio."
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "La solicitud se envía desde la página al momento, y no hay ningún pago en el sitio.",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "Si la solicitud no llegó, inténtalo otra vez o copia el texto del cuadro.",
+  "ما الذي يميّز هذه الصفحة": "Qué distingue esta página",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "Tu camino al empleo no es un solo anuncio… son 5 etapas"
  },
  "de": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — Alle Rechte vorbehalten. Das Kopieren der Website, ihres Designs oder ihrer Daten und jede Weitergabe ohne schriftliche Erlaubnis sind untersagt.",
@@ -459,7 +459,6 @@
   "تجهيز السيرة الذاتية": "Lebenslauf vorbereiten",
   "تصفية": "Filtern",
   "لأصحاب العمل": "Für Arbeitgeber",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "Wenn die Anfrage nicht ankam, versuch es noch einmal oder kopiere den Text aus dem Feld.",
   "مرتبات الوظائف حسب التخصص": "Gehälter nach Fachgebiet",
   "موقع بسيط": "Einfache Seite",
   "نص الطلب": "Anfragetext",
@@ -483,7 +482,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "Echte Anzeigen aus offenen Quellen, gefiltert nach deinem Land.",
   "إعلانك في مقدمة القائمة": "Deine Anzeige ganz oben in der Liste",
   "إنت": "Du",
-  "إيه اللي بيميّز الصفحة دي": "Was diese Seite besonders macht",
   "ابحث عن دولة": "Land suchen",
   "ابدأ من المحطة التي أنت فيها": "Fang bei der Station an, an der du gerade bist",
   "ابعت الإعلان": "Anzeige veröffentlichen",
@@ -540,7 +538,6 @@
   "دوام جزئي": "Teilzeit",
   "دوام كامل": "Vollzeit",
   "رابط الإعلان": "Link zur Anzeige",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "Dein Weg zur Stelle ist nicht eine Anzeige … es sind 5 Stationen",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "Ein Lebenslauf mit vier Vorlagen + ein berufliches Profil + ein Portfolio.",
@@ -651,7 +648,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "Schick die Stellendetails, wir prüfen sie vor der Veröffentlichung innerhalb von 24 Stunden. Die Veröffentlichung ist derzeit kostenlos, und auf dieser Seite gibt es keine Zahlung.",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "Wir lehnen nur Anzeigen auf Provisionsbasis ab, Network-Marketing und jede Anzeige, die keine echte Stelle ist.",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "Wenn die Anzeige oben in den Ergebnissen erscheinen soll (hervorgehobene Anzeige), schreib es in die Stellenbeschreibung, und wir senden dir die Details in der Antwort.",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "Die Anfrage geht direkt von der Seite raus, und auf der Website gibt es keine Zahlung."
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "Die Anfrage geht direkt von der Seite raus, und auf der Website gibt es keine Zahlung.",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "Wenn die Anfrage nicht ankam, versuch es noch einmal oder kopiere den Text aus dem Feld.",
+  "ما الذي يميّز هذه الصفحة": "Was diese Seite besonders macht",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "Dein Weg zur Stelle ist nicht eine Anzeige … es sind 5 Stationen"
  },
  "pt": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — Todos os direitos reservados. É proibido copiar o site, o seu design ou os seus dados, ou redistribuí-los sem autorização escrita.",
@@ -677,7 +677,6 @@
   "تجهيز السيرة الذاتية": "Preparar o currículo",
   "تصفية": "Filtrar",
   "لأصحاب العمل": "Para empregadores",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "Se o pedido não chegou, tenta outra vez ou copia o texto da caixa.",
   "مرتبات الوظائف حسب التخصص": "Salários por especialidade",
   "موقع بسيط": "Site simples",
   "نص الطلب": "Texto do pedido",
@@ -701,7 +700,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "Anúncios reais de fontes abertas, filtrados pelo teu país.",
   "إعلانك في مقدمة القائمة": "O teu anúncio no topo da lista",
   "إنت": "Tu",
-  "إيه اللي بيميّز الصفحة دي": "O que distingue esta página",
   "ابحث عن دولة": "Procurar um país",
   "ابدأ من المحطة التي أنت فيها": "Começa na estação em que estás",
   "ابعت الإعلان": "Publicar o anúncio",
@@ -758,7 +756,6 @@
   "دوام جزئي": "Tempo parcial",
   "دوام كامل": "Tempo inteiro",
   "رابط الإعلان": "Ligação do anúncio",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "O teu caminho para o emprego não é um só anúncio… são 5 estações",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "Um currículo com quatro modelos + um perfil profissional + um portefólio.",
@@ -869,7 +866,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "Envia os detalhes da vaga e revemo-los antes de publicar em 24 horas. A publicação é gratuita por agora, e não há qualquer pagamento nesta página.",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "Só recusamos anúncios de comissões, marketing de rede e qualquer anúncio que não seja um emprego real.",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "Se queres que o anúncio apareça no topo dos resultados (anúncio destacado), escreve-o na descrição da vaga e enviamos-te os detalhes na resposta.",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "O pedido é enviado da página na hora, e não há qualquer pagamento no site."
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "O pedido é enviado da página na hora, e não há qualquer pagamento no site.",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "Se o pedido não chegou, tenta outra vez ou copia o texto da caixa.",
+  "ما الذي يميّز هذه الصفحة": "O que distingue esta página",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "O teu caminho para o emprego não é um só anúncio… são 5 estações"
  },
  "ru": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — Все права защищены. Копировать сайт, его дизайн или данные и распространять их без письменного разрешения запрещено.",
@@ -895,7 +895,6 @@
   "تجهيز السيرة الذاتية": "Подготовить резюме",
   "تصفية": "Фильтр",
   "لأصحاب العمل": "Для работодателей",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "Если заявка не пришла, попробуйте ещё раз или скопируйте текст из поля.",
   "مرتبات الوظائف حسب التخصص": "Зарплаты по специальностям",
   "موقع بسيط": "Простой сайт",
   "نص الطلب": "Текст заявки",
@@ -919,7 +918,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "Настоящие объявления из открытых источников, отфильтрованные по вашей стране.",
   "إعلانك في مقدمة القائمة": "Ваше объявление в начале списка",
   "إنت": "Вы",
-  "إيه اللي بيميّز الصفحة دي": "Чем эта страница отличается",
   "ابحث عن دولة": "Найти страну",
   "ابدأ من المحطة التي أنت فيها": "Начните с того этапа, на котором вы сейчас",
   "ابعت الإعلان": "Опубликовать объявление",
@@ -976,7 +974,6 @@
   "دوام جزئي": "Неполный день",
   "دوام كامل": "Полный день",
   "رابط الإعلان": "Ссылка на объявление",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "Ваш путь к работе — не одно объявление… это 5 этапов",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "Резюме с четырьмя шаблонами + профессиональный профиль + портфолио.",
@@ -1087,7 +1084,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "Пришлите детали вакансии, мы проверим их перед публикацией в течение 24 часов. Публикация сейчас бесплатная, и на этой странице нет никакой оплаты.",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "Мы отказываем только объявлениям за комиссию, сетевому маркетингу и любому объявлению, которое не является настоящей работой.",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "Если хотите, чтобы объявление было в начале результатов (выделенное объявление), напишите это в описании вакансии, и мы пришлём детали в ответе.",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "Заявка отправляется прямо со страницы, и на сайте нет никакой оплаты."
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "Заявка отправляется прямо со страницы, и на сайте нет никакой оплаты.",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "Если заявка не пришла, попробуйте ещё раз или скопируйте текст из поля.",
+  "ما الذي يميّز هذه الصفحة": "Чем эта страница отличается",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "Ваш путь к работе — не одно объявление… это 5 этапов"
  },
  "zh": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — 版权所有。未经书面许可，禁止复制本站、其设计或数据，也禁止转载。",
@@ -1113,7 +1113,6 @@
   "تجهيز السيرة الذاتية": "准备简历",
   "تصفية": "筛选",
   "لأصحاب العمل": "面向雇主",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "如果申请没有送达，请重试，或从框里复制文本。",
   "مرتبات الوظائف حسب التخصص": "按专业的职位薪资",
   "موقع بسيط": "简洁的站点",
   "نص الطلب": "申请文本",
@@ -1137,7 +1136,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "来自开放来源的真实广告，按你的国家筛选。",
   "إعلانك في مقدمة القائمة": "你的广告排在列表最前面",
   "إنت": "你",
-  "إيه اللي بيميّز الصفحة دي": "这个页面特别在哪",
   "ابحث عن دولة": "搜索国家",
   "ابدأ من المحطة التي أنت فيها": "从你现在的阶段开始",
   "ابعت الإعلان": "发布广告",
@@ -1194,7 +1192,6 @@
   "دوام جزئي": "兼职",
   "دوام كامل": "全职",
   "رابط الإعلان": "广告链接",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "你的求职路不是一条广告……而是 5 个阶段",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "四套模板的简历 + 职业档案 + 作品集。",
@@ -1305,7 +1302,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "发送职位详情，我们会在 24 小时内审核后发布。目前发布免费，本页面没有任何付款。",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "我们只拒绝佣金类广告、网络营销，以及任何不是真实工作的广告。",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "如果你想让广告出现在结果最前面（推广广告），把它写在职位描述里，我们在回复中把详情发给你。",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "申请会直接从页面发出，本站没有任何付款。"
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "申请会直接从页面发出，本站没有任何付款。",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "如果申请没有送达，请重试，或从框里复制文本。",
+  "ما الذي يميّز هذه الصفحة": "这个页面特别在哪",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "你的求职路不是一条广告……而是 5 个阶段"
  },
  "hi": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — सर्वाधिकार सुरक्षित। लिखित अनुमति के बिना साइट, उसका डिज़ाइन या डेटा कॉपी करना या दोबारा प्रकाशित करना मना है।",
@@ -1331,7 +1331,6 @@
   "تجهيز السيرة الذاتية": "सीवी तैयार करें",
   "تصفية": "फ़िल्टर",
   "لأصحاب العمل": "नियोक्ताओं के लिए",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "अगर अनुरोध नहीं पहुँचा, दोबारा कोशिश करें या बॉक्स से टेक्स्ट कॉपी करें।",
   "مرتبات الوظائف حسب التخصص": "विशेषज्ञता के हिसाब से वेतन",
   "موقع بسيط": "सादा साइट",
   "نص الطلب": "अनुरोध का टेक्स्ट",
@@ -1355,7 +1354,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "खुले स्रोतों से असली विज्ञापन, आपके देश पर फ़िल्टर किए हुए।",
   "إعلانك في مقدمة القائمة": "आपका विज्ञापन सूची में सबसे ऊपर",
   "إنت": "आप",
-  "إيه اللي بيميّز الصفحة دي": "यह पेज किस बात में अलग है",
   "ابحث عن دولة": "देश खोजें",
   "ابدأ من المحطة التي أنت فيها": "जिस पड़ाव पर हैं, वहीं से शुरू करें",
   "ابعت الإعلان": "विज्ञापन भेजें",
@@ -1412,7 +1410,6 @@
   "دوام جزئي": "पार्ट टाइम",
   "دوام كامل": "फ़ुल टाइम",
   "رابط الإعلان": "विज्ञापन का लिंक",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "नौकरी तक आपका सफ़र एक विज्ञापन नहीं… 5 पड़ाव हैं",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "चार टेम्पलेट वाली सीवी + पेशेवर प्रोफ़ाइल + पोर्टफ़ोलियो।",
@@ -1523,7 +1520,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "नौकरी की जानकारी भेजें, हम प्रकाशन से पहले 24 घंटे में उसे देख लेते हैं। अभी प्रकाशन मुफ़्त है, और इस पेज पर कोई भुगतान नहीं है।",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "हम सिर्फ़ कमीशन वाले विज्ञापन, नेटवर्क मार्केटिंग और ऐसा कोई भी विज्ञापन नहीं लेते जो असली नौकरी न हो।",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "अगर आप चाहते हैं कि विज्ञापन नतीजों में सबसे ऊपर दिखे (प्रचारित विज्ञापन), तो यह नौकरी के विवरण में लिखें और हम जवाब में जानकारी भेज देंगे।",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "अनुरोध सीधे पेज से चला जाता है, और साइट पर कोई भुगतान नहीं है।"
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "अनुरोध सीधे पेज से चला जाता है, और साइट पर कोई भुगतान नहीं है।",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "अगर अनुरोध नहीं पहुँचा, दोबारा कोशिश करें या बॉक्स से टेक्स्ट कॉपी करें।",
+  "ما الذي يميّز هذه الصفحة": "यह पेज किस बात में अलग है",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "नौकरी तक आपका सफ़र एक विज्ञापन नहीं… 5 पड़ाव हैं"
  },
  "id": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — Semua hak dilindungi. Dilarang menyalin situs, desainnya, atau datanya, atau menyebarkannya kembali tanpa izin tertulis.",
@@ -1549,7 +1549,6 @@
   "تجهيز السيرة الذاتية": "Siapkan CV",
   "تصفية": "Filter",
   "لأصحاب العمل": "Untuk pemberi kerja",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "Kalau permintaan tidak sampai, coba lagi atau salin teksnya dari kotak.",
   "مرتبات الوظائف حسب التخصص": "Gaji per spesialisasi",
   "موقع بسيط": "Situs sederhana",
   "نص الطلب": "Teks permintaan",
@@ -1573,7 +1572,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "Iklan nyata dari sumber terbuka, disaring untuk negara Anda.",
   "إعلانك في مقدمة القائمة": "Iklan Anda di paling atas daftar",
   "إنت": "Anda",
-  "إيه اللي بيميّز الصفحة دي": "Apa yang membedakan halaman ini",
   "ابحث عن دولة": "Cari negara",
   "ابدأ من المحطة التي أنت فيها": "Mulai dari tahap tempat Anda sekarang",
   "ابعت الإعلان": "Kirim iklan",
@@ -1630,7 +1628,6 @@
   "دوام جزئي": "Paruh waktu",
   "دوام كامل": "Penuh waktu",
   "رابط الإعلان": "Tautan iklan",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "Jalan Anda ke pekerjaan bukan satu iklan… tapi 5 tahap",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "CV dengan empat templat + profil profesional + portofolio.",
@@ -1741,7 +1738,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "Kirim detail lowongan dan kami tinjau sebelum terbit dalam 24 jam. Penerbitan gratis untuk saat ini, dan tidak ada pembayaran di halaman ini.",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "Kami hanya menolak iklan komisi, pemasaran jaringan, dan iklan yang bukan pekerjaan nyata.",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "Kalau Anda ingin iklan muncul di paling atas hasil (iklan promosi), tulis itu di deskripsi lowongan dan kami kirim detailnya di balasan.",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "Permintaan dikirim langsung dari halaman, dan tidak ada pembayaran di situs."
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "Permintaan dikirim langsung dari halaman, dan tidak ada pembayaran di situs.",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "Kalau permintaan tidak sampai, coba lagi atau salin teksnya dari kotak.",
+  "ما الذي يميّز هذه الصفحة": "Apa yang membedakan halaman ini",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "Jalan Anda ke pekerjaan bukan satu iklan… tapi 5 tahap"
  },
  "tr": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — Tüm hakları saklıdır. Siteyi, tasarımını veya verilerini kopyalamak ya da yazılı izin olmadan yeniden yaymak yasaktır.",
@@ -1767,7 +1767,6 @@
   "تجهيز السيرة الذاتية": "CV hazırla",
   "تصفية": "Filtrele",
   "لأصحاب العمل": "İşverenler için",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "Talep ulaşmadıysa tekrar deneyin veya metni kutudan kopyalayın.",
   "مرتبات الوظائف حسب التخصص": "Uzmanlığa göre maaşlar",
   "موقع بسيط": "Sade site",
   "نص الطلب": "Talep metni",
@@ -1791,7 +1790,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "Açık kaynaklardan gerçek ilanlar, ülkenize göre filtrelenmiş.",
   "إعلانك في مقدمة القائمة": "İlanınız listenin en başında",
   "إنت": "Siz",
-  "إيه اللي بيميّز الصفحة دي": "Bu sayfayı farklı kılan ne",
   "ابحث عن دولة": "Ülke ara",
   "ابدأ من المحطة التي أنت فيها": "Bulunduğunuz aşamadan başlayın",
   "ابعت الإعلان": "İlanı yayınla",
@@ -1848,7 +1846,6 @@
   "دوام جزئي": "Yarı zamanlı",
   "دوام كامل": "Tam zamanlı",
   "رابط الإعلان": "İlan bağlantısı",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "İşe giden yolunuz tek bir ilan değil… 5 duraktır",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "Dört şablonlu bir CV + profesyonel profil + portfolyo.",
@@ -1959,7 +1956,10 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "İşin ayrıntılarını gönderin, yayından önce 24 saat içinde inceleyelim. Yayın şu an ücretsiz ve bu sayfada hiçbir ödeme yok.",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "Yalnızca komisyonlu ilanları, ağ pazarlamasını ve gerçek bir iş olmayan her ilanı reddediyoruz.",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "İlanın sonuçların en başında görünmesini istiyorsanız (öne çıkan ilan), bunu iş tanımına yazın; ayrıntıları yanıtta size gönderiyoruz.",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "Talep doğrudan sayfadan gönderilir ve sitede hiçbir ödeme yok."
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "Talep doğrudan sayfadan gönderilir ve sitede hiçbir ödeme yok.",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "Talep ulaşmadıysa tekrar deneyin veya metni kutudan kopyalayın.",
+  "ما الذي يميّز هذه الصفحة": "Bu sayfayı farklı kılan ne",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "İşe giden yolunuz tek bir ilan değil… 5 duraktır"
  },
  "ur": {
   "© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.": "© 2026 Qataf — جملہ حقوق محفوظ ہیں۔ تحریری اجازت کے بغیر سائٹ، اس کا ڈیزائن یا ڈیٹا نقل کرنا یا دوبارہ شائع کرنا منع ہے۔",
@@ -1985,7 +1985,6 @@
   "تجهيز السيرة الذاتية": "سی وی تیار کریں",
   "تصفية": "چھانٹی",
   "لأصحاب العمل": "آجر کے لیے",
-  "لو الطلب ما وصلش، جرّب تاني أو انسخ النص من المربع.": "اگر درخواست نہ پہنچے تو دوبارہ کوشش کریں یا باکس سے متن کاپی کریں۔",
   "مرتبات الوظائف حسب التخصص": "مہارت کے حساب سے تنخواہیں",
   "موقع بسيط": "سادہ سائٹ",
   "نص الطلب": "درخواست کا متن",
@@ -2009,7 +2008,6 @@
   "إعلانات حقيقية من مصادر مفتوحة، مفلترة على بلدك.": "کھلے ذرائع سے اصلی اشتہار، آپ کے ملک پر چھانٹے ہوئے۔",
   "إعلانك في مقدمة القائمة": "آپ کا اشتہار فہرست میں سب سے اوپر",
   "إنت": "آپ",
-  "إيه اللي بيميّز الصفحة دي": "یہ صفحہ کس بات میں مختلف ہے",
   "ابحث عن دولة": "ملک تلاش کریں",
   "ابدأ من المحطة التي أنت فيها": "جس مرحلے پر ہیں وہیں سے شروع کریں",
   "ابعت الإعلان": "اشتہار بھیجیں",
@@ -2066,7 +2064,6 @@
   "دوام جزئي": "پارٹ ٹائم",
   "دوام كامل": "فل ٹائم",
   "رابط الإعلان": "اشتہار کا لنک",
-  "رحلتك للوظيفة مش إعلان واحد… دي 5 محطات": "نوکری تک آپ کا سفر ایک اشتہار نہیں… 5 مراحل ہیں",
   "رِفقة": "Rifqa",
   "سكينة": "Sakina",
   "سيرة بأربع قوالب + بروفايل مهني + ملف أعمال.": "چار ٹیمپلیٹس والی سی وی + پیشہ ورانہ پروفائل + پورٹ فولیو۔",
@@ -2177,6 +2174,9 @@
   "أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.": "نوکری کی تفصیل بھیجیں، ہم اشاعت سے پہلے 24 گھنٹوں میں دیکھ لیتے ہیں۔ اشاعت ابھی مفت ہے، اور اس صفحے پر کوئی ادائیگی نہیں۔",
   "نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.": "ہم صرف کمیشن والے اشتہار، نیٹ ورک مارکیٹنگ اور ایسا کوئی اشتہار نہیں لیتے جو اصلی نوکری نہ ہو۔",
   "إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.": "اگر آپ چاہتے ہیں کہ اشتہار نتائج میں سب سے اوپر دکھے (نمایاں اشتہار)، تو یہ نوکری کی تفصیل میں لکھیں اور ہم جواب میں تفصیل بھیج دیں گے۔",
-  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "درخواست سیدھی صفحے سے جاتی ہے، اور سائٹ پر کوئی ادائیگی نہیں۔"
+  "يُرسل الطلب من الصفحة مباشرة، ولا دفع على الموقع.": "درخواست سیدھی صفحے سے جاتی ہے، اور سائٹ پر کوئی ادائیگی نہیں۔",
+  "إن لم يصل الطلب، جرّب مرة أخرى أو انسخ النص من المربع.": "اگر درخواست نہ پہنچے تو دوبارہ کوشش کریں یا باکس سے متن کاپی کریں۔",
+  "ما الذي يميّز هذه الصفحة": "یہ صفحہ کس بات میں مختلف ہے",
+  "رحلتك إلى الوظيفة ليست إعلانًا واحدًا… إنها 5 محطات": "نوکری تک آپ کا سفر ایک اشتہار نہیں… 5 مراحل ہیں"
  }
 }
