@@ -3,11 +3,11 @@
  * refresh.mjs — يبني data.json لموقع الوظائف من المصادر المفتوحة.
  *
  * الفكرة:
- *  - المصادر التي لها واجهة API عامة تُسحب من جديد في كل تشغيل.
- *  - لوحات الشركات (greenhouse/smartrecruiters/ashby/lever/workable) لا تُسحب هنا،
- *    فتُنقل من data.json السابق كما هي، وتُحذف فقط إذا صار عمر الإعلان أكثر من 60 يوماً.
- *  - إذا فشل مصدر، لا يتوقف البناء: تُستعمل نسخته من التشغيل السابق، ويُسجَّل الفشل
- *    في data.json تحت sources حتى تعرض الصفحة أن هذا المصدر لم يُحدَّث اليوم.
+ *  - المصادر التي لها واجهة API عامة تسحب من جديد في كل تشغيل.
+ *  - لوحات الشركات (greenhouse/smartrecruiters/ashby/lever/workable) لا تسحب هنا،
+ *    فتنقل من data.json السابق كما هي، وتحذف فقط إذا صار عمر الإعلان أكثر من 60 يوما.
+ *  - إذا فشل مصدر، لا يتوقف البناء: تستعمل نسخته من التشغيل السابق، ويسجّل الفشل
+ *    في data.json تحت sources حتى تعرض الصفحة أن هذا المصدر لم يحدّث اليوم.
  *
  * التشغيل: node scripts/refresh.mjs
  * المفاتيح (اختيارية، من متغيرات البيئة أو GitHub Secrets):
@@ -25,12 +25,12 @@ import { execSync } from 'node:child_process';
 import { buildIndex } from './build-index.mjs';
 import { fromBoards, tokenOf, BOARDS } from './boards.mjs';
 
-// نفس المصنِّف الذي تستعمله الصفحة (visa.js): قواعد واحدة وصارمة في الجهتين.
+// نفس المصنّف الذي تستعمله الصفحة (visa.js): قواعد واحدة وصارمة في الجهتين.
 const { visaOf } = createRequire(import.meta.url)('../visa.js');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data.json');
-// الوصف الكامل لا يُحشى في data.json (القائمة): يُكتب في 16 ملفاً، والصفحة تجلب ملفاً واحداً عند فتح إعلان.
+// الوصف الكامل لا يحشى في data.json (القائمة): يكتب في 16 ملفا، والصفحة تجلب ملفا واحدا عند فتح إعلان.
 const DESC_DIR = join(ROOT, 'desc');
 const jobKey = (url) => createHash('sha1').update(String(url || '')).digest('hex').slice(0, 8);
 const UA = 'jobs-site-refresh/1.0';
@@ -59,7 +59,7 @@ const LABELS = {
 // ---------------------------------------------------------------- countries
 
 const CC_AR = {
-  AE: 'الإمارات', SA: 'السعودية', QA: 'قطر', KW: 'الكويت', BH: 'البحرين', OM: 'عُمان',
+  AE: 'الإمارات', SA: 'السعودية', QA: 'قطر', KW: 'الكويت', BH: 'البحرين', OM: 'عمان',
   EG: 'مصر', JO: 'الأردن', LB: 'لبنان', IQ: 'العراق', SY: 'سوريا', YE: 'اليمن', PS: 'فلسطين',
   MA: 'المغرب', TN: 'تونس', DZ: 'الجزائر', LY: 'ليبيا', SD: 'السودان', MR: 'موريتانيا',
   ID: 'إندونيسيا', MY: 'ماليزيا', CN: 'الصين', SG: 'سنغافورة', TH: 'تايلاند', VN: 'فيتنام',
@@ -174,7 +174,7 @@ const clean = (s) => (s || '')
 const day = (d) => {
   if (!d) return null;
   let t;
-  // بعض المصادر ترسل التاريخ ثواني يونكس (10 أرقام) لا نصاً؛ بدون هذا تصبح كل تواريخها فارغة.
+  // بعض المصادر ترسل التاريخ ثواني يونكس (10 أرقام) لا نصا؛ بدون هذا تصبح كل تواريخها فارغة.
   if (typeof d === 'number' || /^\d{9,13}$/.test(String(d).trim())) {
     const n = Number(d);
     t = new Date(n > 1e12 ? n : n * 1000);
@@ -470,10 +470,10 @@ async function fromWorkingNomads() {
 }
 
 // ---------------------------------------------------------------- Adzuna
-// Adzuna تخدم 19 سوقاً، ولكل سوق مساره: /v1/api/jobs/{cc}/search/{page}.
-// الحد المجاني (تجربة) 25 استدعاءً فقط؛ الخطة المدفوعة 500 يومياً و5000 شهرياً.
+// Adzuna تخدم 19 سوقا، ولكل سوق مساره: /v1/api/jobs/{cc}/search/{page}.
+// الحد المجاني (تجربة) 25 استدعاء فقط؛ الخطة المدفوعة 500 يوميا و5000 شهريا.
 // لذلك الاستدعاءات محدودة بميزانية ADZUNA_MAX_CALLS، والافتراضي صفحة واحدة لكل سوق (19).
-// إذا كانت الميزانية أقل من 19 تبدأ الدورة من سوق مختلفة كل يوم حتى تُغطّى الأسواق بعدل.
+// إذا كانت الميزانية أقل من 19 تبدأ الدورة من سوق مختلفة كل يوم حتى تغطّى الأسواق بعدل.
 const ADZUNA_MARKETS = [
   { cc: 'at', cur: '€' }, { cc: 'au', cur: 'A$' }, { cc: 'be', cur: '€' }, { cc: 'br', cur: 'R$' },
   { cc: 'ca', cur: 'CA$' }, { cc: 'ch', cur: 'CHF' }, { cc: 'de', cur: '€' }, { cc: 'es', cur: '€' },
@@ -484,7 +484,7 @@ const ADZUNA_MARKETS = [
 
 const ADZUNA_BUDGET = Math.max(1, Number(process.env.ADZUNA_MAX_CALLS) || ADZUNA_MARKETS.length);
 
-// رمز العملة كما يعلنه كل سوق (Adzuna لا يعيد رمزاً، بل أرقاماً فقط)
+// رمز العملة كما يعلنه كل سوق (Adzuna لا يعيد رمزا، بل أرقاما فقط)
 const CUR_ISO = {
   at: 'EUR', au: 'AUD', be: 'EUR', br: 'BRL', ca: 'CAD', ch: 'CHF', de: 'EUR', es: 'EUR',
   fr: 'EUR', gb: 'GBP', in: 'INR', it: 'EUR', mx: 'MXN', nl: 'EUR', nz: 'NZD', pl: 'PLN',
@@ -510,8 +510,8 @@ function adzunaSalary(job, cur) {
   const hi = Number(job.salary_max);
   const okLo = Number.isFinite(lo) && lo > 0;
   const okHi = Number.isFinite(hi) && hi > 0;
-  if (okLo && okHi && hi > lo) return `${cur}${money(lo)} - ${cur}${money(hi)} سنوياً`;
-  if (okLo || okHi) return `${cur}${money(okLo ? lo : hi)} سنوياً`;
+  if (okLo && okHi && hi > lo) return `${cur}${money(lo)} - ${cur}${money(hi)} سنويا`;
+  if (okLo || okHi) return `${cur}${money(okLo ? lo : hi)} سنويا`;
   return '';
 }
 
@@ -570,11 +570,11 @@ async function fromAdzuna() {
 }
 
 // ---------------------------------------------------------------- Jooble
-// كل مفتاح يخدم نطاق دولته (uk.jooble.org وde.jooble.org ...)، والحد 100 طلب يومياً لكل مفتاح
-// ويتجدد منتصف الليل UTC. نستخدم 8 طلبات لكل مفتاح. المفاتيح تُمرَّر كأسرار:
+// كل مفتاح يخدم نطاق دولته (uk.jooble.org وde.jooble.org ...)، والحد 100 طلب يوميا لكل مفتاح
+// ويتجدد منتصف الليل UTC. نستخدم 8 طلبات لكل مفتاح. المفاتيح تمرّر كأسرار:
 //   JOOBLE_KEY  = مفتاح jooble.org (الولايات المتحدة)
 //   JOOBLE_KEYS = {"uk":"KEY","de":"KEY",...}  (الحرف uk يقابل GB)
-// مفتاح الولايات المتحدة يُستعمل أيضاً مع باراميتر location لدول بلا مفتاح خاص (يعمل عملياً، لكن Jooble لا تضمنه).
+// مفتاح الولايات المتحدة يستعمل أيضا مع باراميتر location لدول بلا مفتاح خاص (يعمل عمليا، لكن Jooble لا تضمنه).
 const JOOBLE_KEYWORDS = ['', 'developer', 'data analyst', 'designer', 'sales', 'accountant', 'customer support', 'nurse'];
 const JOOBLE_EXTRA_KEYWORDS = ['', 'engineer'];
 // كلمات بحث إضافية للأسواق التي نستخدم فيها استعلامات عربية أو محلية.
@@ -667,9 +667,9 @@ async function fromJooble() {
   return out;
 }
 
-/* الموقع للدول العربية: تُستبعد الإعلانات التي لا تخص أي دولة عربية من الملف نفسه. */
+/* الموقع للدول العربية: تستبعد الإعلانات التي لا تخص أي دولة عربية من الملف نفسه. */
 const ARAB_CC = new Set(['EG','SA','AE','KW','QA','BH','OM','YE','JO','LB','SY','PS','IQ','MA','DZ','TN','LY','SD','MR','SO','DJ','KM']);
-const ARAB_ONLY = process.env.ARAB_ONLY === '1'; // النطاق عالمي افتراضياً؛ ARAB_ONLY=1 يعيد نسخة الدول العربية
+const ARAB_ONLY = process.env.ARAB_ONLY === '1'; // النطاق عالمي افتراضيا؛ ARAB_ONLY=1 يعيد نسخة الدول العربية
 
 const COVERAGE = { adzuna: [], jooble: [] };
 
@@ -689,7 +689,7 @@ const SOURCES = [
 
 // ---------------------------------------------------------------- حقول الإعلان
 // الحقول الستة: نوع الوظيفة، مدة العقد، آخر موعد، الراتب، ساعات العمل، الموقع.
-// المصادر تعطي بعضها فقط. لا نقدّر شيئاً: إما قيمة من المصدر، أو مقتبسة حرفياً من الوصف، أو غائبة.
+// المصادر تعطي بعضها فقط. لا نقدّر شيئا: إما قيمة من المصدر، أو مقتبسة حرفيا من الوصف، أو غائبة.
 
 const CT_AR = {
   fulltime: 'دوام كامل',
@@ -726,7 +726,7 @@ function hoursFromText(desc) {
     || text.match(/\b(\d{1,2})[- ]hour\s+(week|day|month)\b/i);
   if (m) {
     const unit = m[2].toLowerCase();
-    const word = unit === 'week' ? 'أسبوعياً' : unit === 'day' ? 'يومياً' : 'شهرياً';
+    const word = unit === 'week' ? 'أسبوعيا' : unit === 'day' ? 'يوميا' : 'شهريا';
     return `${m[1]} ساعة ${word}`;
   }
   if (/\bshift (work|pattern|rotation)s?\b|\brotating shifts?\b/i.test(text)) return 'ورديات';
@@ -749,10 +749,10 @@ function durationFromText(desc) {
   const text = clean(desc);
   const m = text.match(/\b(\d{1,2})[- ](months?|years?)\s+(?:contract|fixed[- ]term|maternity|cover|assignment)\b/i);
   if (!m) return '';
-  return /year/i.test(m[2]) ? `${m[1]} سنة` : `${m[1]} شهراً`;
+  return /year/i.test(m[2]) ? `${m[1]} سنة` : `${m[1]} شهرا`;
 }
 
-// أقصى طول محفوظ للوصف الكامل. الوصف يُنظَّف من HTML ويُقصّ هنا فقط إن كان أطول من الحد.
+// أقصى طول محفوظ للوصف الكامل. الوصف ينظّف من HTML ويقصّ هنا فقط إن كان أطول من الحد.
 const D_MAX = Math.max(500, Number(process.env.D_MAX) || 4000);
 const listOf = (v, max = 12, len = 40) => (Array.isArray(v) ? v : String(v || '').split(/[,;|]/))
   .map((x) => clean(x).slice(0, len)).filter(Boolean).slice(0, max);
@@ -768,11 +768,11 @@ function normalize(raw, src) {
   const ct = raw.ct || detectType(`${title} ${desc}`.slice(0, 4000));
   const providerSalary = clean(raw.salary || '').slice(0, 40);
   const descSalary = providerSalary ? '' : salaryFromText(desc);
-  // التصنيف يجري هنا على أطول وصف أعاده المصدر، ولا يُخزَّن منه إلا الحكم وعبارة قصيرة.
-  const full = clean(clean(desc)); // مرّتان: بعض المصادر ترسل HTML مُهرَّباً (&lt;p&gt;) فيظهر بعد فك الترميز
+  // التصنيف يجري هنا على أطول وصف أعاده المصدر، ولا يخزّن منه إلا الحكم وعبارة قصيرة.
+  const full = clean(clean(desc)); // مرّتان: بعض المصادر ترسل HTML مهرّبا (&lt;p&gt;) فيظهر بعد فك الترميز
   DESC_LEN.set(src, Math.max(DESC_LEN.get(src) || 0, full.length));
   const vis = visaOf({ t: title, loc: clean(raw.location), r, snip: full, reqs: [] });
-  // كل ما يعطيه المصدر ويُحفظ كما هو (لا تقدير ولا توليد).
+  // كل ما يعطيه المصدر ويحفظ كما هو (لا تقدير ولا توليد).
   const numOr0 = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.round(n) : 0; };
   const isoCur = (v) => { const s = String(v || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); return s.length === 3 ? s : ''; };
   const extra = {};
@@ -827,8 +827,8 @@ const ageDays = (iso) => {
 
 
 /* ---------------------------------------------------------- التحقّق من رابط التقديم
-   الشارة لا تُمنح إلا بإثبات ثلاثة أشياء: رابط التقديم على نطاق الشركة نفسها،
-   والاسم يطابق النطاق، والنطاق يعمل. ما لا يمكن التحقق منه لا شارة له إطلاقاً. */
+   الشارة لا تمنح إلا بإثبات ثلاثة أشياء: رابط التقديم على نطاق الشركة نفسها،
+   والاسم يطابق النطاق، والنطاق يعمل. ما لا يمكن التحقق منه لا شارة له إطلاقا. */
 const AGG_HOST = /(^|\.)(adzuna|jooble|remoteok|remotive|jobicy|himalayas|arbeitnow|workingnomads|weworkremotely)\./i;
 const ATS_HOST = /(^|\.)(greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|smartrecruiters\.com|recruitee\.com|bamboohr\.com|teamtailor\.com|personio\.(de|com)|jobvite\.com|icims\.com|myworkdayjobs\.com)\b/i;
 const AGG_SRC = new Set(['adzuna', 'jooble', 'remoteok', 'remotive', 'jobicy', 'himalayas', 'arbeitnow', 'workingnomads', 'wwr']);
@@ -890,20 +890,20 @@ async function verifyJobs(list) {
     j.v = { kind: agg ? 'aggregator' : (ats ? 'ats' : 'employer'), host: agg ? 'aggregator' : host, dns: dnsOk, match, badge };
     if (badge) badged += 1;
   }
-  console.error(`التحقّق: ${queue.length} نطاقاً، ${badged} إعلاناً بشارة`);
+  console.error(`التحقّق: ${queue.length} نطاقا، ${badged} إعلانا بشارة`);
 }
 
 
 /* ---------------------------------------------------------- لوحات الشركات: وصف كامل للتصنيف فقط
    واجهات عامة بلا مفاتيح. طلب واحد لكل إعلان (أشبي: طلب واحد لكل لوحة)، تزامن صغير، مهلة قصيرة.
    فشل طلب لا يفشل التشغيل: يبقى الإعلان بحكمه السابق أو «غير مذكورة». إذا رفض مصدر الطلبات
-   (429/403 أو فشل متتابع) نتوقف عنه في هذا التشغيل. لا يُخزَّن من الوصف شيء سوى vs و vp. */
+   (429/403 أو فشل متتابع) نتوقف عنه في هذا التشغيل. لا يخزّن من الوصف شيء سوى vs و vp. */
 const ATS_TIMEOUT_MS = 12000;
 const ATS_CONCURRENCY = 5;
 
-// دلائل الحالة من لوحة الشركة نفسها، تُستعمل في حذف المنتهي داخل main
+// دلائل الحالة من لوحة الشركة نفسها، تستعمل في حذف المنتهي داخل main
 const ATS_GONE = new Set(); // اللوحة رجعت 404 أو الإعلان اختفى منها
-const ATS_LIVE = new Set(); // الإعلان ما زال منشوراً وأعاد وصفه اليوم
+const ATS_LIVE = new Set(); // الإعلان ما زال منشورا وأعاد وصفه اليوم
 const ATS_BUDGET_MS = Number(process.env.ATS_BUDGET_MS) || 3 * 60 * 1000;
 const ATS_MAX_CONSEC_FAIL = 6;
 const decodeHtml = (s) => String(s || '')
@@ -967,7 +967,7 @@ async function enrichCarried(jobs) {
       st.longest = Math.max(st.longest, full.length);
       ATS_LIVE.add(job.url);
       job.d = full.length > D_MAX ? `${full.slice(0, D_MAX).replace(/\s+\S*$/, '')}…` : full;
-      // الحقول المشتقة من الوصف لم تكن تُحسب لإعلانات لوحات الشركات، فكانت بلا راتب ولا نوع ولا مقتطف.
+      // الحقول المشتقة من الوصف لم تكن تحسب لإعلانات لوحات الشركات، فكانت بلا راتب ولا نوع ولا مقتطف.
       if (!job.ct) job.ct = detectType(`${job.t || ''} ${full}`.slice(0, 4000)) || '';
       if (!job.sal) { const s = salaryFromText(full); if (s) { job.sal = s; job.salq = true; } }
       if (!job.hrs) job.hrs = hoursFromText(full);
@@ -1037,13 +1037,13 @@ async function enrichCarried(jobs) {
 }
 
 /* ------------------------------------------------ تضارب موقع الإعلان مع نصّه
-   بعض إعلانات المصادر المجمِّعة (Jooble خصوصاً) تُوسم بدولة البحث ونصّها من دولة أخرى:
+   بعض إعلانات المصادر المجمّعة (Jooble خصوصا) توسم بدولة البحث ونصّها من دولة أخرى:
    وظائف تجزئة أمريكية بأجر بالساعة بالدولار تظهر على صفحات مصر والبرتغال وبولندا.
    القاعدة من داخل الإعلان نفسه، لا من الحدس:
-   1) أجر بالدولار بالساعة أو الأسبوع في بلد لا يتعامل بهذا الأسلوب = دليل واحد كافٍ
-      (يُستثنى بلدان الدولار نفسها: US, CA, AU, NZ, SG, HK وأمريكا اللاتينية الدولارية).
+   1) أجر بالدولار بالساعة أو الأسبوع في بلد لا يتعامل بهذا الأسلوب = دليل واحد كاف
+      (يستثنى بلدان الدولار نفسها: US, CA, AU, NZ, SG, HK وأمريكا اللاتينية الدولارية).
    2) أو علامة أمريكية حصرية واحدة (401k، SSN، E-Verify، CDL-A، USPS)، أو علامتان أمريكيتان (W-2، تصريح عمل أمريكي...).
-   يُشترط أن يكون للإعلان دولة واحدة فقط، ومصدره مجمِّع. */
+   يشترط أن يكون للإعلان دولة واحدة فقط، ومصدره مجمّع. */
 const US_WAGE = /(?<![A-Za-z])\$\s?\d[\d,.]*(?:\s*(?:-|–|to)\s*\$?\s?\d[\d,.]*)?\s*(?:per\s+(?:hour|week)|(?:\/|an?\s+)h(?:ou)?r\b|\/wk\b|weekly)/i;
 const US_MARKERS = [
   /\b401\s?\(k\)/i,
@@ -1053,9 +1053,9 @@ const US_MARKERS = [
   /\bUSPS\b|United States Postal Service/i,
   /\b(?:US|U\.S\.)\s+(?:citizen|work authori[sz]ation|residen)/i,
 ];
-// بلدان تتعامل بالدولار وتكتب أجرها بالساعة عادةً: لا تُحذف إعلاناتها بهذه القاعدة
+// بلدان تتعامل بالدولار وتكتب أجرها بالساعة عادة: لا تحذف إعلاناتها بهذه القاعدة
 const DOLLAR_COUNTRIES = new Set(['US', 'CA', 'AU', 'NZ', 'SG', 'HK', 'PR', 'EC', 'SV', 'PA']);
-// علامات أمريكية حصرية: وجود واحدة منها في إعلان لبلد آخر دليل كافٍ
+// علامات أمريكية حصرية: وجود واحدة منها في إعلان لبلد آخر دليل كاف
 const US_DECISIVE = [
   /\b401\s?\(k\)/i,
   /\bSSN\b|social security number/i,
@@ -1088,9 +1088,9 @@ async function main() {
   const collected = new Map(); // src -> jobs
   const status = [];
 
-  // لوحات الشركات: تُسحب اليوم من واجهات اللوحات العامة (scripts/boards.mjs).
-  // ما تعرضه اللوحة الآن هو المعروض؛ وإعلان لوحة سُحبت بنجاح ولم يعد فيها = صاحبه حذفه.
-  // لوحة فشل سحبها = إعلاناتها السابقة تبقى كما هي (الغياب ليس دليلاً).
+  // لوحات الشركات: تسحب اليوم من واجهات اللوحات العامة (scripts/boards.mjs).
+  // ما تعرضه اللوحة الآن هو المعروض؛ وإعلان لوحة سحبت بنجاح ولم يعد فيها = صاحبه حذفه.
+  // لوحة فشل سحبها = إعلاناتها السابقة تبقى كما هي (الغياب ليس دليلا).
   for (const src of CARRY_SOURCES) {
     const kept = (baseBySource.get(src) || []).filter((j) => ageDays(j.posted) <= CARRY_MAX_AGE_DAYS);
     let res = { rows: [], ok: [], failed: [] };
@@ -1108,8 +1108,8 @@ async function main() {
     for (const job of fresh) ATS_LIVE.add(job.url);
     const okBoards = new Set(res.ok.map((t) => String(t).toLowerCase()));
     // لوحة نجحت اليوم: نعرف إعلاناتها بالرمز، أو باسم الشركة لما الرابط على نطاق الشركة نفسها
-    // (HelloFresh مثلاً: careers.hellofresh.com/global/en/job/8497670?gh_jid=…). من غير الاسم
-    // كانت إعلاناتها تُحفظ للأبد ولا تُحدَّث ولا تُنظَّف، فتفقد وصفها وتتحول لأشباح.
+    // (HelloFresh مثلا: careers.hellofresh.com/global/en/job/8497670?gh_jid=…). من غير الاسم
+    // كانت إعلاناتها تحفظ للأبد ولا تحدّث ولا تنظّف، فتفقد وصفها وتتحول لأشباح.
     const nameOf = (t) => {
       const b = (BOARDS[src] || []).find((x) => String(x.t).toLowerCase() === String(t).toLowerCase());
       return b ? String(b.n).trim().toLowerCase() : '';
@@ -1121,7 +1121,7 @@ async function main() {
       const tk = tokenOf(src, j.url).toLowerCase();
       if (tk) return !okBoards.has(tk); // لوحة فشلت أو رابط غير معروف: يبقى
       const nm = String(j.c || '').trim().toLowerCase();
-      if (nm && okNames.has(nm)) return !freshUrls.has(norm(j.url)); // اللوحة سُحبت والإعلان مش فيها = صاحبه شاله
+      if (nm && okNames.has(nm)) return !freshUrls.has(norm(j.url)); // اللوحة سحبت والإعلان مش فيها = صاحبه شاله
       return true;
     });
     const seenUrl = new Set();
@@ -1142,7 +1142,7 @@ async function main() {
       ok: true,
       count: merged.length,
       boards: res.ok.length,
-      note: res.failed.length ? `${res.ok.length} لوحة سُحبت اليوم، ${res.failed.length} تعذّرت` : `${res.ok.length} لوحة سُحبت اليوم`,
+      note: res.failed.length ? `${res.ok.length} لوحة سحبت اليوم، ${res.failed.length} تعذّرت` : `${res.ok.length} لوحة سحبت اليوم`,
     });
   }
 
@@ -1153,8 +1153,8 @@ async function main() {
       const jobs = raw.map((row) => normalize(row, source.key)).filter(Boolean).slice(0, source.cap);
       if (!jobs.length) throw new Error('لم يرجع أي إعلان');
       if (source.key === 'jooble') {
-        // يوم سيئ لجووبل (طلبات مرفوضة أو مخنوقة) لا يُنقص الموقع: نُكمل بإعلانات التشغيل السابق التي
-        // لا تزال أصغر من 150 يوماً، الأحدث أولاً، حتى نصل إلى عدد التشغيل السابق بعد إزالة التكرار.
+        // يوم سيئ لجووبل (طلبات مرفوضة أو مخنوقة) لا ينقص الموقع: نكمل بإعلانات التشغيل السابق التي
+        // لا تزال أصغر من 150 يوما، الأحدث أولا، حتى نصل إلى عدد التشغيل السابق بعد إزالة التكرار.
         // روابط جووبل تتغيّر في كل طلب، فالمطابقة بنفس مفتاح الدمج: العنوان|الشركة|الموقع، لا بالرابط.
         const keyOf = (j) => (j.c ? `${(j.t || '').toLowerCase()}|${(j.c || '').toLowerCase()}|${(j.loc || '').toLowerCase()}` : `url:${j.url}`);
         const have = new Set(jobs.map(keyOf));
@@ -1184,7 +1184,7 @@ async function main() {
         count: fallback.length,
         note: String(err.message || err).slice(0, 200),
       });
-      console.error(`${source.key}: فشل — ${err.message} (استُخدمت ${fallback.length} نسخة سابقة)`);
+      console.error(`${source.key}: فشل — ${err.message} (استخدمت ${fallback.length} نسخة سابقة)`);
     }
   }
 
@@ -1208,7 +1208,7 @@ async function main() {
 
   const atsStats = await enrichCarried(jobs);
 
-  // إعلانات منقولة من التشغيل السابق ولا وصف كاملاً لها: تُصنَّف مما خُزّن لها فقط.
+  // إعلانات منقولة من التشغيل السابق ولا وصف كاملا لها: تصنّف مما خزّن لها فقط.
   for (const job of jobs) {
     if (job.vs) continue;
     const v = visaOf({ t: job.t, loc: job.loc, r: job.r, snip: job.snip, reqs: job.reqs });
@@ -1223,19 +1223,19 @@ async function main() {
   }
 
   /* ---------------------------------------------------------- حذف المنتهي
-     لا يُحذف إعلان إلا بدليل من حقول المصدر نفسه:
+     لا يحذف إعلان إلا بدليل من حقول المصدر نفسه:
      1) لوحة الشركة (greenhouse/smartrecruiters/ashby/lever/workable) رجعت 404 أو اختفى الإعلان
-        من اللوحة = صاحب العمل حذفه = منتهٍ، يُحذف مهما كان عمره.
-     2) إعلان لوحة شركة لم نتأكد اليوم أنه ما زال منشوراً (فشل الطلب أو حُجب) وعمره أكثر من
-        STALE_UNVERIFIED_DAYS (60 يوماً) = لا دليل أنه مفتوح، يُحذف.
-     3) أي إعلان لوحة شركة عمره أكثر من CARRY_MAX_AGE_DAYS (150 يوماً) يُحذف حتى لو تأكد.
-     4) إعلان أعاد المصدر له تاريخ انتهاء صريح (exp) وانتهى، أو آخر موعد (dl) وقع = يُحذف.
-     ما أعاده مصدر سحب اليوم يبقى مفتوحاً ما لم ينقضِ تاريخ انتهاء صريح. */
+        من اللوحة = صاحب العمل حذفه = منته، يحذف مهما كان عمره.
+     2) إعلان لوحة شركة لم نتأكد اليوم أنه ما زال منشورا (فشل الطلب أو حجب) وعمره أكثر من
+        STALE_UNVERIFIED_DAYS (60 يوما) = لا دليل أنه مفتوح، يحذف.
+     3) أي إعلان لوحة شركة عمره أكثر من CARRY_MAX_AGE_DAYS (150 يوما) يحذف حتى لو تأكد.
+     4) إعلان أعاد المصدر له تاريخ انتهاء صريح (exp) وانتهى، أو آخر موعد (dl) وقع = يحذف.
+     ما أعاده مصدر سحب اليوم يبقى مفتوحا ما لم ينقض تاريخ انتهاء صريح. */
   const STALE_UNVERIFIED_DAYS = Math.max(7, Number(process.env.STALE_DAYS) || 60);
-  // إعلان مصدر تجميع لا يمكن تأكيده على لوحة الشركة نفسها: يبقى 90 يوماً كحد أقصى.
+  // إعلان مصدر تجميع لا يمكن تأكيده على لوحة الشركة نفسها: يبقى 90 يوما كحد أقصى.
   const AGG_MAX_AGE_DAYS = Math.max(7, Number(process.env.AGG_DAYS) || 90);
-  // مصدر لوحة يُعتبر «مُختبَراً كاملاً» فقط إذا لم يتعثّر في هذا التشغيل: لا حجب ولا فشل ولا تخطٍّ.
-  // إذا تعثّر (429/403 أو نفد وقت الفحص) لا نحذف منه بالعمر القصير، لأن الغياب ليس دليلاً.
+  // مصدر لوحة يعتبر «مختبرا كاملا» فقط إذا لم يتعثّر في هذا التشغيل: لا حجب ولا فشل ولا تخطّ.
+  // إذا تعثّر (429/403 أو نفد وقت الفحص) لا نحذف منه بالعمر القصير، لأن الغياب ليس دليلا.
   const fullyChecked = new Set(Object.entries(atsStats)
     .filter(([, st]) => !st.blocked && !st.failed && !st.skipped)
     .map(([src]) => src));
@@ -1249,7 +1249,7 @@ async function main() {
       if (age > CARRY_MAX_AGE_DAYS) { pruned.stale += 1; return false; }
       if (fullyChecked.has(job.src) && age > STALE_UNVERIFIED_DAYS) { pruned.stale += 1; return false; }
     } else {
-      // مصدر تجميع: لا يوجد ما يؤكد الإعلان على لوحة الشركة، فلا يبقى أكثر من 90 يوماً
+      // مصدر تجميع: لا يوجد ما يؤكد الإعلان على لوحة الشركة، فلا يبقى أكثر من 90 يوما
       if (ageDays(job.posted) > AGG_MAX_AGE_DAYS) { pruned.old += 1; return false; }
       if (mislabelled(job)) {
         pruned.mislabelled += 1;
@@ -1306,8 +1306,8 @@ async function main() {
 
   // ---------------------------------------------------------- فصل الوصف الكامل
   // الإعلان المنقول من تشغيل سابق يوصل بدون d (لأن d بيتشال بعد ما يتحفظ في desc/).
-  // قبل أي مسح، نقرا الشظايا الموجودة ونرجّع النص لمفتاحه: من غيره كان الوصف يضيع نهائياً
-  // (باج حقيقي: 374 إعلاناً بلا وصف ولا مفتاح في تشغيل 1/1).
+  // قبل أي مسح، نقرا الشظايا الموجودة ونرجّع النص لمفتاحه: من غيره كان الوصف يضيع نهائيا
+  // (باج حقيقي: 374 إعلانا بلا وصف ولا مفتاح في تشغيل 1/1).
   const shardDesc = {};
   for (const ch of '0123456789abcdef') {
     try {
@@ -1329,7 +1329,7 @@ async function main() {
     delete job.d;
     descCount += 1;
   }
-  if (descRestored) console.error(`الوصف: ${descRestored} إعلاناً استُرجع نصه من الشظايا`);
+  if (descRestored) console.error(`الوصف: ${descRestored} إعلانا استرجع نصه من الشظايا`);
   mkdirSync(DESC_DIR, { recursive: true });
   for (const ch of '0123456789abcdef') {
     // مفاتيح مرتّبة: ملف الوصف ما تتغيّرش بايتاته لمجرد اختلاف ترتيب الإعلانات،
@@ -1339,7 +1339,7 @@ async function main() {
     for (const k of Object.keys(part).sort()) ordered[k] = part[k];
     writeFileSync(join(DESC_DIR, `${ch}.json`), JSON.stringify(ordered));
   }
-  console.error(`الوصف: ${descCount} إعلاناً في ${Object.keys(shards).length} ملف من desc/`);
+  console.error(`الوصف: ${descCount} إعلانا في ${Object.keys(shards).length} ملف من desc/`);
 
   const out = {
     generatedAt: new Date().toISOString(),
@@ -1358,7 +1358,7 @@ async function main() {
     jobs,
   };
 
-  // توسيع خريطة المكان: الإعلان اللي مكانه مدينة معروفة أو «عن بُعد من أي مكان»
+  // توسيع خريطة المكان: الإعلان اللي مكانه مدينة معروفة أو «عن بعد من أي مكان»
   // بياخد دولته بدل ما يفضل من غير دولة. الطبقة المشتقة بس (m و tg و stats).
   try { applyPlaceMap(out); } catch (err) { console.error(`تعذّر توسيع خريطة المكان: ${err.message}`); }
 
@@ -1378,7 +1378,7 @@ async function main() {
   }
 
   // داخل GitHub Actions فقط: جهّز ملفات الوصف للالتزام. خطوة الحفظ في refresh.yml تعمل git add data.json
-  // ثم git commit، فتدخل معها كل الملفات المُجهّزة. (تعديل refresh.yml نفسه يحتاج رمزاً بصلاحية workflow.)
+  // ثم git commit، فتدخل معها كل الملفات المجهّزة. (تعديل refresh.yml نفسه يحتاج رمزا بصلاحية workflow.)
   if (process.env.GITHUB_ACTIONS) {
     try {
       execSync('git add -A -- desc idx.json c', { stdio: 'inherit', cwd: ROOT });
@@ -1420,7 +1420,7 @@ async function main() {
     console.error(`تعذّر بناء الفهرس: ${err.message}`);
   }
 
-  console.error(`تم: ${jobs.length} إعلان من ${Object.keys(bySource).length} مصدراً`);
+  console.error(`تم: ${jobs.length} إعلان من ${Object.keys(bySource).length} مصدرا`);
 
   const failed = status.filter((s) => !s.ok);
   if (failed.length === status.length) process.exit(1);

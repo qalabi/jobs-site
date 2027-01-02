@@ -1,10 +1,10 @@
 /**
  * boards.mjs — سحب لوحات الشركات العامة (Greenhouse, Ashby, Lever, SmartRecruiters, Workable).
  *
- * قبل هذا الملف كانت إعلانات اللوحات تُنقل من تشغيل لآخر ولا تُسحب أبداً، فتجمّدت عند
+ * قبل هذا الملف كانت إعلانات اللوحات تنقل من تشغيل لآخر ولا تسحب أبدا، فتجمّدت عند
  * تاريخ أول مسح (آخر إعلان فيها 2026-12-01) بينما اللوحات نفسها فيها أضعافها الآن.
- * هنا كل لوحة تُسحب طلباً واحداً (أشبي وأشجارها كذلك)، والوصف يأتي كاملاً معها،
- * فما يعود اليوم هو المعروض الآن فعلاً.
+ * هنا كل لوحة تسحب طلبا واحدا (أشبي وأشجارها كذلك)، والوصف يأتي كاملا معها،
+ * فما يعود اليوم هو المعروض الآن فعلا.
  *
  * لا مفاتيح ولا تسجيل: كلها واجهات عامة. فشل لوحة لا يفشل التشغيل:
  * ترجع في failed، ويحتفظ refresh.mjs بنسختها السابقة.
@@ -16,7 +16,7 @@ const SR_LIMIT = 100;
 const SR_MAX_PER_COMPANY = 800;
 const SR_DETAIL_CONCURRENCY = 8;
 const SR_DETAIL_BUDGET_MS = Number(process.env.SR_DETAIL_BUDGET_MS) || 90000;
-const TOTAL_BUDGET = 9000; // سقف صحة: لا نضخّ آلافاً بلا داعٍ لو تغيّرت اللوحات
+const TOTAL_BUDGET = 9000; // سقف صحة: لا نضخّ آلافا بلا داع لو تغيّرت اللوحات
 
 export const BOARDS = {
   greenhouse: [
@@ -132,7 +132,7 @@ const NAME_TO_CC = (() => {
   return m;
 })();
 
-/** رمز الدولة من نص الموقع، أو '' إن لم يُعرف. */
+/** رمز الدولة من نص الموقع، أو '' إن لم يعرف. */
 export function ccOf(location, hint = '') {
   const raw = String(location || '').toLowerCase();
   const parts = raw.split(/[·;|/,]/).map((x) => x.trim()).filter(Boolean);
@@ -248,7 +248,7 @@ async function smartrecruitersBoard(board) {
     list.push(...batch);
     if (!batch.length || list.length >= (d.totalFound || 0)) break;
   }
-  // الوصف لا يأتي في القائمة: طلب لكل إعلان، بتزامن صغير وبسقف وقت — الباقي يُنشر بلا وصف
+  // الوصف لا يأتي في القائمة: طلب لكل إعلان، بتزامن صغير وبسقف وقت — الباقي ينشر بلا وصف
   // بدل ما يوقف التشغيل كله.
   let i = 0;
   const deadline = Date.now() + SR_DETAIL_BUDGET_MS;

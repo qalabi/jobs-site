@@ -74,7 +74,7 @@ for (const k of jobDirs) {
   const ct = String((picked.get(k) || {}).ct || job.ct || '').trim().toLowerCase();
   const ctKnown = KNOWN.has(ct);
   if (ctKnown && !ld.employmentType) problems.push(`${k}: employmentType ناقص والإعلان بيقول نوعه (${job.ct})`);
-  if (!ctKnown && ld.employmentType) problems.push(`${k}: employmentType مخمَّن (${ld.employmentType}) والإعلان ما قالش نوعه`);
+  if (!ctKnown && ld.employmentType) problems.push(`${k}: employmentType مخمّن (${ld.employmentType}) والإعلان ما قالش نوعه`);
   if (ld.datePosted && !/^\d{4}-\d{2}-\d{2}$/.test(ld.datePosted)) problems.push(`${k}: datePosted مش ISO`);
   if (ld.validThrough && new Date(ld.validThrough) <= new Date()) problems.push(`${k}: validThrough في الماضي (${ld.validThrough})`);
   if (ld.validThrough && ld.datePosted && new Date(ld.validThrough) <= new Date(ld.datePosted)) problems.push(`${k}: validThrough قبل datePosted`);
@@ -87,9 +87,9 @@ for (const k of jobDirs) {
   /* الراتب المعروض نفسه: ممنوع ينتهي بنقطة أو فاصلة (بيفضل كده من نص المصدر) */
   const shown = (html.match(/<b class="ltr">([^<]+)<\/b>/) || [])[1] || '';
   if (/[.,؛]\s*$/.test(shown.trim())) problems.push(`${k}: الراتب المعروض بينتهي بعلامة ترقيم (${shown})`);
-  /* التشكيل مقبول في «عن بُعد» بس (الضمة هنا بتفرّقها عن «بعد»)؛ غير كده خطر كسر الحروف */
+  /* التشكيل مقبول في «عن بعد» بس (الضمة هنا بتفرّقها عن «بعد»)؛ غير كده خطر كسر الحروف */
   /* الشدّة (ّ) بتترسم بثبات، فمسموحة. الحركات (فتحة/ضمة/كسرة/سكون) هي اللي بتتكسر. */
-  const bare = visibleText(html).replace(/بُعد/g, 'بعد').replace(/\u0651/g, '');
+  const bare = visibleText(html).replace(/بعد/g, 'بعد').replace(/\u0651/g, '');
   if (/[\u064B-\u0650\u0652]/.test(bare)) warn.push(`${k}: حركات في النص (خطر كسر الحروف)`);
 
   const canon = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];

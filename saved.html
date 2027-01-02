@@ -85,7 +85,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
 
 <script>
 /* صفحة محفوظاتي: تقرأ نفس المحفوظات المخزّنة في هذا المتصفح على صفحة الوظائف
-   (jobs:saved:v1)، فلا تحتاج حساباً ولا خدمة خارجية. لا تعتمد على data.json،
+   (jobs:saved:v1)، فلا تحتاج حسابا ولا خدمة خارجية. لا تعتمد على data.json،
    فتفتح بسرعة حتى لو الشبكة بطيئة. */
 (function () {
   'use strict';
@@ -93,7 +93,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
   var LANG_KEY = 'jobs:lang:v1';
 
   var T = {
-    ar: { legal: '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.',
+    ar: { legal: '© 2026 Qataf — جميع الحقوق محفوظة. يمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.',
       title: 'محفوظاتي | قطاف',
       brand: 'Qataf',
       h1: 'محفوظاتي',
@@ -112,10 +112,10 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
       noteBad: function (n) { return n + ' إعلان محفوظ، لكن المتصفح رفض التخزين الدائم فستضيع المحفوظات عند إغلاق الصفحة.'; },
       none: 'لا يوجد شيء محفوظ بعد.',
       emptyTitle: 'محفوظاتي فاضية',
-      emptyBody: 'اضغط «احفظ» على أي إعلان في صفحة الوظائف ويرجع لك هنا. المحفوظات تُخزَّن في هذا المتصفح على هذا الجهاز، فلا تحتاج حساباً ولا تسجيل دخول.',
+      emptyBody: 'اضغط «احفظ» على أي إعلان في صفحة الوظائف ويرجع لك هنا. المحفوظات تخزّن في هذا المتصفح على هذا الجهاز، فلا تحتاج حسابا ولا تسجيل دخول.',
       go: 'روح للوظائف',
       more: 'مش لاقي حاجة تحفظها؟ جرّب من هنا:',
-      l_remote: 'وظائف عن بُعد',
+      l_remote: 'وظائف عن بعد',
       l_country: 'وظائف حسب الدولة',
       l_spec: 'وظائف حسب التخصص',
       tip: 'الحفظ بيفضل هنا حتى لو الإعلان اختفى من قائمة اليوم — ده اللي يميّز المحفوظات عن البحث.',
@@ -231,7 +231,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
 
     var dl = document.createElement('dl');
     dl.className = 'fields';
-    var where = j.loc || (j.r ? (LANG === 'en' ? 'Remote' : 'عن بُعد') : '');
+    var where = j.loc || (j.r ? (LANG === 'en' ? 'Remote' : 'عن بعد') : '');
     if (where) {
       var d1 = document.createElement('div');
       var k1 = document.createElement('dt'); k1.textContent = s.location;
@@ -360,7 +360,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     render();
   });
 
-  /* لو حذفت إعلاناً من صفحة الوظائف في تاب تاني، الصفحة دي تتحدّث لوحدها. */
+  /* لو حذفت إعلانا من صفحة الوظائف في تاب تاني، الصفحة دي تتحدّث لوحدها. */
   window.addEventListener('storage', function (e) {
     if (e.key === KEY) { SAVED = load(); render(); }
   });

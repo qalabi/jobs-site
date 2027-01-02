@@ -39,7 +39,7 @@ const C = {
   'emea': 'أوروبا والشرق الأوسط وأفريقيا', 'apac': 'آسيا والمحيط الهادئ',
   'americas': 'الأمريكتان', 'worldwide': 'أي مكان',
   // صيغ العمل
-  'remote': 'عن بُعد', 'hybrid': 'مزيج بين المكتب والمنزل', 'distributed': 'فريق موزّع',
+  'remote': 'عن بعد', 'hybrid': 'مزيج بين المكتب والمنزل', 'distributed': 'فريق موزّع',
 };
 const CITY = new Set(['new york', 'new york city', 'ny (hq)', 'san francisco', 'los angeles', 'menlo park',
   'palo alto', 'bellevue', 'chicago', 'denver', 'miami', 'washington', 'd.c.', 'fairfield', 'aurora',
@@ -79,7 +79,7 @@ export function locAr(loc) {
   if (unknown && !cities.length && !countries.length && !regions.length) return null;
   const uniq = (a) => [...new Set(a)];
   const cs = uniq(cities), co = uniq(countries), re = uniq(regions), rm = uniq(remotes);
-  if (rm.length && cs.length === 1 && !co.length) return `عن بُعد من ${cs[0]}`;
+  if (rm.length && cs.length === 1 && !co.length) return `عن بعد من ${cs[0]}`;
   if (rm.length && !cs.length) {
     const place = co[0] || re[0] || '';
     return place ? `${rm[0]} من ${place}` : rm[0];
@@ -98,7 +98,7 @@ export const CC_AR = {
   DE: 'ألمانيا', NL: 'هولندا', ES: 'إسبانيا', PT: 'البرتغال', IE: 'أيرلندا', AU: 'أستراليا', NZ: 'نيوزيلندا',
   BR: 'البرازيل', MX: 'المكسيك', IN: 'الهند', JP: 'اليابان', KR: 'كوريا الجنوبية', CN: 'الصين',
   SA: 'السعودية', EG: 'مصر', MA: 'المغرب', TN: 'تونس', DZ: 'الجزائر', JO: 'الأردن', KW: 'الكويت',
-  QA: 'قطر', BH: 'البحرين', OM: 'عُمان', LB: 'لبنان', TR: 'تركيا', ZA: 'جنوب أفريقيا', NG: 'نيجيريا',
+  QA: 'قطر', BH: 'البحرين', OM: 'عمان', LB: 'لبنان', TR: 'تركيا', ZA: 'جنوب أفريقيا', NG: 'نيجيريا',
   KE: 'كينيا', CH: 'سويسرا', AT: 'النمسا', SE: 'السويد', DK: 'الدنمارك', NO: 'النرويج', FI: 'فنلندا',
   BE: 'بلجيكا', CZ: 'التشيك', RO: 'رومانيا', GR: 'اليونان', HU: 'المجر', UA: 'أوكرانيا', IL: 'إسرائيل',
 };

@@ -7,7 +7,7 @@
    - c/<CC>.json: إعلانات كل دولة لوحدها، عشان الصفحة تفتح بإعلانات بلد الزائر بس.
 
    المنطق هنا نسخة من نفس منطق app.js (jobCountry) بالحرف: الدولة بتتقرأ من نص
-   الموقع، وبعدها من رمز واحد في m. الوظائف عن بُعد مش في أي دولة.
+   الموقع، وبعدها من رمز واحد في m. الوظائف عن بعد مش في أي دولة.
    لو الملفات دي مش موجودة أو قديمة، الصفحة بترجع لـ data.json زي الأول. */
 
 import fs from 'node:fs';
@@ -73,7 +73,7 @@ export function buildIndex(ROOT = HERE) {
   const jobs = dedupeJobs(rawJobs);
   if (jobs.length !== rawJobs.length) console.log(`اتشال ${rawJobs.length - jobs.length} إعلان مكرر قبل بناء الملفات`);
   /* العدد المعروض = صفوف data.json كلها (نفس stats.total). المكرر بيتشال من ملفات
-     الشُعب بس عشان ما يظهرش مرتين، مش من العدّاد — العدّاد لازم يطابق data.json. */
+     الشعب بس عشان ما يظهرش مرتين، مش من العدّاد — العدّاد لازم يطابق data.json. */
   const idx = ccIndex(data.country);
 
   const counts = {};
@@ -118,7 +118,7 @@ export function buildIndex(ROOT = HERE) {
 
   /* a/<n>.json: all.json مقسوم شرايح متتابعة بنفس حقول الكارت كاملة.
      الصفحة بتحمّل الأولى وتعرضها، وبعدها التانية وهكذا — فالبحث بيوسّع
-     تدريجياً والكارت كامل من أول لحظة (مفيش إعلان ناقص حقل). */
+     تدريجيا والكارت كامل من أول لحظة (مفيش إعلان ناقص حقل). */
   const CHUNK = 1500;
   const ordered = [...slim].sort((a, b) => String(b.posted || '').localeCompare(String(a.posted || '')));
   const adir = path.join(ROOT, 'a');

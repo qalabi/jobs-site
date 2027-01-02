@@ -3,7 +3,7 @@
  * prune-dead.mjs — إزالة الإعلانات الميتة التي لا تستطيع اللوحة تأكيدها.
  *
  * ليه: إعلان على نطاق الشركة نفسها (careers.x.com/…?gh_jid=…) لا يطابق رمز لوحته،
- * فلا يُحدَّث ولا يُنظَّف، ويبقى معروضاً بعد ما صاحبُه يقفله. الزائر بيتقدّم على وظيفة
+ * فلا يحدّث ولا ينظّف، ويبقى معروضا بعد ما صاحبه يقفله. الزائر بيتقدّم على وظيفة
  * مقفولة ويفقد الثقة في كل وظيفة تانية.
  *
  * القاعدة: لا حذف بلا دليل. السكربت يفتح صفحة الإعلان بنفسه:
@@ -123,7 +123,7 @@ const byStatus = {};
 for (const r of results) byStatus[r.status] = (byStatus[r.status] || 0) + 1;
 console.error(`الرموز: ${JSON.stringify(byStatus)} · ميت بصفحة: ${results.filter((r) => DEAD.has(r.status)).length} · متشال بلوحته: ${boardGone.length} · متأكد حيّ: ${boardLive.length} · مش دليل: ${undecided.length - boardGone.length - boardLive.length}`);
 
-if (!dead.length) { console.error('لا شيء يُحذف'); process.exit(0); }
+if (!dead.length) { console.error('لا شيء يحذف'); process.exit(0); }
 const deadUrls = new Set(dead.map((r) => r.job.url));
 const before = data.jobs.length;
 data.jobs = data.jobs.filter((j) => !deadUrls.has(j.url));

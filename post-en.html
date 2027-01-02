@@ -82,7 +82,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
       <div class="two">
         <div class="f"><label id="l-title">المسمى الوظيفي</label><input name="title" required></div>
         <div class="f"><label id="l-type">نوع الدوام</label>
-          <select name="type"><option>دوام كامل</option><option>دوام جزئي</option><option>عن بُعد</option><option>تدريب</option><option>عمل حر</option></select>
+          <select name="type"><option>دوام كامل</option><option>دوام جزئي</option><option>عن بعد</option><option>تدريب</option><option>عمل حر</option></select>
         </div>
       </div>
       <div class="f"><label id="l-salary">الراتب (اختياري، اكتبه لو هتعلنه)</label><input name="salary" placeholder="e.g. $800 or €750"></div>
@@ -142,7 +142,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     });
     var sel = document.querySelector('#jobForm select[name="type"]');
     if (sel) {
-      var opts = [['دوام كامل', 'Full-time'], ['دوام جزئي', 'Part-time'], ['عن بُعد', 'Remote'], ['تدريب', 'Internship'], ['عمل حر', 'Freelance']];
+      var opts = [['دوام كامل', 'Full-time'], ['دوام جزئي', 'Part-time'], ['عن بعد', 'Remote'], ['تدريب', 'Internship'], ['عمل حر', 'Freelance']];
       opts.forEach(function (o, i) { if (sel.options[i]) { sel.options[i].textContent = T(o[0], o[1]); } });
     }
     var btn = document.getElementById('sendBtn');
@@ -150,7 +150,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     var pl = document.getElementById('plang');
     if (pl) { pl.textContent = en ? 'عربي' : 'EN'; pl.setAttribute('href', en ? '?lang=ar' : '?lang=en'); }
     var lg = document.querySelector('.legal-notice [data-i18n="legal"]');
-    if (lg) lg.textContent = en ? '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.' : '© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.';
+    if (lg) lg.textContent = en ? '© 2026 Qataf — All rights reserved. Copying this site, its design or its data, or republishing it without written permission, is not allowed.' : '© 2026 Qataf — جميع الحقوق محفوظة. يمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.';
   }
   applyPostLang();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyPostLang);
@@ -209,7 +209,7 @@ document.getElementById("jobForm").addEventListener("submit", async e=>{
   e.target.innerHTML = '<div class="note">'+(window.POST_LANG==="en"?"We received your ad. We review it and reply within 24 hours.":"وصلنا إعلانك، وهنراجعه ونرد عليك خلال ٢٤ ساعة.")+'</div>';
 });
 </script>
-<div class="legal-notice" dir="auto" style="max-width:1100px;margin:26px auto 18px;padding:0 16px;font:400 12px/1.7 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#8a8f99;text-align:center;line-height:1.7"><span data-i18n="legal">© 2026 Qataf — جميع الحقوق محفوظة. يُمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.</span></div>
+<div class="legal-notice" dir="auto" style="max-width:1100px;margin:26px auto 18px;padding:0 16px;font:400 12px/1.7 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#8a8f99;text-align:center;line-height:1.7"><span data-i18n="legal">© 2026 Qataf — جميع الحقوق محفوظة. يمنع نسخ الموقع أو تصميمه أو بياناته أو إعادة نشره دون إذن كتابي.</span></div>
 <nav class="relatednav" aria-label="صفحات قريبة" style="margin:2rem auto;max-width:60rem;padding:1rem 1.2rem;border-top:1px solid #dfe5ec"><h2 style="font-size:1.05rem;margin:0 0 .6rem">صفحات قريبة</h2><ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.3rem 1.2rem;font-size:.99rem"><li><a href="country-en.html">Jobs by country</a></li><li><a href="cover-en.html">Cover letter generator</a></li><li><a href="employer-en.html">Free tools for employers</a></li><li><a href="index-en.html">قطاف</a></li><li><a href="promote-en.html">روّج إعلانك</a></li></ul></nav>
 </body>
 </html>

@@ -39,7 +39,7 @@ const fmtDate = (iso) => {
 /* الراتب كما ورد، بدون نقطة أو فاصلة زايدة في الآخر. مفيش إعادة تنسيق للأرقام:
    الرقم اللي في الإعلان هو الرقم اللي يظهر. */
 const salText = (j) => String(j.sal || '').trim().replace(/[.,;\s]+$/, '');
-/* مبلغ صغير (أقل من ١٠ آلاف) غالباً شهري أو أجر ساعة، والإعلان ما بيقولش الفترة.
+/* مبلغ صغير (أقل من ١٠ آلاف) غالبا شهري أو أجر ساعة، والإعلان ما بيقولش الفترة.
    من غير توضيح، الزائر بيقارنه براتب سنوي — وده مقارنة غلط. */
 function salaryPeriodNote(j) {
   const raw = salText(j);
@@ -94,7 +94,7 @@ function salaryNode(j) {
 function locationNode(j) {
   const first = String(j.loc || '').split(/[;·,]/)[0].trim();
   const country = (j.m && j.m[0]) || '';
-  const city = /^remote|عن بعد|عن بُعد/i.test(first) ? '' : first;
+  const city = /^remote|عن بعد|عن بعد/i.test(first) ? '' : first;
   if (!city && !country) return null;
   return {
     '@type': 'Place',
@@ -177,7 +177,7 @@ const headerHtml = (depth) => {
 const footerHtml = (depth) => {
   const up = '../'.repeat(depth);
   return `<footer><div class="wrap">
-قطاف يجمع إعلانات وظائف منشورة على مواقع أصحاب العمل. التقديم دائماً على موقع الشركة، والبيانات المعروضة هي المعلنة في الإعلان وقت النشر.
+قطاف يجمع إعلانات وظائف منشورة على مواقع أصحاب العمل. التقديم دائما على موقع الشركة، والبيانات المعروضة هي المعلنة في الإعلان وقت النشر.
 </div></footer>`;
 };
 
@@ -310,7 +310,7 @@ ${headerHtml(1)}
 <main class="wrap">
 <p class="crumb"><a href="../">قطاف</a> › الوظائف</p>
 <h1>الوظائف المختارة</h1>
-<p class="sub">${pages.length} وظيفة عندها وصف كامل وشركة ومكان وراتب أو نوع توظيف، ونُشرت خلال آخر ٣٠ يوماً. التقديم على موقع الشركة مباشرة.</p>
+<p class="sub">${pages.length} وظيفة عندها وصف كامل وشركة ومكان وراتب أو نوع توظيف، ونشرت خلال آخر ٣٠ يوما. التقديم على موقع الشركة مباشرة.</p>
 <h2>حسب الدولة</h2>
 <ul class="rel">
 ${[...byCountry].sort((a, b) => b[1].length - a[1].length).map(([cc, items]) => `<li><a href="country/${cc}/">وظائف في ${esc(CC_AR[cc] || cc)}<small>${items.length} وظيفة</small></a></li>`).join('\n')}
@@ -373,7 +373,7 @@ for (const [name, list_] of companies) {
   mkdirSync(join(ROOT, 'company', s), { recursive: true });
   writeFileSync(join(ROOT, 'company', s, 'index.html'), `${head({
     title: `وظائف ${name} | قطاف`,
-    desc: `كل وظائف ${name} المتاحة عندنا الآن: ${list_.length} إعلاناً بإعلان كامل ولينك تقديم على موقع الشركة.`,
+    desc: `كل وظائف ${name} المتاحة عندنا الآن: ${list_.length} إعلانا بإعلان كامل ولينك تقديم على موقع الشركة.`,
     canonical: url,
     jsonld,
     depth: 2,

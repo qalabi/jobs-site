@@ -65,7 +65,7 @@ const out = picked.map((j) => ({
   k: j.k,
   t: j.t,
   c: j.c,
-  loc: j.loc || (j.r ? 'عن بُعد' : ''),
+  loc: j.loc || (j.r ? 'عن بعد' : ''),
   ct: j.ct || (j.jt || [])[0] || '',
   sal: j.sal || '',
   cur: j.cur || '',
