@@ -94,6 +94,19 @@ CITIES: [
   { id: 'nairobi', country: 'ke', ar: 'نيروبي', en: 'Nairobi' }
   ],
 
+/* تصنيفات الفريلانس: صفحة الفريلانس بتقرأ من هنا. */
+FREELANCE: [
+  { id: 'dev', ar: 'برمجة', en: 'Development' },
+  { id: 'design', ar: 'تصميم', en: 'Design' },
+  { id: 'translation', ar: 'ترجمة', en: 'Translation' },
+  { id: 'writing', ar: 'كتابة', en: 'Writing' },
+  { id: 'marketing', ar: 'تسويق', en: 'Marketing' },
+  { id: 'video', ar: 'مونتاج', en: 'Video editing' }
+  ],
+
+/* ملفات الفريلانسرز المنشورة: بتتكتب بعد المراجعة، زي ملفات الحرفيين. */
+FREELANCERS: [],
+
 PROVIDERS: [
   /* مفيش ملفات حقيقية لسه: الدليل بيفضل فاضي لحد ما يوصل تسجيل حقيقي ويراجَع.
      ممنوع نضيف أمثلة بأسماء أو أسعار أو أرقام مخترعة. الشكل اللي بيتوقع هنا:

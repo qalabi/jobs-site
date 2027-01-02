@@ -4,7 +4,16 @@
 
 const W3F_KEY = '5540ae43-bff3-4137-b36d-840a585f30c6';
 
-const { TRADES, CITIES, PROVIDERS } = window.PROVIDERS_DATA;
+/* الصفحة بتشتغل لوضعين: دليل الحرفيين (الافتراضي) أو صفحة الفريلانس.
+   نفس الكود ونفس نماذج التسجيل، والفرق في التصنيفات والنصوص. */
+const KIND = window.PROV_KIND === 'freelance' ? 'freelance' : 'trades';
+const { CITIES } = window.PROVIDERS_DATA;
+const TRADES = KIND === 'freelance'
+  ? (window.PROVIDERS_DATA.FREELANCE || [])
+  : (window.PROVIDERS_DATA.TRADES || []);
+const PROVIDERS = KIND === 'freelance'
+  ? (window.PROVIDERS_DATA.FREELANCERS || [])
+  : (window.PROVIDERS_DATA.PROVIDERS || []);
 const COUNTRIES = window.PROVIDERS_DATA.COUNTRIES || [];
 
 /* نفس نقطة استقبال طلبات الموقع: التسجيل بيروح لنفس الشيت اللي بتوصل عليه
@@ -239,6 +248,49 @@ Object.assign(P.en, {
   local_only: 'on your device only'
 });
 
+/* نصوص صفحة الفريلانس: نفس القاموس، بس الكلمات تتغيّر. */
+if (KIND === 'freelance') {
+  Object.assign(P.ar, {
+    title: 'الفريلانس — مستقلون بتصنيفاتهم | قطاف',
+    nav: 'الفريلانس',
+    h1: 'الفريلانس',
+    intro: 'برمجة، تصميم، ترجمة، كتابة، تسويق، مونتاج: كل مستقل يعرض تصنيفه وكفاءاته وسعره وطريقة الوصول إليه، وأنت تختار وتتواصل معه مباشرة. الموقع لا ينسّق ولا يستلم أي مبلغ.',
+    trades_title: 'التصنيفات',
+    filter_trade: 'التصنيف',
+    search: 'ابحث في التصنيفات أو المدن',
+    trades_lead: 'اختار تصنيف وتشوف اللي بيعرضه، أو سجّل كفاءاتك إنت.',
+    trade_count: (n) => (n === 1 ? 'مستقل واحد' : n + ' مستقل'),
+    trade_empty: 'لا يوجد مسجل بعد',
+    register_title: 'سجّل كفريلانسر',
+    register_lead: 'اكتب تصنيفك وكفاءاتك وسعرك، ونراجع الطلب قبل النشر. النشر مجاني في الفترة الحالية، ولا نطلب دفعا على الصفحة.',
+    f_trade: 'تصنيفك',
+    f_services: 'كفاءاتك (حتى ثلاث، كل واحدة في سطر)',
+    empty_title: 'صفحة الفريلانس فارغة حتى الآن',
+    empty_body: 'مفيش فريلانسر مسجّل هنا لسه. مفيش أسماء ولا أسعار مخترعة على الصفحة. سجّل كفاءاتك تحت، وتظهر للناس بعد مراجعتها.',
+    empty_cta: 'سجّل كفريلانسر',
+    req_title: 'محتاج فريلانسر يعمل شغل؟',
+    email_subject: 'طلب نشر فريلانسر'
+  });
+  Object.assign(P.en, {
+    title: 'Freelance — independents by category | Qataf',
+    nav: 'Freelance',
+    h1: 'Freelance',
+    intro: 'Development, design, translation, writing, marketing, video: every independent lists their category, skills and rate, and you contact them directly. The site takes no cut and no payment.',
+    trades_title: 'Categories',
+    filter_trade: 'Category',
+    search: 'Search categories or cities',
+    trades_lead: 'Pick a category to see who lists it, or list your own skills.',
+    register_title: 'List yourself as a freelancer',
+    register_lead: 'Write your category, skills and rate; we review before publishing. Listing is free for now and there is no payment on this page.',
+    f_trade: 'Your category',
+    empty_title: 'The freelance page is empty so far',
+    empty_body: 'No freelancer is listed yet. There are no invented names or rates on this page. List your skills below and it appears once we review it.',
+    empty_cta: 'List yourself as a freelancer',
+    req_title: 'Need a freelancer?',
+    email_subject: 'Freelancer listing request'
+  });
+}
+
 const pt = (k, ...a) => {
   const v = (P[LANG] || P.ar)[k];
   return typeof v === 'function' ? v(...a) : (v == null ? k : v);
@@ -262,7 +314,7 @@ try {
 
 /* مسودات المتصفح: ملف الحرفي وطلبات الشغل بتتحفظ على جهاز الزائر بس،
    لحد ما يبقى في سيرفر بيستقبل التسجيلات. مفيش بيانات مخترعة بتتحط هنا. */
-const LS_DRAFTS = 'hiraf-drafts';
+const LS_DRAFTS = KIND === 'freelance' ? 'freelance-drafts' : 'hiraf-drafts';
 const LS_REQS = 'hiraf-requests';
 function lsRead(k){ try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e){ return []; } }
 function lsWrite(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -652,7 +704,7 @@ function registerBlock() {
     const photos = photoInputs.map((x) => x.value.trim()).filter(Boolean);
     const payload = {
       'الاسم': name.value.trim(),
-      'الصنعة': tObj ? (tObj.ar) : tradeId,
+      [KIND === 'freelance' ? 'التصنيف' : 'الصنعة']: tObj ? (tObj.ar) : tradeId,
       'البلد': cObj ? cObj.ar : country.value,
       'المدينة': ctObj ? ctObj.ar : cityId,
       'المنطقة': area.value.trim(),
@@ -666,7 +718,7 @@ function registerBlock() {
       'صور من الشغل': photos.join(' | '),
       'ملاحظات': note.value.trim()
     };
-    const ok = await qformSend('تسجيل حرفي', payload);
+    const ok = await qformSend(KIND === 'freelance' ? 'تسجيل فريلانسر' : 'تسجيل حرفي', payload);
     send.disabled = false;
     send.textContent = label;
     const svcLines = services.value.split('\n').map((x) => x.trim()).filter(Boolean);
