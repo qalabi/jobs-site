@@ -27,7 +27,8 @@ function qformSend(form, fields) {
     body: JSON.stringify({ t: QFORM_T, site: 'jobs-site', form: form, fields: fields })
   }).then(function (r) {
     if (!r.ok) return false;
-    return r.json().then(function (j) { return !!(j && j.ok); }, function () { return true; });
+    /* رد مش JSON = ما اتأكدناوش إن الطلب وصل: مفيش «تم» من غير {"ok":true} */
+    return r.json().then(function (j) { return !!(j && j.ok); }, function () { return false; });
   }).catch(function () { return false; });
 }
 

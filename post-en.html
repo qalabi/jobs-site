@@ -182,7 +182,8 @@ var QFORM = (function () {
         var ok = !!(j && j.ok);
         return { ok: ok, status: r.status, json: function () { return Promise.resolve({ success: ok }); } };
       }, function () {
-        return { ok: true, status: r.status, json: function () { return Promise.resolve({ success: true }); } };
+        /* رد مش JSON = ما اتأكدناوش إن الطلب وصل: مفيش «تم» من غير {"ok":true} */
+        return { ok: false, status: r.status, json: function () { return Promise.resolve({ success: false }); } };
       });
     }).catch(function () { return bad(0); });
   }
