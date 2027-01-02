@@ -1144,8 +1144,10 @@ function bootAccount() {
     if (window.JOBS) window.JOBS.switchView('account');
     window.scrollTo({ top: 0 });
   });
-  if (location.hash === '#signup' || location.hash === '#account') {
-    if (location.hash === '#signup') { forceSignup = true; seekerMode = false; }
+  const qs = new URLSearchParams(location.search || '');
+  const wantSignup = qs.get('signup') === '1' || location.hash === '#signup';
+  if (wantSignup || qs.get('account') === '1' || location.hash === '#account') {
+    if (wantSignup) { forceSignup = true; seekerMode = false; }
     const openAcct = () => {
       renderAccount();
       if (window.JOBS) window.JOBS.switchView('account');
