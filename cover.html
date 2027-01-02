@@ -68,7 +68,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
   </nav>
   <header class="head">
     <h1 id="h1">مولّد خطاب التقديم</h1>
-    <p class="intro" id="intro">املا الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ومفيش حاجة بتتبعت لأي سيرفر. راجع الخطاب وعدّله قبل ما ترسله.</p>
+    <p class="intro" id="intro">املأ الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ولا شيء يُرسل إلى أي سيرفر. راجع الخطاب وعدّله قبل أن ترسله.</p>
   </header>
 
   <section class="block">
@@ -126,7 +126,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
       out.dir = 'ltr';
       var cpBtn = document.getElementById('copy');
     if (window.CVFLAGS && window.CVFLAGS.active()) {
-      out.value = T('صلّح الخانة المعلّمة فوق الأول — القيمة اللي فيها جاية من الملف وممكن تكون مقلوبة، ومش هتتبعت في خطاب.','Fix the flagged field above first — its value came from the file and may be flipped. It will not go out in a letter.');
+      out.value = T('صلّح الخانة المعلّمة أعلاه أولًا — القيمة التي فيها آتية من الملف وقد تكون مقلوبة، ولن تُرسل في الخطاب.','Fix the flagged field above first — its value came from the file and may be flipped. It will not go out in a letter.');
       if (cpBtn) { cpBtn.disabled = true; cpBtn.textContent = T('صلّح الاسم الأول','Fix the name first'); }
       return;
     }
@@ -153,7 +153,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     if (pl) { pl.textContent = en ? 'عربي' : 'EN'; pl.setAttribute('href', en ? '?lang=ar' : '?lang=en'); }
     var h1 = document.getElementById('h1'); if (h1) h1.textContent = T('مولّد خطاب التقديم', 'Cover letter generator');
     var intro = document.getElementById('intro');
-    if (intro) intro.textContent = T('املا الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ومفيش حاجة بتتبعت لأي سيرفر. راجع الخطاب وعدّله قبل ما ترسله.', 'Fill in the fields and get a ready letter to copy. Fixed templates, no AI, and nothing is sent to any server. Review the letter before you send it.');
+    if (intro) intro.textContent = T('املأ الخانات واحصل على خطاب جاهز تنسخه. قوالب ثابتة، بلا ذكاء اصطناعي، ولا شيء يُرسل إلى أي سيرفر. راجع الخطاب وعدّله قبل أن ترسله.', 'Fill in the fields and get a ready letter to copy. Fixed templates, no AI, and nothing is sent to any server. Review the letter before you send it.');
     var cp = document.getElementById('copy'); if (cp) cp.textContent = T('نسخ الخطاب', 'Copy the letter');
     out.setAttribute('aria-label', T('الخطاب', 'The letter'));
     var lg = document.querySelector('.legal-notice [data-i18n="legal"]');

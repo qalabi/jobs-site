@@ -70,7 +70,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
   </nav>
   <div class="post-wrap">
     <h1 id="h1">انشر وظيفة على الموقع</h1>
-    <p class="lead" id="lead">ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.</p>
+    <p class="lead" id="lead">أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.</p>
 
     
 
@@ -92,8 +92,8 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
       <div class="f"><label id="l-contact">وسيلة تواصل معك</label><input name="contact" required placeholder="WhatsApp or email"></div>
       <input name="botcheck" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <button class="btn" type="submit" id="sendBtn" style="background:#3f4ec0;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:16px;cursor:pointer">ابعت الإعلان</button>
-      <p class="note" id="n1">بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.</p>
-      <p class="note" id="n2">لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.</p>
+      <p class="note" id="n1">نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.</p>
+      <p class="note" id="n2">إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.</p>
     </form>
 
     
@@ -118,7 +118,7 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     document.title = T('انشر وظيفة على الموقع', 'Post a job on the site');
     set('nav-back', 'رجوع للوظائف', 'Back to jobs');
     set('h1', 'انشر وظيفة على الموقع', 'Post a job on the site');
-    set('lead', 'ابعت تفاصيل الوظيفة وبنراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ومفيش أي دفع على الصفحة دي.', 'Send the job details and we review them before publishing within 24 hours. Posting is free for now, and there is no payment on this page.');
+    set('lead', 'أرسل تفاصيل الوظيفة ونراجعها قبل النشر خلال ٢٤ ساعة. النشر مجاني في الفترة الحالية، ولا دفع على هذه الصفحة.', 'Send the job details and we review them before publishing within 24 hours. Posting is free for now, and there is no payment on this page.');
     set('l-company', 'اسم الشركة', 'Company name');
     set('l-country', 'الدولة', 'Country');
     set('l-title', 'المسمى الوظيفي', 'Job title');
@@ -127,8 +127,8 @@ if(q&&window.QA_ALTS[q]&&q!==window.QA_THIS){var u=window.QA_ALTS[q];var s=locat
     set('l-details', 'وصف الوظيفة والمهام', 'Job description and duties');
     set('l-apply', 'طريقة التقديم (بريد أو رابط)', 'How to apply (email or link)');
     set('l-contact', 'وسيلة تواصل معك', 'How we reach you');
-    set('n1', 'بنرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان مش وظيفة حقيقية.', 'We reject commission-only ads, network marketing, and any ad that is not a real job.');
-    set('n2', 'لو عايز الإعلان يظهر في أعلى النتائج (إعلان مميز)، اكتب ده في وصف الوظيفة وبنبعت لك التفاصيل في الرد.', 'If you want the ad at the top of the results (a featured listing), say so in the description and we send you the details in our reply.');
+    set('n1', 'نرفض إعلانات العمولات فقط، والتسويق الشبكي، وأي إعلان ليس وظيفة حقيقية.', 'We reject commission-only ads, network marketing, and any ad that is not a real job.');
+    set('n2', 'إن أردت أن يظهر الإعلان في أعلى النتائج (إعلان مميز)، فاكتب ذلك في وصف الوظيفة ونرسل لك التفاصيل في الرد.', 'If you want the ad at the top of the results (a featured listing), say so in the description and we send you the details in our reply.');
     var map = {
       country: ['Canada / Saudi Arabia / Germany…', 'Canada / Saudi Arabia / Germany…'],
       salary: ['e.g. $800 or €750', 'e.g. $800 or €750'],
@@ -203,7 +203,7 @@ document.getElementById("jobForm").addEventListener("submit", async e=>{
   if(count>=2){ say("You have sent 2 ads today from this device. Try again tomorrow."); return; }
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(String(d.email||""))){ say("Enter a valid company email."); return; }
   if(String(d.details||"").trim().length<80){ say("Describe the job in at least 80 characters."); return; }
-  const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent=(window.POST_LANG==="en"?"Sending…":"بنبعت...");
+  const btn=document.getElementById("sendBtn"); btn.disabled=true; btn.textContent=(window.POST_LANG==="en"?"Sending…":"جارٍ الإرسال...");
   try{ await QFORM.send('jobs-site', null, {access_key:W3F_KEY, from_name:"Qataf — new listing", subject:`إعلان وظيفة — ${d.company} — ${d.title}`,
     "Company email":d.email,"الشركة":d.company,"الدولة":d.country,"الوظيفة":d.title,"النوع":d.type,"الراتب":d.salary||"-","الوصف":d.details,"التقديم":d.apply,"التواصل":d.contact}); }catch(err){}
   e.target.innerHTML = '<div class="note">'+(window.POST_LANG==="en"?"We received your ad. We review it and reply within 24 hours.":"وصلنا إعلانك، وهنراجعه ونرد عليك خلال ٢٤ ساعة.")+'</div>';

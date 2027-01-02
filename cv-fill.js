@@ -190,13 +190,13 @@
   inp.addEventListener('change', function () {
     var f = inp.files && inp.files[0];
     if (!f) return;
-    if (!window.MQReader) { say(T('القارئ مش متحمّل، حدّث الصفحة وجرب تاني.', 'The reader did not load. Refresh and try again.')); return; }
+    if (!window.MQReader) { say(T('القارئ لم يُحمَّل، حدّث الصفحة وجرّب مرة أخرى.', 'The reader did not load. Refresh and try again.')); return; }
     if (window.CVFLAGS) window.CVFLAGS.reset();
     say(T('بنقرا الملف…', 'Reading the file…'));
     MQReader.read(f).then(function (res) {
       if (!res || res.needsOcr || res.kind === 'image') { say(T('ده ملف صورة، محتاج تحويله نص (OCR). ارفع PDF أو نص.', 'That is an image file and needs text conversion (OCR). Upload a PDF or text file.')); return; }
       var t = res.text || '';
-      if (!t.trim()) { say(T('الملف فاضي أو مش مقروء.', 'The file is empty or unreadable.')); return; }
+      if (!t.trim()) { say(T('الملف فارغ أو غير مقروء.', 'The file is empty or unreadable.')); return; }
       var d = extract(t);
       var boxes = document.querySelectorAll('#f input, #f textarea');
       var filled = [], missed = [];
@@ -215,7 +215,7 @@
       }
       var out = '';
       if (filled.length) out = T('اتعبّى: ' + filled.join('، ') + '.', 'Filled: ' + filled.join(', ') + '.');
-      if (missed.length) out += (out ? ' ' : '') + T('مقدرتش أطلّع ' + missed.join('، ') + ' من الملف ده — اكتبها بنفسك، مش هخمّن.', 'Could not read ' + missed.join(', ') + ' from this file. Type them in yourself — I will not guess.');
+      if (missed.length) out += (out ? ' ' : '') + T('مقدرتش أطلّع ' + missed.join('، ') + '  من هذا الملف — اكتبها بنفسك، لن أخمّن.', 'Could not read ' + missed.join(', ') + ' from this file. Type them in yourself — I will not guess.');
       if (!filled.length && !missed.length) out = T('الخانات كانت مليانة أصلًا، سيبتها زي ما هي.', 'The fields were already filled, so I left them alone.');
       say(out);
     }).catch(function () { say(T('حصلت مشكلة في قراءة الملف.', 'Something went wrong reading the file.')); });
